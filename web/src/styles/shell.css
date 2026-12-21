@@ -9,8 +9,11 @@
   min-width: 1024px;
 }
 
+/* The panels are cards on a canvas; the splitters are the gaps between them. */
 .workspace {
   display: grid;
+  padding: 0 var(--space-2) var(--space-2);
+  background: var(--color-canvas);
   /* sidebar | bar | centre | bar | right panel */
   grid-template-columns:
     var(--sidebar-width) var(--splitter-size) minmax(320px, 1fr)
@@ -28,37 +31,63 @@
 /* ── Top bar ───────────────────────────────────────────────────── */
 
 .topbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* the mode switch sits in the middle */
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-4);
+  min-height: 52px;
   padding: var(--space-2) var(--space-4);
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--color-canvas);
 }
 
 .topbar-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
   font-size: var(--text-md);
   font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.topbar-logo {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--color-accent);
 }
 
 .topbar-tagline {
-  margin-left: var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-border);
+  font-size: var(--text-sm);
   font-weight: var(--weight-normal);
+  letter-spacing: 0;
   color: var(--color-text-muted);
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  justify-content: flex-end;
+  gap: var(--space-2);
 }
 
 .api-status {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  height: var(--control-height);
+  margin-right: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .api-status-dot {
@@ -70,6 +99,7 @@
 
 .api-status-ok .api-status-dot {
   background: var(--color-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 22%, transparent);
 }
 
 .api-status-down .api-status-dot {
@@ -83,7 +113,23 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* New content eases in, so a run or a tab switch feels continuous. */
+.panel-body > * {
+  animation: content-in 220ms var(--ease);
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
 }
 
 .panel-header {
@@ -91,9 +137,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: 40px;
+  min-height: 42px;
   padding: var(--space-1) var(--space-3);
-  background: var(--color-surface-raised);
+  background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -112,15 +158,35 @@
 }
 
 .empty-state {
-  padding: var(--space-6) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-8) var(--space-6);
   text-align: center;
 }
 
+/* A soft mark above the title of a centred empty state. */
+.empty-state::before {
+  content: '';
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--space-3);
+  border: 1px dashed color-mix(in srgb, var(--color-text-muted) 50%, transparent);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(var(--color-text-muted), var(--color-text-muted)) center 13px / 18px 2px no-repeat,
+    linear-gradient(var(--color-text-muted), var(--color-text-muted)) center 19px / 18px 2px no-repeat,
+    linear-gradient(var(--color-text-muted), var(--color-text-muted)) center 25px / 12px 2px no-repeat;
+  opacity: 0.55;
+}
+
 .empty-state-title {
+  font-size: var(--text-md);
   font-weight: var(--weight-medium);
 }
 
 .empty-state-hint {
+  max-width: 40ch;
   margin-top: var(--space-1);
   color: var(--color-text-muted);
 }
@@ -132,14 +198,44 @@
 }
 
 .sidebar-section .empty-state {
+  align-items: flex-start;
   padding: var(--space-2) 0 var(--space-3);
   text-align: left;
 }
 
+.sidebar-section .empty-state::before {
+  display: none;
+}
+
 .section-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 var(--space-1);
+  padding: 0 var(--space-2);
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--color-text-muted);
+}
+
+/* A coloured dot per model, matching compare mode. */
+.section-label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--color-text-muted);
+}
+
+.section-relational::before {
+  background: var(--color-relational);
+}
+
+.section-document::before {
+  border-radius: 50%;
+  background: var(--color-document);
 }
 
 /* ── Editor ────────────────────────────────────────────────────── */
@@ -323,28 +419,64 @@
 .button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-bg);
+  box-shadow: var(--shadow-sm);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
   cursor: pointer;
-  transition: background var(--duration);
+  transition:
+    background var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
 }
 
 .button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--color-text-muted) 55%, var(--color-border));
   background: var(--color-surface-raised);
 }
 
-.button-primary {
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.button[aria-pressed='true'] {
   border-color: var(--color-accent);
-  background: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* A square button holding only an icon (it carries an aria-label). */
+.button-icon {
+  width: var(--control-height);
+  padding: 0;
+}
+
+.button-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.button-primary {
+  border-color: var(--color-accent-strong);
+  background: linear-gradient(180deg, var(--color-accent), var(--color-accent-strong));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    0 1px 2px color-mix(in srgb, var(--color-accent) 40%, transparent);
   color: var(--color-accent-text);
 }
 
 .button-primary:hover:not(:disabled) {
-  background: var(--color-accent);
-  filter: brightness(1.1);
+  border-color: var(--color-accent-strong);
+  background: linear-gradient(180deg, var(--color-accent), var(--color-accent-strong));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    0 4px 12px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  filter: brightness(1.06);
 }
 
 .button:disabled {
@@ -353,8 +485,13 @@
 }
 
 .button kbd {
-  font-size: var(--text-xs);
-  opacity: 0.85;
+  padding: 0 5px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 18px;
+  opacity: 0.9;
 }
 
 /* ── Tabs ──────────────────────────────────────────────────────── */
@@ -367,12 +504,26 @@
 }
 
 .tab {
+  margin-bottom: -1px; /* the underline sits on the tabs' border */
   padding: var(--space-2) var(--space-3);
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
   color: var(--color-text-muted);
   cursor: pointer;
+  transition:
+    color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease);
+}
+
+.tab:hover {
+  color: var(--color-text);
+  border-bottom-color: var(--color-border);
+}
+
+/* The anatomy views get breathing room from the panel edge. */
+.tabpanel {
+  padding: var(--space-3);
 }
 
 .tab[aria-selected='true'] {
@@ -383,10 +534,16 @@
 
 /* ── Splitters ─────────────────────────────────────────────────── */
 
+/* The grid track is wide enough to grab; only a hairline in its middle is drawn. */
 .splitter {
-  background: var(--color-border);
+  --line: transparent;
+  background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat;
   touch-action: none; /* stop touch-drag from scrolling the page */
-  transition: background var(--duration);
+  transition: background var(--duration) var(--ease);
+}
+
+.splitter-horizontal {
+  background-size: 100% 1px;
 }
 
 .splitter-vertical {
@@ -398,8 +555,20 @@
 }
 
 .splitter:hover,
+.splitter:focus-visible,
+.splitter:active {
+  --line: var(--color-accent);
+  background-size: 3px 100%;
+}
+
+.splitter-horizontal:hover,
+.splitter-horizontal:focus-visible,
+.splitter-horizontal:active {
+  background-size: 100% 3px;
+}
+
 .splitter:focus-visible {
-  background: var(--color-accent);
+  outline: none;
 }
 
 /* ── Explorer tree ─────────────────────────────────────────────── */
@@ -419,12 +588,14 @@
   align-items: center;
   gap: var(--space-2);
   width: 100%;
+  min-height: 28px;
   padding: var(--space-1) var(--space-2);
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: none;
   text-align: left;
   cursor: pointer;
+  transition: background var(--duration) var(--ease);
 }
 
 .tree-item:hover {
@@ -432,19 +603,35 @@
 }
 
 .tree-item[aria-current='true'] {
-  background: var(--color-surface-raised);
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
   color: var(--color-accent);
   font-weight: var(--weight-medium);
 }
 
+/* The chevron: drawn with borders so it can turn when the database opens. */
 .tree-icon {
-  width: 1em;
-  color: var(--color-text-muted);
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 3px 0 1px;
+  border-right: 1.5px solid var(--color-text-muted);
+  border-bottom: 1.5px solid var(--color-text-muted);
+  font-size: 0; /* hide the text arrow it carries for older markup */
+  transform: rotate(-45deg);
+  transition: transform var(--duration) var(--ease);
+}
+
+.tree-item[aria-expanded='true'] > .tree-icon {
+  transform: rotate(45deg) translate(-1px, -1px);
 }
 
 .tree-count {
   margin-left: auto;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
   font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }
 
@@ -515,8 +702,18 @@
   position: sticky; /* header stays visible while scrolling */
   top: 0;
   z-index: 1;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
   background: var(--color-surface-raised);
   font-weight: var(--weight-medium);
+}
+
+.grid tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--color-surface-raised) 45%, transparent);
+}
+
+.grid tbody tr:hover td {
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
 }
 
 .grid-colname {
@@ -612,6 +809,9 @@
 
 .plan-canvas {
   overflow: auto;
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .plan-canvas svg {
@@ -622,7 +822,8 @@
 
 .plan-edge path {
   fill: none;
-  stroke: var(--color-border);
+  stroke: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-border));
+  stroke-width: 1.5;
 }
 
 .plan-edge rect {
@@ -640,16 +841,17 @@
   cursor: pointer;
 }
 
-.plan-box rect {
-  fill: var(--color-surface-raised);
+.plan-box rect:not(.plan-box-kind) {
+  fill: var(--color-bg);
   stroke: var(--color-border);
   stroke-width: 1;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 12%));
   transition:
     fill var(--duration),
     stroke var(--duration);
 }
 
-.plan-box:hover rect {
+.plan-box:hover rect:not(.plan-box-kind) {
   stroke: var(--color-text-muted);
 }
 
@@ -657,17 +859,37 @@
   outline: none;
 }
 
-.plan-box:focus-visible rect,
-.plan-box-selected rect {
+.plan-box:focus-visible rect:not(.plan-box-kind),
+.plan-box-selected rect:not(.plan-box-kind) {
   stroke: var(--color-accent);
   stroke-width: 2;
 }
 
 /* The step player's current operator */
-.plan-box-active rect {
+.plan-box-active rect:not(.plan-box-kind) {
   fill: color-mix(in srgb, var(--color-accent) 22%, var(--color-surface-raised));
   stroke: var(--color-accent);
   stroke-width: 2;
+}
+
+.plan-box-kind {
+  fill: var(--color-text-muted);
+  opacity: 0.6;
+}
+
+.plan-kind-scan .plan-box-kind {
+  fill: var(--color-warning);
+  opacity: 1;
+}
+
+.plan-kind-seek .plan-box-kind {
+  fill: var(--color-success);
+  opacity: 1;
+}
+
+.plan-kind-join .plan-box-kind {
+  fill: var(--color-accent);
+  opacity: 1;
 }
 
 .plan-box-op {
@@ -763,29 +985,44 @@
   font-size: var(--text-xs);
 }
 
+/* A pill track; the chosen segment is a raised chip inside it. */
 .segmented {
   display: inline-flex;
+  gap: 2px;
+  padding: 2px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
 }
 
 .segment {
-  padding: var(--space-1) var(--space-3);
+  padding: 2px var(--space-3);
   border: 0;
+  border-radius: calc(var(--radius-md) - 2px);
   background: transparent;
   color: var(--color-text-muted);
   font: inherit;
   cursor: pointer;
+  transition:
+    background var(--duration) var(--ease),
+    color var(--duration) var(--ease);
 }
 
-.segment + .segment {
-  border-left: 1px solid var(--color-border);
+.segment:hover {
+  color: var(--color-text);
 }
 
 .segment[aria-selected='true'] {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+/* The main mode switch is bigger than the panel toggles. */
+.topbar-mode .segment {
+  min-height: calc(var(--control-height) - 4px);
+  padding: 0 var(--space-4);
 }
 
 .docs-body {
@@ -1158,9 +1395,11 @@
 }
 
 .race-side {
-  padding: var(--space-2);
+  padding: var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-sm);
 }
 
 .race-title {
@@ -1181,8 +1420,8 @@
 
 .race-done {
   margin-left: var(--space-1);
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
   background: var(--color-success);
   color: var(--color-bg);
   font-size: var(--text-xs);
@@ -1195,6 +1434,9 @@
 
 .bt-canvas {
   overflow: auto;
+  padding: var(--space-3) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .bt-canvas svg {
@@ -1205,8 +1447,12 @@
 
 .bt-edge,
 .bt-link {
-  stroke: var(--color-border);
+  stroke: color-mix(in srgb, var(--color-text-muted) 45%, var(--color-border));
   stroke-width: 1.5;
+  stroke-linecap: round;
+  transition:
+    stroke var(--duration) var(--ease),
+    stroke-width var(--duration) var(--ease);
 }
 
 .bt-link-skip {
@@ -1221,10 +1467,14 @@
 .bt-node rect {
   fill: var(--color-surface-raised);
   stroke: var(--color-border);
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 10%));
+  transition:
+    fill var(--duration) var(--ease),
+    stroke var(--duration) var(--ease);
 }
 
 .bt-leaf rect {
-  fill: var(--color-surface);
+  fill: var(--color-bg);
 }
 
 .bt-node text {
@@ -1238,7 +1488,8 @@
 }
 
 .bt-current rect {
-  stroke-width: 3;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent) 60%, transparent));
 }
 
 .bt-gap {
@@ -1281,11 +1532,21 @@
   color: var(--color-document);
 }
 
+/* A dotted drafting canvas, shared by the diagrams. */
+.diagram-canvas,
+.plan-canvas,
+.bt-canvas {
+  --dot: color-mix(in srgb, var(--color-text-muted) 22%, transparent);
+  background-color: var(--color-surface);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+
 .diagram-canvas {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: var(--space-2);
+  padding: var(--space-6);
 }
 
 .diagram-canvas svg {
@@ -1293,8 +1554,26 @@
   margin: 0 auto;
 }
 
+/* Boxes and links fade in one after another (opacity only: the box's
+   position is an SVG transform, which a CSS transform would replace). */
 .diagram-box {
   cursor: pointer;
+  animation: fade-in 360ms var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  transition: opacity var(--duration) var(--ease);
+}
+
+.diagram-link {
+  animation: fade-in 500ms var(--ease) 200ms backwards;
+  transition:
+    opacity var(--duration) var(--ease),
+    stroke-width var(--duration) var(--ease);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .diagram-box:focus {
@@ -1302,18 +1581,55 @@
 }
 
 .diagram-box-bg {
-  fill: var(--color-surface);
+  fill: var(--color-bg);
   stroke: var(--color-border);
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 10%)) drop-shadow(0 4px 10px rgb(0 0 0 / 6%));
+  transition: stroke var(--duration) var(--ease);
 }
 
 .diagram-box:hover .diagram-box-bg,
 .diagram-box:focus-visible .diagram-box-bg {
   stroke: var(--color-accent);
-  stroke-width: 2;
+  stroke-width: 1.5;
+}
+
+.diagram-box:focus-visible .diagram-box-bg {
+  stroke-width: 2.5;
 }
 
 .diagram-box-head {
   fill: var(--color-surface-raised);
+}
+
+.diagram-box-stripe {
+  fill: var(--color-relational);
+}
+
+.diagram-box-document .diagram-box-stripe {
+  fill: var(--color-document);
+}
+
+.diagram-box-rule {
+  stroke: var(--color-border);
+}
+
+.diagram-row-bg {
+  fill: transparent;
+  transition: fill var(--duration) var(--ease);
+}
+
+.diagram-row:hover .diagram-row-bg {
+  fill: color-mix(in srgb, var(--color-accent) 9%, transparent);
+}
+
+/* Focus on one box: its links and neighbours stay, the rest step back. */
+.diagram-focused .diagram-box:not(.is-lit),
+.diagram-focused .diagram-link:not(.is-lit) {
+  opacity: 0.22;
+}
+
+.diagram-link.is-lit {
+  stroke-width: 2.4;
 }
 
 .diagram-title {
@@ -1358,6 +1674,7 @@
 .diagram-link {
   fill: none;
   stroke-width: 1.6;
+  stroke-linecap: round;
 }
 
 .diagram-link-fk {
@@ -1609,25 +1926,36 @@
   max-height: 80vh;
   padding: 0;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
   color: var(--color-text);
+  overflow: hidden;
 }
 
 .open-dialog[open] {
   display: flex;
   flex-direction: column;
+  animation: dialog-in 180ms var(--ease);
 }
 
 .open-dialog::backdrop {
-  background: rgb(0 0 0 / 45%);
+  background: rgb(10 12 16 / 45%);
+  backdrop-filter: blur(3px);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
 }
 
 .open-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -1866,25 +2194,31 @@
 
 /* ── Compare mode ──────────────────────────────────────────────── */
 
-.topbar-mode {
-  margin-left: auto;
-}
-
 .shell-compare {
   overflow: hidden;
 }
 
+/* Same cards-on-a-canvas look as the workspace. */
 .compare {
   display: grid;
   grid-template-columns: 260px 1fr;
+  gap: var(--splitter-size);
   min-height: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  background: var(--color-canvas);
+}
+
+.compare-menu,
+.compare-main {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .compare-menu {
   padding: var(--space-3);
   overflow: auto;
-  border-right: 1px solid var(--color-border);
-  background: var(--color-surface);
 }
 
 .compare-menu ol {
@@ -1902,7 +2236,8 @@
   width: 100%;
   padding: var(--space-2);
   border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  transition: background var(--duration) var(--ease);
   background: none;
   color: inherit;
   text-align: left;
@@ -1914,8 +2249,13 @@
 }
 
 .compare-pick[aria-current='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-surface-raised);
+  border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+}
+
+.compare-pick[aria-current='true'] .compare-pick-n {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
 }
 
 .compare-pick small {
@@ -1940,15 +2280,20 @@
 .compare-main {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-height: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-6);
   overflow: auto;
+}
+
+.compare-main > * {
+  animation: content-in 240ms var(--ease);
 }
 
 .compare-head h2 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
 }
 
 .compare-head p {
@@ -1968,19 +2313,21 @@
   flex-direction: column;
   gap: var(--space-2);
   min-width: 0;
-  padding: var(--space-3);
+  padding: var(--space-4);
   border: 1px solid var(--color-border);
-  border-top-width: 4px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow:
+    inset 0 3px 0 var(--side),
+    var(--shadow-md);
 }
 
 .compare-relational {
-  border-top-color: var(--color-accent);
+  --side: var(--color-relational);
 }
 
 .compare-document {
-  border-top-color: var(--color-success);
+  --side: var(--color-document);
 }
 
 .compare-side-head h3 {
@@ -2018,10 +2365,11 @@
 
 .compare-query {
   margin: 0;
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   overflow-x: auto;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   white-space: pre-wrap;
@@ -2049,7 +2397,7 @@
   min-height: 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 .compare-plan summary {
@@ -2059,10 +2407,11 @@
 }
 
 .compare-note {
-  padding: var(--space-3);
-  border-left: 4px solid var(--color-warning);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-warning) 8%, transparent);
+  padding: var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 30%, transparent);
+  border-left: 3px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-warning) 7%, transparent);
 }
 
 .compare-note h3 {
@@ -2084,8 +2433,11 @@
 }
 
 .lesson-list {
-  margin: 0 0 var(--space-2);
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: var(--space-2);
   list-style: none;
 }
 
@@ -2094,13 +2446,16 @@
 }
 
 .lesson-step {
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-4) var(--space-4) var(--space-6);
   border-top: 1px solid var(--color-border);
+  animation: content-in 240ms var(--ease);
 }
 
 .lesson-step-title {
-  margin: var(--space-1) 0 var(--space-2);
-  font-size: var(--text-md);
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--text-lg);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
 }
 
 .lesson-nav {
@@ -2131,6 +2486,14 @@
   border-radius: 50%;
   background: none;
   cursor: pointer;
+  transition:
+    background var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    transform var(--duration) var(--ease);
+}
+
+.lesson-dot:hover {
+  transform: scale(1.2);
 }
 
 .lesson-dot-done {
@@ -2194,9 +2557,10 @@
 
 .markdown-code {
   margin: 0 0 var(--space-2);
-  padding: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   overflow-x: auto;
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   background: var(--color-bg);
 }
 
@@ -2328,18 +2692,21 @@ html[data-presentation] {
 .tree-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 2px 0 var(--space-1) calc(var(--space-2) + 1.1em);
+  gap: 2px;
+  margin: 0 0 var(--space-1) calc(var(--space-2) + 14px);
 }
 
 .tree-action {
   padding: 1px var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: none;
   color: var(--color-text-muted);
   font-size: var(--text-xs);
   cursor: pointer;
+  transition:
+    background var(--duration) var(--ease),
+    color var(--duration) var(--ease);
 }
 
 .tree-action:hover {

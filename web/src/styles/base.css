@@ -19,6 +19,19 @@ body {
   line-height: var(--leading);
   color: var(--color-text);
   background: var(--color-bg);
+  font-feature-settings: 'cv11', 'ss01'; /* Inter: simpler a, open digits */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+/* Thin scrollbars that follow the theme. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 
 h1,
@@ -50,5 +63,6 @@ textarea {
   * {
     transition-duration: 0ms !important;
     animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
   }
 }

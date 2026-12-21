@@ -29,9 +29,13 @@ function contrast(a, b) {
 }
 
 // [text, background] pairs the UI actually uses. AA needs 4.5:1 for normal text.
-const backgrounds = ['bg', 'surface', 'surface-raised'];
+const backgrounds = ['canvas', 'bg', 'surface', 'surface-raised'];
 const texts = ['text', 'text-muted', 'accent', 'success', 'warning', 'danger', 'relational', 'document'];
-const pairs = [...texts.flatMap((t) => backgrounds.map((b) => [t, b])), ['accent-text', 'accent']];
+const pairs = [
+  ...texts.flatMap((t) => backgrounds.map((b) => [t, b])),
+  ['accent-text', 'accent'],
+  ['accent-text', 'accent-strong'],
+];
 
 describe.each([
   ['light', ":root,\n[data-theme='light']"],

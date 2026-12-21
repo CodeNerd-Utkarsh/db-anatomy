@@ -282,7 +282,7 @@ function TreeDiagram({ view, keep = EMPTY, progress }) {
               transform={`translate(${item.x}, ${item.y})`}
             >
               <title>{`${item.node.leaf ? 'Leaf' : 'Node'} ${item.node.id}: ${item.label}`}</title>
-              <rect width={item.w} height={h} rx={4} />
+              <rect width={item.w} height={h} rx={6} />
               <text x={item.w / 2} y={h / 2 + 4} textAnchor="middle">
                 {item.label.length > 24 ? `${item.label.slice(0, 23)}…` : item.label}
               </text>
@@ -295,7 +295,7 @@ function TreeDiagram({ view, keep = EMPTY, progress }) {
 }
 
 const EMPTY = new Set();
-const MIN_SCALE = 0.5;
+const MIN_SCALE = 0.8; // below this the keys get too small to read; scroll instead
 
 /** Every row as a small cell, drawn on a canvas (cheap for 10,000 rows): read, matched, cursor. */
 function ScanStrip({ rows, read, matches }) {

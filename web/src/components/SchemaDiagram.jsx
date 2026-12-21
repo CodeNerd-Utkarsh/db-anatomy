@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { BOX, layoutDiagram, rowY } from '../diagram/layout.js';
 import { documentModel, relationalModel } from '../diagram/model.js';
 
@@ -6,7 +6,8 @@ import { documentModel, relationalModel } from '../diagram/model.js';
  * The open database as a diagram (FR-VIS-4). Relational: tables and foreign-key arrows, with a
  * crow's foot at the "many" end. Document: collections, embedded objects and arrays drawn
  * inside their collection, references drawn as dashed arrows to the other collection's _id.
- * Click a table or collection to open it.
+ * Click a table or collection to open it. Hovering (or focusing) one lights up its links and
+ * the boxes they reach, and dims the rest, so a busy schema reads one table at a time.
  *
  * @param {object} props
  * @param {'relational' | 'document'} props.model
@@ -20,6 +21,14 @@ export default function SchemaDiagram({ model, db, onOpen = () => {} }) {
   );
   const layout = useMemo(() => layoutDiagram(diagram), [diagram]);
   const boxes = new Map(diagram.boxes.map((b) => [b.id, b]));
+  const [hover, setHover] = useState(/** @type {string | null} */ (null));
+  const clipBase = `dclip${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const touches = (link, id) => link.from.box === id || link.to.box === id;
+  const near = new Set(
+    hover
+      ? [hover, ...diagram.links.filter((l) => touches(l, hover)).flatMap((l) => [l.from.box, l.to.box])]
+      : [],
+  );
 
   const links = diagram.links.flatMap((link, i) => {
     const from = layout.positions.get(link.from.box);
@@ -65,7 +74,7 @@ export default function SchemaDiagram({ model, db, onOpen = () => {} }) {
           </>
         )}
       </p>
-      <div className="diagram-canvas">
+      <div className={hover ? 'diagram-canvas diagram-focused' : 'diagram-canvas'}>
         <svg width={layout.width} height={layout.height} role="img" aria-label={describe(diagram, model)}>
           <defs>
             {/* crow's foot: the "many" end of a foreign key */}
@@ -108,7 +117,7 @@ export default function SchemaDiagram({ model, db, onOpen = () => {} }) {
             <path
               key={key}
               d={d}
-              className={`diagram-link diagram-link-${link.kind}`}
+              className={`diagram-link diagram-link-${link.kind}${hover && touches(link, hover) ? ' is-lit' : ''}`}
               markerStart={link.kind === 'fk' ? 'url(#many)' : undefined}
               markerEnd={link.kind === 'fk' ? 'url(#one)' : 'url(#arrow)'}
             >
@@ -119,13 +128,19 @@ export default function SchemaDiagram({ model, db, onOpen = () => {} }) {
             </path>
           ))}
 
-          {diagram.boxes.map((box) => {
+          {diagram.boxes.map((box, index) => {
             const pos = layout.positions.get(box.id);
+            const clipId = `${clipBase}-${index}`;
             return (
               <g
                 key={box.id}
-                className="diagram-box"
+                className={`diagram-box diagram-box-${model}${near.has(box.id) ? ' is-lit' : ''}`}
+                style={/** @type {React.CSSProperties} */ ({ '--i': index })}
                 transform={`translate(${pos.x}, ${pos.y})`}
+                onMouseEnter={() => setHover(box.id)}
+                onMouseLeave={() => setHover(null)}
+                onFocus={() => setHover(box.id)}
+                onBlur={() => setHover(null)}
                 role="button"
                 tabIndex={0}
                 aria-label={`Open ${box.title}, ${box.subtitle}`}
@@ -137,8 +152,21 @@ export default function SchemaDiagram({ model, db, onOpen = () => {} }) {
                   }
                 }}
               >
-                <rect className="diagram-box-bg" width={pos.width} height={pos.height} rx={6} />
-                <rect className="diagram-box-head" width={pos.width} height={BOX.header - 6} rx={6} />
+                <clipPath id={clipId}>
+                  <rect width={pos.width} height={pos.height} rx={8} />
+                </clipPath>
+                <rect className="diagram-box-bg" width={pos.width} height={pos.height} rx={8} />
+                <g clipPath={`url(#${clipId})`}>
+                  <rect className="diagram-box-head" width={pos.width} height={BOX.header - 6} />
+                  <rect className="diagram-box-stripe" width={pos.width} height={3} />
+                </g>
+                <line
+                  className="diagram-box-rule"
+                  x1={0}
+                  x2={pos.width}
+                  y1={BOX.header - 6}
+                  y2={BOX.header - 6}
+                />
                 <text className="diagram-title" x={10} y={19}>
                   {box.title}
                 </text>
@@ -153,6 +181,7 @@ export default function SchemaDiagram({ model, db, onOpen = () => {} }) {
                       key={row.key}
                       className={row.depth > 0 ? 'diagram-row diagram-row-nested' : 'diagram-row'}
                     >
+                      <rect className="diagram-row-bg" x={1} y={y} width={pos.width - 2} height={BOX.row} />
                       {(row.depth > 0 || row.embedded) && (
                         <rect
                           className="diagram-embed-bar"

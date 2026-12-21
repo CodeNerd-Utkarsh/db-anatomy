@@ -157,7 +157,7 @@ export default function Sidebar({
         const list = databases?.filter((d) => d.model === model && !d.opened) ?? [];
         return (
           <div className="sidebar-section" key={model}>
-            <h3 className="section-label">{heading}</h3>
+            <h3 className={`section-label section-${model}`}>{heading}</h3>
             {databases === null && !offline && <EmptyState title="Loading…" />}
             {databases && list.length === 0 && <EmptyState title={empty} />}
             <ul className="tree">{list.map(entry)}</ul>
