@@ -216,6 +216,6 @@ Each dataset is about 20–500 rows per table, so the step-through stays watchab
 
 1. **Tech stack:** to be decided in the next discussion (frontend framework, server runtime, xlsx library, parser approach).
 2. **Name:** "DB Simulator" is a working name.
-3. **License:** Apache-2.0, as in the author's other public projects?
+3. ~~**License:**~~ Decided 2026-12-21: **MIT**, open to all.
 4. **User files (FR-STO-7):** v1 or later?
 5. **Trace size:** is a cap of 5,000 steps right for smooth animation?

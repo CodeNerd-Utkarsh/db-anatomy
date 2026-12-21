@@ -1,5 +1,7 @@
 # DB Simulator
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **See how databases actually work.** A local, visual playground with two small engines built for teaching:
 a **relational** engine whose tables live in **Excel workbooks**, and a **document (non-relational)** engine
 whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
@@ -35,4 +37,4 @@ Plain values only (text, numbers, booleans, dates, nested objects and arrays): n
 
 ## License
 
-To be confirmed (Apache-2.0 planned).
+[MIT](LICENSE): free for anyone to use, change and share.
