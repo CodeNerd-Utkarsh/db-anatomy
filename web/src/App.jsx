@@ -7,6 +7,9 @@ import Shell from './components/Shell.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import TopBar from './components/TopBar.jsx';
 import { usePersistentState } from './hooks/usePersistentState.js';
+import { shapeOf } from '../../engine/document/shape.js';
+
+const HISTORY_SIZE = 30; // queries kept per database
 
 /** @typedef {'relational' | 'document'} Model */
 
@@ -31,6 +34,11 @@ export default function App() {
   const [results, setResults] = useState(null); // results of the last run
   const [error, setError] = useState(null); // error from the last run
   const [changes, setChanges] = useState([]); // rows or documents the last run wrote, to highlight
+  // Queries run, per database ("relational:library"), newest first.
+  const [history, setHistory] = usePersistentState(
+    'editor.history',
+    /** @type {Record<string, string[]>} */ ({}),
+  );
 
   const model = selected?.model ?? null;
   const text = model === 'document' ? docQuery : sql;
@@ -62,7 +70,14 @@ export default function App() {
     setDb(await load(m, name));
   }, []);
 
+  const historyKey = selected ? `${selected.model}:${selected.name}` : null;
+
   async function run() {
+    const query = text.trim();
+    setHistory({
+      ...history,
+      [historyKey]: [query, ...(history[historyKey] ?? []).filter((q) => q !== query)].slice(0, HISTORY_SIZE),
+    });
     setRunning(true);
     setError(null);
     try {
@@ -124,6 +139,20 @@ export default function App() {
     return { kind: /** @type {const} */ ('table'), table, highlight };
   }, [db, model, selectedItem, changes]);
 
+  // What autocomplete knows: tables and columns, or collections and their field paths
+  // (from the inferred shape; items[].qty is written items.qty in a query).
+  const schema = useMemo(() => {
+    if (!db) return null;
+    if (model === 'relational') return { tables: db.tables };
+    const collections = {};
+    for (const [name, docs] of Object.entries(db.collections)) {
+      collections[name] = [
+        ...new Set(shapeOf(/** @type {any[]} */ (docs)).fields.map((f) => f.path.replaceAll('[]', ''))),
+      ];
+    }
+    return { collections };
+  }, [db, model]);
+
   const withPlan = results?.findLast((r) => r.plan) ?? null;
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
@@ -153,6 +182,8 @@ export default function App() {
           running={running}
           database={selected?.name ?? null}
           model={model}
+          schema={schema}
+          history={(historyKey && history[historyKey]) || []}
         />
       }
       results={<ResultsPane results={results} error={error} view={view} database={selected?.name ?? null} />}
