@@ -10,13 +10,14 @@
 //
 // COLLSCAN reads every document and keeps those that match (in MongoDB the filter lives inside
 // the scan stage). Each stage counts documents in and out, and records trace steps.
-// Index scans (IXSCAN) come with #21.
+// With a usable index, COLLSCAN becomes IXSCAN → FETCH (see access.js).
 
 /** @import { DocumentDatabase } from '../types.js' */
 /** @import { Operation } from './parser.js' */
 /** @import { PlanTree, Stats, TraceStep } from '../trace.js' */
 import { StepRecorder, TRACE_VERSION } from '../trace.js';
-import { compareValues, getPath, matches, resolve } from './match.js';
+import { accessStages, short } from './access.js';
+import { compareValues, getPath, resolve } from './match.js';
 
 /**
  * @typedef {object} ReadResult
@@ -26,41 +27,30 @@ import { compareValues, getPath, matches, resolve } from './match.js';
  * @property {Stats} stats
  * @property {import('../trace.js').Trace} [trace]
  * @property {boolean} changed
+ * @property {boolean} [explain]  .explain(): the plan and counts, no documents
  */
 
 /**
  * @param {DocumentDatabase} db
  * @param {Operation} operation
- * @param {{ trace?: boolean, traceLimit?: number }} [options]
+ * @param {{ trace?: boolean, traceLimit?: number, index?: boolean }} [options]
  * @returns {ReadResult}
  */
 export function read(db, operation, options = {}) {
   const started = performance.now();
   const { op, collection, args } = operation;
-  const docs = db.collections[collection] ?? [];
   const recorder = options.trace ? new StepRecorder(options.traceLimit) : null;
   const step = (/** @type {TraceStep} */ s) => recorder?.add(s);
-  /** @type {Record<string, { rowsIn: number, rowsOut: number }>} */
+  /** @type {Record<string, import('../trace.js').NodeStats>} */
   const nodes = {};
 
   // Build the plan from the bottom up, then number it from the top (n1 = root).
-  /** @type {(PlanTree & { run: (input: any[]) => any[] })[]} */
+  /** @type {(PlanTree & { run: (input: any[], id: string) => any[], rowsIn?: number, seek?: any })[]} */
   const stages = [];
   const add = (opName, detail, run) => stages.push({ id: '', op: opName, detail, children: [], run });
 
-  add(
-    'COLLSCAN',
-    `${collection}${Object.keys(args.filter).length ? `  filter: ${short(args.filter)}` : ''}`,
-    () =>
-      docs.filter((doc) => {
-        const ref = { collection, id: doc._id };
-        step({ node: stages[0].id, kind: 'read', ref });
-        const verdict = matches(args.filter, doc);
-        if (verdict.ok) step({ node: stages[0].id, kind: 'emit', ref });
-        else step({ node: stages[0].id, kind: 'discard', ref, reason: /** @type {any} */ (verdict).reason });
-        return verdict.ok;
-      }),
-  );
+  const access = accessStages(db, collection, args.filter, options, step);
+  stages.push(...access.stages.map((s) => Object.assign(s, { children: [] })));
   if (op === 'countDocuments') {
     add('COUNT', 'count matching documents', (input) => input);
   } else {
@@ -114,17 +104,21 @@ export function read(db, operation, options = {}) {
   let rows = [];
   for (; index < stages.length; index++) {
     const stage = stages[index];
-    const before = index === 0 ? docs.length : rows.length;
-    rows = stage.run(rows);
-    nodes[stage.id] = { rowsIn: before, rowsOut: rows.length };
+    const before = rows.length;
+    rows = stage.run(rows, stage.id);
+    nodes[stage.id] = {
+      rowsIn: stage.rowsIn ?? before,
+      rowsOut: rows.length,
+      ...(stage.seek && { seek: stage.seek }),
+    };
   }
 
   const plan = strip(stages.at(-1));
   /** @type {Stats} */
   const stats = {
-    examined: docs.length,
+    examined: access.examined(),
     returned: op === 'countDocuments' ? 1 : rows.length,
-    indexUsed: null,
+    indexUsed: access.indexUsed,
     ms: Math.round((performance.now() - started) * 100) / 100,
     nodes,
   };
@@ -133,6 +127,11 @@ export function read(db, operation, options = {}) {
     op === 'countDocuments'
       ? { count: rows.length, plan, stats, changed: false }
       : { documents: structuredClone(rows), plan, stats, changed: false };
+  if (args.explain) {
+    // explain() runs the query to report its counts (MongoDB's "executionStats"), but returns no documents.
+    delete result.documents;
+    result.explain = true;
+  }
   if (recorder) {
     result.trace = {
       version: TRACE_VERSION,
@@ -224,20 +223,8 @@ function describeProjection(spec) {
     .join(', ');
 }
 
-/** A value as shell-style text for the plan: { year: { $gt: 2000 } }, { "a.b": [1, 2] } */
-export function short(value) {
-  if (Array.isArray(value)) return `[${value.map(short).join(', ')}]`;
-  if (value && typeof value === 'object') {
-    const entries = Object.entries(value);
-    if (entries.length === 0) return '{}';
-    const key = (k) => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k));
-    return `{ ${entries.map(([k, v]) => `${key(k)}: ${short(v)}`).join(', ')} }`;
-  }
-  return JSON.stringify(value);
-}
-
 function strip(node) {
   return { id: node.id, op: node.op, detail: node.detail, children: node.children.map(strip) };
 }
 
-export { getPath };
+export { getPath, short };

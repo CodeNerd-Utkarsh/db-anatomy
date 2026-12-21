@@ -7,7 +7,8 @@
 //     { $sort: { sold: -1 } }, { $limit: 3 },                          top three
 //   ])
 //
-// The plan is the pipeline, root last-stage first, over a COLLSCAN of the collection. Each item
+// The plan is the pipeline, root last-stage first, over a COLLSCAN of the collection (or an IXSCAN
+// when the pipeline starts with a $match an index can serve). Each item
 // carries the source documents it came from (`refs`), so after $group or $lookup the step-through
 // can still show which documents made it.
 
@@ -18,6 +19,7 @@ import { StepRecorder, TRACE_VERSION } from '../trace.js';
 import { DocError } from './errors.js';
 import { ACCUMULATORS, accumulate, evaluate } from './expressions.js';
 import { getPath, matches, resolve } from './match.js';
+import { accessStages } from './access.js';
 import { project, short, sortDocs } from './query.js';
 import { setPath } from './writes.js';
 
@@ -26,32 +28,28 @@ import { setPath } from './writes.js';
 /**
  * @param {DocumentDatabase} db
  * @param {Operation} operation
- * @param {{ trace?: boolean, traceLimit?: number }} [options]
+ * @param {{ trace?: boolean, traceLimit?: number, index?: boolean }} [options]
  */
 export function aggregate(db, operation, options = {}) {
   const started = performance.now();
   const { collection, args } = operation;
-  const source = db.collections[collection] ?? [];
   const recorder = options.trace ? new StepRecorder(options.traceLimit) : null;
   const step = (/** @type {TraceStep} */ s) => recorder?.add(s);
-  let examined = source.length;
+  let examined = 0; // documents read from other collections by $lookup
 
-  /** @type {{ id: string, op: string, detail: string, run: (items: Item[], id: string) => Item[] }[]} */
-  const stages = [
-    {
-      id: '',
-      op: 'COLLSCAN',
-      detail: collection,
-      run: (_items, id) =>
-        source.map((doc) => {
-          const ref = { collection, id: doc._id };
-          step({ node: id, kind: 'read', ref });
-          return { doc, refs: [ref] };
-        }),
-    },
-  ];
+  // A leading $match is folded into how the collection is read, so it can use an index (as MongoDB does).
+  const [first] = args.pipeline;
+  const leadingMatch = first && '$match' in first ? first.$match : null;
+  const access = accessStages(db, collection, leadingMatch ?? {}, options, step, (doc) => ({
+    doc,
+    refs: [{ collection, id: doc._id }],
+  }));
+
+  /** @type {{ id: string, op: string, detail: string, run: (items: Item[], id: string) => Item[], rowsIn?: number, seek?: any }[]} */
+  const stages = [...access.stages];
 
   args.pipeline.forEach((stage, i) => {
+    if (i === 0 && leadingMatch) return;
     const [name] = Object.keys(stage);
     const spec = stage[name];
     const where = `Stage ${i + 1} (${name})`;
@@ -265,13 +263,17 @@ export function aggregate(db, operation, options = {}) {
 
   // Number the plan from the root (the last stage), then run from the source up.
   stages.toReversed().forEach((s, i) => (s.id = `n${i + 1}`));
-  /** @type {Record<string, { rowsIn: number, rowsOut: number }>} */
+  /** @type {Record<string, import('../trace.js').NodeStats>} */
   const nodes = {};
   let items = [];
-  for (const [i, stage] of stages.entries()) {
-    const before = i === 0 ? source.length : items.length;
+  for (const stage of stages) {
+    const before = items.length;
     items = stage.run(items, stage.id);
-    nodes[stage.id] = { rowsIn: before, rowsOut: items.length };
+    nodes[stage.id] = {
+      rowsIn: stage.rowsIn ?? before,
+      rowsOut: items.length,
+      ...(stage.seek && { seek: stage.seek }),
+    };
   }
 
   /** @type {PlanTree} */
@@ -281,9 +283,9 @@ export function aggregate(db, operation, options = {}) {
 
   /** @type {Stats} */
   const stats = {
-    examined,
+    examined: access.examined() + examined,
     returned: items.length,
-    indexUsed: null,
+    indexUsed: access.indexUsed,
     ms: Math.round((performance.now() - started) * 100) / 100,
     nodes,
   };

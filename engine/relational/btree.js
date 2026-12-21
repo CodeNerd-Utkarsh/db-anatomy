@@ -29,18 +29,24 @@ export const ORDER = 4; // most keys a node may hold before it splits
 /**
  * Compare keys on their first `length` columns (all of them by default).
  * @param {Key} a @param {Key} b @param {number} [length]
+ * @param {(x: any, y: any) => number} [cmp]  how to order two values (SQL's by default)
  */
-export function compareKeys(a, b, length = Math.max(a.length, b.length)) {
+export function compareKeys(a, b, length = Math.max(a.length, b.length), cmp = compare) {
   for (let i = 0; i < length; i++) {
-    const order = compare(a[i], b[i]);
+    const order = cmp(a[i], b[i]);
     if (order !== 0) return order;
   }
   return 0;
 }
 
 export class BTree {
-  constructor(order = ORDER) {
+  /**
+   * @param {number} [order]  most keys per node
+   * @param {(x: any, y: any) => number} [cmp]  value order: SQL's by default; the document engine passes MongoDB's
+   */
+  constructor(order = ORDER, cmp = compare) {
     this.order = order;
+    this.cmp = cmp;
     this.nextId = 1;
     /** @type {Node} */
     this.root = this.leaf();
@@ -83,9 +89,9 @@ export class BTree {
   /** Returns { key, node } when `node` had to split, so the parent can add the new right half. */
   insertInto(node, key, row) {
     if (node.leaf) {
-      const i = node.keys.findIndex((k) => compareKeys(key, k) <= 0);
+      const i = node.keys.findIndex((k) => compareKeys(key, k, undefined, this.cmp) <= 0);
       const at = i === -1 ? node.keys.length : i;
-      if (at < node.keys.length && compareKeys(key, node.keys[at]) === 0) {
+      if (at < node.keys.length && compareKeys(key, node.keys[at], undefined, this.cmp) === 0) {
         node.rows[at].push(row); // same key again: one more row for it
         return null;
       }
@@ -102,7 +108,7 @@ export class BTree {
       return { key: right.keys[0], node: right };
     }
 
-    const i = childIndex(node, key);
+    const i = childIndex(node, key, key.length, false, this.cmp);
     const split = this.insertInto(node.children[i], key, row);
     if (!split) return null;
     node.keys.splice(i, 0, split.key);
@@ -136,7 +142,7 @@ export class BTree {
     result.path.push(node.id);
     while (!node.leaf) {
       const inner = /** @type {Internal} */ (node);
-      node = inner.children[low ? childIndex(inner, low, low.length, true) : 0];
+      node = inner.children[low ? childIndex(inner, low, low.length, true, this.cmp) : 0];
       result.path.push(node.id);
     }
     // Walk right along the leaves, collecting keys inside the range.
@@ -145,11 +151,11 @@ export class BTree {
       for (let i = 0; i < leaf.keys.length; i++) {
         const key = leaf.keys[i];
         if (low) {
-          const c = compareKeys(key, low, low.length);
+          const c = compareKeys(key, low, low.length, this.cmp);
           if (c < 0 || (c === 0 && !lowInclusive)) continue;
         }
         if (high) {
-          const c = compareKeys(key, high, high.length);
+          const c = compareKeys(key, high, high.length, this.cmp);
           if (c > 0 || (c === 0 && !highInclusive)) return result;
         }
         result.rows.push(...leaf.rows[i]);
@@ -179,10 +185,10 @@ export class BTree {
  * Which child of an internal node to follow for `key`.
  * With `leftmost`, ties go left, so a range start finds the first leaf that may hold it.
  */
-function childIndex(node, key, length = key.length, leftmost = false) {
+function childIndex(node, key, length = key.length, leftmost = false, cmp = compare) {
   let i = 0;
   while (i < node.keys.length) {
-    const c = compareKeys(key, node.keys[i], length);
+    const c = compareKeys(key, node.keys[i], length, cmp);
     if (c < 0 || (leftmost && c === 0)) break;
     i++;
   }

@@ -40,6 +40,8 @@
  * @property {string} collection
  * @property {string[]} fields
  * @property {boolean} unique
+ * @property {string} [name]            defaults to MongoDB's style: year_1, year_1_title_-1
+ * @property {(1 | -1)[]} [directions]  only stored when some field is descending
  *
  * @typedef {object} DocumentDatabase  one folder
  * @property {string} name
