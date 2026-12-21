@@ -23,6 +23,7 @@ import { DocError } from './errors.js';
  * @property {number} [deleted]
  * @property {(string | number)[]} [insertedIds]
  * @property {string | number} [upsertedId]
+ * @property {number} [examined]  documents checked against the filter (for the cost counter)
  */
 
 /**
@@ -91,7 +92,9 @@ function update(db, collection, args, onlyOne, changes) {
   const target = db.collections[collection] ?? [];
   let matched = 0;
   let modified = 0;
+  let examined = 0;
   for (let i = 0; i < target.length; i++) {
+    examined++;
     if (!matches(filter, target[i]).ok) continue;
     matched++;
     const before = target[i];
@@ -126,6 +129,7 @@ function update(db, collection, args, onlyOne, changes) {
       matched: 0,
       modified: 0,
       upsertedId: ordered._id,
+      examined,
     };
   }
   return {
@@ -134,6 +138,7 @@ function update(db, collection, args, onlyOne, changes) {
     changes,
     matched,
     modified,
+    examined,
   };
 }
 
@@ -256,11 +261,20 @@ function seedFromFilter(filter) {
 
 function remove(db, collection, filter, onlyOne, changes) {
   if (!(collection in db.collections))
-    return { message: `Deleted 0 documents from ${collection}`, changed: false, changes, deleted: 0 };
+    return {
+      message: `Deleted 0 documents from ${collection}`,
+      changed: false,
+      changes,
+      deleted: 0,
+      examined: 0,
+    };
   const target = db.collections[collection];
   const kept = [];
+  let examined = 0;
   for (const doc of target) {
-    const hit = (!onlyOne || changes.length === 0) && matches(filter, doc).ok;
+    const checking = !onlyOne || changes.length === 0; // deleteOne stops checking after its match
+    if (checking) examined++;
+    const hit = checking && matches(filter, doc).ok;
     if (hit) changes.push({ collection, kind: 'delete', before: structuredClone(doc), after: null });
     else kept.push(doc);
   }
@@ -271,6 +285,7 @@ function remove(db, collection, filter, onlyOne, changes) {
     changed: n > 0,
     changes,
     deleted: n,
+    examined,
   };
 }
 
