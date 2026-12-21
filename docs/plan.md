@@ -4,23 +4,23 @@
 | --- | --- |
 | **Version** | 0.1 · 2026-12-21 (draft) |
 | **Spec** | [`project04.md`](project04.md) (requirement IDs referenced below) |
-| **Tracking** | GitHub repo, milestones and Project board: to be created once the name is settled |
+| **Tracking** | [Milestones](https://github.com/CodeNerd-Utkarsh/db-anatomy/milestones) · [Issues](https://github.com/CodeNerd-Utkarsh/db-anatomy/issues) · [Project #6 (public)](https://github.com/users/CodeNerd-Utkarsh/projects/6) |
 
 This is a living document: update it in the same PR as any change to scope or order.
 The tech stack is not yet decided, so tasks below are written stack-neutral where they can be.
 
 ## 1. Milestones
 
-| Milestone | Goal (exit criteria) | Status |
-| --- | --- | --- |
-| **M0 · Foundations** | Stack chosen; repo skeleton runs (`dev` starts server + UI); CI green; sample datasets committed as `.xlsx` and `.json` | Not started |
-| **M1 · Relational engine** | SQL subset parses, plans and runs against a workbook; constraints enforced; writes persist; trace emitted | Not started |
-| **M2 · Document engine** | Mongo-style subset runs against JSON collections; indexes + explain; inferred shape; trace emitted | Not started |
-| **M3 · Visualization** | Grid, document tree, plan tree, step-through player, index view, ER diagram, diff view | Not started |
-| **M4 · Transactions + compare mode** | BEGIN/COMMIT/ROLLBACK with undo log; six paired compare scenarios | Not started |
-| **M5 · Lessons + polish** | Seven starter lessons; presentation mode; accessibility pass; README with screenshots; v1.0 tag | Not started |
+| Milestone | Goal (exit criteria) | Issues | Status |
+| --- | --- | --- | --- |
+| **M0 · Foundations** | Stack chosen; repo skeleton runs (`dev` starts server + UI); CI green; sample datasets committed as `.xlsx` and `.json` | #1–#6 | Not started |
+| **M1 · Relational engine** | SQL subset parses, plans and runs against a workbook; constraints enforced; writes persist; trace emitted | #7–#15 | Not started |
+| **M2 · Document engine** | Mongo-style subset runs against JSON collections; indexes + explain; inferred shape; trace emitted | #16–#22 | Not started |
+| **M3 · Visualization** | Grid, document tree, plan tree, step-through player, index view, ER diagram, diff view | #23–#29 | Not started |
+| **M4 · Transactions + compare mode** | BEGIN/COMMIT/ROLLBACK with undo log; six paired compare scenarios | #30–#33 | Not started |
+| **M5 · Lessons + polish** | Seven starter lessons; presentation mode; accessibility pass; README with screenshots; v1.0 tag | #34–#38 | Not started |
 
-## 2. Task list (become GitHub issues)
+## 2. Task list (task N = issue #N)
 
 ### M0 · Foundations
 1. Decide and record the tech stack (ADR in `docs/adr/0001-stack.md`). *Spec §10*

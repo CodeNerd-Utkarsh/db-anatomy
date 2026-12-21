@@ -35,6 +35,11 @@ Plain values only (text, numbers, booleans, dates, nested objects and arrays): n
 - [Spec (`docs/project04.md`)](docs/project04.md): goals, storage model, functional requirements, trace format
 - [Delivery plan (`docs/plan.md`)](docs/plan.md): milestones M0–M5 and the task list
 
+## Track progress
+
+- **Project board (public):** [DB Anatomy on GitHub Projects](https://github.com/users/CodeNerd-Utkarsh/projects/6), where every task moves Todo → In progress → Done
+- [Milestones](https://github.com/CodeNerd-Utkarsh/db-anatomy/milestones) · [Issues](https://github.com/CodeNerd-Utkarsh/db-anatomy/issues)
+
 ## License
 
 [MIT](LICENSE): free for anyone to use, change and share.
