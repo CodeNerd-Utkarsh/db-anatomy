@@ -1,7 +1,7 @@
 // School: students, courses and enrollments (many-to-many with extra data: term and grade).
 // Document form: each student embeds their enrollments; courses stay a separate collection.
 
-/** @import { RelationalDatabase, DocumentDatabase } from '../../engine/types.js' */
+/** @import { RelationalDatabase, DocumentDatabase } from '../engine/types.js' */
 import { createRandom, emailFor, personName } from './random.js';
 
 const SUBJECTS = [

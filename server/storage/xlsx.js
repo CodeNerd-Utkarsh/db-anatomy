@@ -6,7 +6,7 @@
 //   hidden "_schema" sheet         one row per column: table, column, type, pk, unique, not_null, default, fk_table, fk_column
 //   hidden "_indexes" sheet        one row per index:  name, table, columns (comma-separated), unique
 
-/** @import { RelationalDatabase } from '../../engine/types.js' */
+/** @import { Column, ColumnType, RelationalDatabase, Row, Value } from '../../engine/types.js' */
 import ExcelJS from 'exceljs';
 
 export const SCHEMA_SHEET = '_schema';
@@ -28,11 +28,11 @@ export const INDEXES_HEADERS = ['name', 'table', 'columns', 'unique'];
 const FIXED_DATE = new Date('2026-01-01T00:00:00Z');
 
 /**
- * Write a relational database to an .xlsx file.
- * @param {string} file
+ * Turn a relational database into .xlsx bytes. Saving them is files.js's job (atomically).
  * @param {RelationalDatabase} db
+ * @returns {Promise<Buffer>}
  */
-export async function writeWorkbook(file, db) {
+export async function workbookToBuffer(db) {
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'DB Anatomy';
   workbook.created = FIXED_DATE;
@@ -76,5 +76,97 @@ export async function writeWorkbook(file, db) {
     indexes.addRow([index.name, index.table, index.columns.join(','), index.unique]);
   }
 
-  await workbook.xlsx.writeFile(file);
+  return Buffer.from(await workbook.xlsx.writeBuffer());
+}
+
+/**
+ * Read an .xlsx file into a relational database. Tolerant: it reads what is there and
+ * leaves checking (missing schema rows, wrong types…) to the loader in the engine (issue #7).
+ *
+ * @param {string} file
+ * @param {string} name  database name (the file name without .xlsx)
+ * @returns {Promise<RelationalDatabase>}
+ */
+export async function readWorkbook(file, name) {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(file);
+
+  const schemaSheet = workbook.getWorksheet(SCHEMA_SHEET);
+  const indexSheet = workbook.getWorksheet(INDEXES_SHEET);
+  const schemaRows = schemaSheet ? sheetToObjects(schemaSheet) : [];
+  const indexRows = indexSheet ? sheetToObjects(indexSheet) : [];
+
+  const tables = workbook.worksheets
+    .filter((sheet) => !sheet.name.startsWith('_'))
+    .map((sheet) => ({
+      name: sheet.name,
+      columns: schemaRows
+        .filter((r) => r.table === sheet.name)
+        .map((r) => {
+          /** @type {Column} */
+          const column = {
+            name: String(r.column),
+            type: /** @type {ColumnType} */ (String(r.type).toUpperCase()),
+          };
+          if (r.pk === true) column.pk = true;
+          if (r.unique === true) column.unique = true;
+          if (r.not_null === true) column.notNull = true;
+          if (r.default !== null) column.default = r.default;
+          if (r.fk_table) column.fk = { table: String(r.fk_table), column: String(r.fk_column) };
+          return column;
+        }),
+      rows: sheetToObjects(sheet),
+    }));
+
+  const indexes = indexRows.map((r) => ({
+    name: String(r.name),
+    table: String(r.table),
+    columns: String(r.columns)
+      .split(',')
+      .map((c) => c.trim()),
+    unique: r.unique === true,
+  }));
+
+  return { name, tables, indexes };
+}
+
+/**
+ * Rows 2… of a sheet as objects keyed by the names in row 1.
+ * @param {ExcelJS.Worksheet} sheet
+ * @returns {Row[]}
+ */
+function sheetToObjects(sheet) {
+  const header = [];
+  sheet.getRow(1).eachCell((cell, col) => (header[col] = String(cellValue(cell.value))));
+
+  const rows = [];
+  sheet.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) return;
+    /** @type {Row} */
+    const obj = {};
+    header.forEach((name, col) => (obj[name] = cellValue(row.getCell(col).value)));
+    rows.push(obj);
+  });
+  return rows;
+}
+
+/**
+ * ExcelJS gives rich objects for some cells; reduce each to a plain value.
+ * @param {ExcelJS.CellValue} value
+ * @returns {Value}
+ */
+function cellValue(value) {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) {
+    // A date typed in Excel. Keep the day only when there is no time part.
+    const iso = value.toISOString();
+    return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso;
+  }
+  if (typeof value === 'object') {
+    if ('result' in value) return cellValue(/** @type {ExcelJS.CellValue} */ (value.result)); // formula
+    if ('richText' in value) return value.richText.map((part) => part.text).join(''); // styled text
+    if ('text' in value) return String(value.text); // hyperlink
+    if ('error' in value) return null; // #N/A, #DIV/0! …
+  }
+  return /** @type {Value} */ (value);
 }

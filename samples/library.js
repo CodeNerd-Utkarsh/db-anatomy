@@ -2,7 +2,7 @@
 // Relational: normalized tables with a junction table for the many-to-many books ↔ authors.
 // Document: books embed copies of their authors' names; loans reference books and members by _id.
 
-/** @import { RelationalDatabase, DocumentDatabase, Doc } from '../../engine/types.js' */
+/** @import { RelationalDatabase, DocumentDatabase, Doc } from '../engine/types.js' */
 import { addDays, CITIES, createRandom, emailFor, personName } from './random.js';
 
 const GENRES = ['Fiction', 'Mystery', 'Science', 'History', 'Fantasy', 'Poetry', 'Biography'];
