@@ -1,0 +1,38 @@
+# DB Simulator
+
+**See how databases actually work.** A local, visual playground with two small engines built for teaching:
+a **relational** engine whose tables live in **Excel workbooks**, and a **document (non-relational)** engine
+whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
+were filtered out, whether an index was used, and what a foreign key or a transaction rollback prevented.
+
+> **Status: planning.** The spec and delivery plan are written; the tech stack is being decided. No code yet.
+
+## Why
+
+Real databases hide their internals, and slides freeze them. DB Simulator keeps the data in files you can
+open yourself (a workbook in Excel, a JSON file in any editor) and makes each operation visible:
+
+- **Relational:** tables, primary and foreign keys, joins, indexes (B-tree), query plans, transactions.
+- **Document:** flexible shapes, embedding or referencing, `$lookup`, aggregation pipelines, indexes.
+- **Compare mode:** the same question answered both ways, side by side. It covers joins compared with
+  embedding, update anomalies, schema changes and integrity.
+
+## How data is stored
+
+| | Relational | Document |
+| --- | --- | --- |
+| Database | `data/relational/<name>.xlsx` | `data/document/<name>/` |
+| Table or collection | A worksheet | A `.json` file (an array of documents) |
+| Schema | Hidden `_schema` sheet | Optional `_meta.json` validators |
+| Indexes | Hidden `_indexes` sheet | `_meta.json` |
+
+Plain values only (text, numbers, booleans, dates, nested objects and arrays): no media, blobs or embeddings.
+
+## Docs
+
+- [Spec (`docs/project04.md`)](docs/project04.md): goals, storage model, functional requirements, trace format
+- [Delivery plan (`docs/plan.md`)](docs/plan.md): milestones M0–M5 and the task list
+
+## License
+
+To be confirmed (Apache-2.0 planned).
