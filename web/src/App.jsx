@@ -120,7 +120,10 @@ export default function App() {
 
   // What the results pane shows when no query result is on screen.
   const view = useMemo(() => {
-    if (!db || !selectedItem) return null;
+    if (!db) return null;
+    // The database itself: its relationship diagram.
+    if (!selectedItem)
+      return { kind: /** @type {const} */ ('diagram'), model, db, name: selected?.name ?? '' };
     if (model === 'document') {
       const documents = db.collections[selectedItem];
       if (!documents) return null;
@@ -139,7 +142,7 @@ export default function App() {
     );
     const highlight = new Set(table.rows.flatMap((row, i) => (written.has(keyOf(row)) ? [i] : [])));
     return { kind: /** @type {const} */ ('table'), table, highlight };
-  }, [db, model, selectedItem, changes]);
+  }, [db, model, selectedItem, changes, selected]);
 
   // What autocomplete knows: tables and columns, or collections and their field paths
   // (from the inferred shape; items[].qty is written items.qty in a query).
@@ -231,6 +234,11 @@ export default function App() {
       }
       results={
         <ResultsPane
+          onOpenItem={(name) => {
+            setSelectedItem(name);
+            setResults(null);
+            setChanges([]);
+          }}
           results={results}
           error={error}
           view={view}

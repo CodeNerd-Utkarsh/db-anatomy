@@ -1249,3 +1249,137 @@
 .scan-strip {
   display: block;
 }
+
+/* ── Relationship diagrams ─────────────────────────────────────── */
+
+.diagram {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.diagram-legend {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.legend-fk,
+.legend-ref {
+  color: var(--color-relational);
+  font-weight: var(--weight-bold);
+}
+
+.legend-ref {
+  color: var(--color-document);
+}
+
+.legend-embed {
+  color: var(--color-document);
+}
+
+.diagram-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-2);
+}
+
+.diagram-canvas svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.diagram-box {
+  cursor: pointer;
+}
+
+.diagram-box:focus {
+  outline: none;
+}
+
+.diagram-box-bg {
+  fill: var(--color-surface);
+  stroke: var(--color-border);
+}
+
+.diagram-box:hover .diagram-box-bg,
+.diagram-box:focus-visible .diagram-box-bg {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.diagram-box-head {
+  fill: var(--color-surface-raised);
+}
+
+.diagram-title {
+  fill: var(--color-text);
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+}
+
+.diagram-subtitle,
+.diagram-type {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.diagram-col {
+  fill: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.diagram-col-pk {
+  font-weight: var(--weight-bold);
+}
+
+.diagram-badge {
+  fill: var(--color-warning);
+  font-weight: var(--weight-bold);
+}
+
+.diagram-badge-fk {
+  fill: var(--color-accent);
+}
+
+.diagram-embed-bar {
+  fill: var(--color-document);
+}
+
+.diagram-row-nested .diagram-col {
+  fill: var(--color-text-muted);
+}
+
+.diagram-link {
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.diagram-link-fk {
+  stroke: var(--color-relational);
+}
+
+.diagram-link-ref {
+  stroke: var(--color-document);
+  stroke-dasharray: 6 4;
+}
+
+.diagram-marker {
+  fill: none;
+  stroke: var(--color-relational);
+  stroke-width: 1.4;
+}
+
+.diagram-arrow {
+  fill: var(--color-document);
+}
+
+.tree-diagram {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
