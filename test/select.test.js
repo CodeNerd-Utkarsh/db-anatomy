@@ -153,7 +153,7 @@ describe('plan, stats and trace', () => {
   });
 
   it('records read, emit and discard steps with reasons', () => {
-    const { trace } = query("SELECT id FROM members WHERE city = 'Northport'", { trace: true });
+    const trace = query("SELECT id FROM members WHERE city = 'Northport'", { trace: true }).trace.steps;
     expect(trace.filter((s) => s.kind === 'read')).toHaveLength(members.length);
     const first = members[0];
     const step = trace.find((s) => s.node === 'n2' && s.ref.row === 0);

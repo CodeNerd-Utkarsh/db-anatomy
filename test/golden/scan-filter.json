@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "engine": "relational",
+  "query": "SELECT id, name FROM members WHERE city = 'Northport'",
+  "plan": {
+    "id": "n1",
+    "op": "Project",
+    "detail": "id, name",
+    "children": [
+      {
+        "id": "n2",
+        "op": "Filter",
+        "detail": "city = 'Northport'",
+        "children": [
+          {
+            "id": "n3",
+            "op": "TableScan",
+            "detail": "members",
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "truncated": false,
+  "stats": {
+    "examined": 40,
+    "returned": 4,
+    "indexUsed": null,
+    "ms": 0,
+    "nodes": {
+      "n3": {
+        "rowsIn": 40,
+        "rowsOut": 40
+      },
+      "n2": {
+        "rowsIn": 40,
+        "rowsOut": 4
+      },
+      "n1": {
+        "rowsIn": 4,
+        "rowsOut": 4
+      }
+    }
+  },
+  "steps": [
+    {"node":"n3","kind":"read","ref":{"table":"members","row":0}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":1}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":2}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":3}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":4}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":5}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":6}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":7}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":8}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":9}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":10}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":11}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":12}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":13}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":14}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":15}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":16}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":17}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":18}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":19}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":20}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":21}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":22}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":23}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":24}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":25}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":26}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":27}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":28}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":29}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":30}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":31}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":32}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":33}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":34}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":35}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":36}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":37}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":38}},
+    {"node":"n3","kind":"read","ref":{"table":"members","row":39}},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":0},"reason":"city = 'Northport' is UNKNOWN (NULL)"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":1},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":2},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":3},"reason":"city = 'Northport' is UNKNOWN (NULL)"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":4},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":5},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":6},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":7},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":8},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":9},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"emit","ref":{"table":"members","row":10}},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":11},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":12},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":13},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":14},"reason":"city = 'Northport' is UNKNOWN (NULL)"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":15},"reason":"city = 'Northport' is UNKNOWN (NULL)"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":16},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":17},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":18},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":19},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":20},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"emit","ref":{"table":"members","row":21}},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":22},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":23},"reason":"city = 'Northport' is UNKNOWN (NULL)"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":24},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":25},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":26},"reason":"city = 'Northport' is UNKNOWN (NULL)"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":27},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":28},"reason":"city = 'Northport' is UNKNOWN (NULL)"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":29},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":30},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":31},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":32},"reason":"city = 'Northport' is UNKNOWN (NULL)"},
+    {"node":"n2","kind":"emit","ref":{"table":"members","row":33}},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":34},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"emit","ref":{"table":"members","row":35}},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":36},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":37},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":38},"reason":"city = 'Northport' is false"},
+    {"node":"n2","kind":"discard","ref":{"table":"members","row":39},"reason":"city = 'Northport' is false"}
+  ]
+}

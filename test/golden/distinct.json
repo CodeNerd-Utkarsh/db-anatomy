@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "engine": "relational",
+  "query": "SELECT DISTINCT country FROM authors",
+  "plan": {
+    "id": "n1",
+    "op": "Distinct",
+    "detail": "remove duplicate rows",
+    "children": [
+      {
+        "id": "n2",
+        "op": "Project",
+        "detail": "country",
+        "children": [
+          {
+            "id": "n3",
+            "op": "TableScan",
+            "detail": "authors",
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "truncated": false,
+  "stats": {
+    "examined": 25,
+    "returned": 5,
+    "indexUsed": null,
+    "ms": 0,
+    "nodes": {
+      "n3": {
+        "rowsIn": 25,
+        "rowsOut": 25
+      },
+      "n2": {
+        "rowsIn": 25,
+        "rowsOut": 25
+      },
+      "n1": {
+        "rowsIn": 25,
+        "rowsOut": 5
+      }
+    }
+  },
+  "steps": [
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":0}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":1}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":2}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":3}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":4}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":5}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":6}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":7}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":8}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":9}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":10}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":11}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":12}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":13}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":14}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":15}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":16}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":17}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":18}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":19}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":20}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":21}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":22}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":23}},
+    {"node":"n3","kind":"read","ref":{"table":"authors","row":24}},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":4},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":5},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":6},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":7},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":9},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":10},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":11},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":12},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":13},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":14},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":15},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":16},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":17},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":18},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":19},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":20},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":21},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":22},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":23},"reason":"duplicate row"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":24},"reason":"duplicate row"}
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "engine": "relational",
+  "query": "SELECT category, COUNT(*) AS n, AVG(price) AS avg_price FROM products GROUP BY category HAVING COUNT(*) > 3 ORDER BY n DESC",
+  "plan": {
+    "id": "n1",
+    "op": "Project",
+    "detail": "category, n, avg_price",
+    "children": [
+      {
+        "id": "n2",
+        "op": "Sort",
+        "detail": "COUNT(*) DESC",
+        "children": [
+          {
+            "id": "n3",
+            "op": "Filter",
+            "detail": "HAVING COUNT(*) > 3",
+            "children": [
+              {
+                "id": "n4",
+                "op": "Aggregate",
+                "detail": "group by category; COUNT(*); AVG(price)",
+                "children": [
+                  {
+                    "id": "n5",
+                    "op": "TableScan",
+                    "detail": "products",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "truncated": false,
+  "stats": {
+    "examined": 30,
+    "returned": 6,
+    "indexUsed": null,
+    "ms": 0,
+    "nodes": {
+      "n5": {
+        "rowsIn": 30,
+        "rowsOut": 30
+      },
+      "n4": {
+        "rowsIn": 30,
+        "rowsOut": 7
+      },
+      "n3": {
+        "rowsIn": 7,
+        "rowsOut": 6
+      },
+      "n2": {
+        "rowsIn": 6,
+        "rowsOut": 6
+      },
+      "n1": {
+        "rowsIn": 6,
+        "rowsOut": 6
+      }
+    }
+  },
+  "steps": [
+    {"node":"n5","kind":"read","ref":{"table":"products","row":0}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":1}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":2}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":3}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":4}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":5}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":6}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":7}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":8}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":9}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":10}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":11}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":12}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":13}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":14}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":15}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":16}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":17}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":18}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":19}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":20}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":21}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":22}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":23}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":24}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":25}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":26}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":27}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":28}},
+    {"node":"n5","kind":"read","ref":{"table":"products","row":29}},
+    {"node":"n4","kind":"emit","refs":[{"table":"products","row":0},{"table":"products","row":1},{"table":"products","row":2}],"reason":"group of 3"},
+    {"node":"n4","kind":"emit","refs":[{"table":"products","row":3},{"table":"products","row":4},{"table":"products","row":5},{"table":"products","row":6}],"reason":"group of 4"},
+    {"node":"n4","kind":"emit","refs":[{"table":"products","row":7},{"table":"products","row":8},{"table":"products","row":9},{"table":"products","row":10},{"table":"products","row":11},{"table":"products","row":12}],"reason":"group of 6"},
+    {"node":"n4","kind":"emit","refs":[{"table":"products","row":13},{"table":"products","row":14},{"table":"products","row":15},{"table":"products","row":16},{"table":"products","row":17}],"reason":"group of 5"},
+    {"node":"n4","kind":"emit","refs":[{"table":"products","row":18},{"table":"products","row":19},{"table":"products","row":20},{"table":"products","row":21}],"reason":"group of 4"},
+    {"node":"n4","kind":"emit","refs":[{"table":"products","row":22},{"table":"products","row":23},{"table":"products","row":24},{"table":"products","row":25}],"reason":"group of 4"},
+    {"node":"n4","kind":"emit","refs":[{"table":"products","row":26},{"table":"products","row":27},{"table":"products","row":28},{"table":"products","row":29}],"reason":"group of 4"},
+    {"node":"n3","kind":"discard","ref":{"table":"products","row":0},"reason":"COUNT(*) > 3 is false"},
+    {"node":"n3","kind":"emit","ref":{"table":"products","row":3}},
+    {"node":"n3","kind":"emit","ref":{"table":"products","row":7}},
+    {"node":"n3","kind":"emit","ref":{"table":"products","row":13}},
+    {"node":"n3","kind":"emit","ref":{"table":"products","row":18}},
+    {"node":"n3","kind":"emit","ref":{"table":"products","row":22}},
+    {"node":"n3","kind":"emit","ref":{"table":"products","row":26}}
+  ]
+}

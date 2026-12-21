@@ -173,6 +173,7 @@ Both engines emit the same shape, so one set of visual components can replay eit
 
 ```json
 {
+  "version": 1,
   "engine": "relational",
   "query": "SELECT …",
   "plan": { "id": "n1", "op": "Filter", "detail": "year > 2000", "children": [ … ] },
@@ -181,11 +182,12 @@ Both engines emit the same shape, so one set of visual components can replay eit
     { "node": "n1", "kind": "discard", "ref": { "table": "books", "row": 4 }, "reason": "year = 1998" },
     { "node": "n1", "kind": "emit",    "ref": { "table": "books", "row": 5 } }
   ],
-  "stats": { "examined": 12, "returned": 5, "indexUsed": null, "ms": 1.8 }
+  "truncated": false,
+  "stats": { "examined": 12, "returned": 5, "indexUsed": null, "ms": 1.8, "nodes": { "n1": { "rowsIn": 12, "rowsOut": 5 } } }
 }
 ```
 
-The exact schema is fixed in M1 and versioned.
+Version 1 is fixed (M1). Its JSON Schema is [`docs/schema/trace-v1.json`](schema/trace-v1.json) and the code side is `engine/trace.js`. Every trace also carries `version`, `truncated` (steps stopped at the 5,000 cap; the query and stats are still complete) and per-node stats (`rowsIn`, `rowsOut`, join `comparisons`, index `seek` path). Step kinds: `read`, `emit`, `discard` (with a `reason`) and `seek` (the B+ tree nodes walked). A joined pair or a group uses `refs` (several rows) instead of `ref`. Document traces use `{ "collection", "id" }` refs. Golden files in `test/golden/` pin the traces of representative queries.
 
 ## 7. Sample datasets
 

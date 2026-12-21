@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "engine": "relational",
+  "query": "SELECT name FROM authors ORDER BY born DESC LIMIT 3 OFFSET 2",
+  "plan": {
+    "id": "n1",
+    "op": "Limit",
+    "detail": "3, offset 2",
+    "children": [
+      {
+        "id": "n2",
+        "op": "Project",
+        "detail": "name",
+        "children": [
+          {
+            "id": "n3",
+            "op": "Sort",
+            "detail": "born DESC",
+            "children": [
+              {
+                "id": "n4",
+                "op": "TableScan",
+                "detail": "authors",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "truncated": false,
+  "stats": {
+    "examined": 25,
+    "returned": 3,
+    "indexUsed": null,
+    "ms": 0,
+    "nodes": {
+      "n4": {
+        "rowsIn": 25,
+        "rowsOut": 25
+      },
+      "n3": {
+        "rowsIn": 25,
+        "rowsOut": 25
+      },
+      "n2": {
+        "rowsIn": 25,
+        "rowsOut": 25
+      },
+      "n1": {
+        "rowsIn": 25,
+        "rowsOut": 3
+      }
+    }
+  },
+  "steps": [
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":0}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":1}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":2}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":3}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":4}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":5}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":6}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":7}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":8}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":9}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":10}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":11}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":12}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":13}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":14}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":15}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":16}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":17}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":18}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":19}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":20}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":21}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":22}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":23}},
+    {"node":"n4","kind":"read","ref":{"table":"authors","row":24}},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":1},"reason":"skipped by OFFSET"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":20},"reason":"skipped by OFFSET"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":5},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":16},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":12},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":19},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":3},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":15},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":18},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":17},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":9},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":7},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":8},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":2},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":6},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":23},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":14},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":24},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":11},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":22},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":0},"reason":"past LIMIT"},
+    {"node":"n1","kind":"discard","ref":{"table":"authors","row":21},"reason":"past LIMIT"}
+  ]
+}
