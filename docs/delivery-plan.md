@@ -18,7 +18,7 @@ Stack: plain JavaScript, Vite + React and Hono ([ADR 0001](adr/0001-stack.md)).
 | **M2 · Document engine** | Mongo-style subset runs against JSON collections; indexes + explain; inferred shape; trace emitted | #16–#22 | Done |
 | **M3 · Visualization** | Grid, document tree, plan tree, step-through player, index view, ER diagram, diff view; open your own files | #23–#29, #47 | Done |
 | **M4 · Transactions + compare mode** | BEGIN/COMMIT/ROLLBACK with undo log; six paired compare scenarios | #30–#33 | Done |
-| **M5 · Lessons + polish** | Seven starter lessons; presentation mode; accessibility pass; README with screenshots; v1.0 tag | #34–#38 | Not started |
+| **M5 · Lessons + polish** | Seven starter lessons; presentation mode; accessibility pass; README with screenshots; v1.0 tag | #34–#38 | In progress |
 
 ## 2. Task list (task N = issue #N)
 

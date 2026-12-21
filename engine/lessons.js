@@ -25,7 +25,8 @@ import { SAMPLES } from '../samples/index.js';
  *             count?: number, firstRow?: unknown[], firstDocument?: Record<string, unknown>,
  *             indexUsed?: string | boolean, examinedAtMost?: number, message?: string,
  *             transaction?: string }} Expect
- * @typedef {{ title: string, text: string, query: string, expect?: Expect }} LessonStep
+ * @typedef {{ title: string, text: string, query: string, expect?: Expect, model?: 'relational' | 'document' }} LessonStep
+ *   model: run this step on the other engine (the lesson's model is the default)
  * @typedef {{ id: string, title: string, summary: string, model: 'relational' | 'document',
  *             database: string, steps: LessonStep[] }} Lesson
  * @typedef {{ results?: any[], error?: { message: string, constraint?: string, hint?: string,
@@ -131,33 +132,42 @@ const errorOf = (e) => ({
   col: e.col ?? e.pos?.col,
 });
 
+/** The engine a step runs on: its own `model`, or the lesson's. */
+export const modelOf = (lesson, step) => step?.model ?? lesson.model;
+
 /**
- * A sandbox for one lesson: a fresh copy of its sample and a session. `once` runs text the way
- * the server would (saving what a run commits); `current` is the data as the next query sees it
- * (inside an open transaction, its working copy).
+ * A sandbox for one lesson: fresh copies of its sample, both ways, each with a session (a step
+ * may switch engine, as "Relational vs document" does). `once` runs text the way the server
+ * would (saving what a run commits); `current` is the data as the next query sees it (inside an
+ * open transaction, its working copy).
  * @param {Lesson} lesson
  */
 function sandbox(lesson) {
   const build = SAMPLES[lesson.database];
   if (!build) throw new Error(`Lesson ${lesson.id} uses an unknown sample: ${lesson.database}`);
   const sample = build();
-  const relational = lesson.model === 'relational';
-  let db = relational ? sample.relational : { ...sample.document, name: lesson.database };
-  const session = relational ? createSession() : createDocSession();
+  /** @type {Record<'relational' | 'document', { db: any, session: any }>} */
+  const engines = {
+    relational: { db: sample.relational, session: createSession() },
+    document: { db: { ...sample.document, name: lesson.database }, session: createDocSession() },
+  };
   return {
-    once(text) {
+    once(text, /** @type {'relational' | 'document'} */ model) {
+      const e = engines[model];
       try {
-        const { results, save, transaction } = relational
-          ? runSql(db, /** @type {any} */ (session), text, { trace: true })
-          : runDocuments(db, /** @type {any} */ (session), text, { trace: true });
-        if (save) db = save;
+        const { results, save, transaction } =
+          model === 'relational'
+            ? runSql(e.db, e.session, text, { trace: true })
+            : runDocuments(e.db, e.session, text, { trace: true });
+        if (save) e.db = save;
         return { results, transaction };
       } catch (error) {
-        if (error.save) db = error.save;
+        if (error.save) e.db = error.save;
         throw error;
       }
     },
-    current: () => session.txn?.working ?? db,
+    current: (/** @type {'relational' | 'document'} */ model) =>
+      engines[model].session.txn?.working ?? engines[model].db,
   };
 }
 
@@ -165,7 +175,7 @@ function sandbox(lesson) {
 function replay(box, lesson, end) {
   for (const step of lesson.steps.slice(0, end)) {
     try {
-      box.once(step.query);
+      box.once(step.query, modelOf(lesson, step));
     } catch {
       // expected by the lesson, or the learner will see it at that step
     }
@@ -173,14 +183,15 @@ function replay(box, lesson, end) {
 }
 
 /**
- * The data as it is after step `n` (0-based) ran with its own query: for the Index tab.
+ * The data after step `n` (0-based) ran with its own query, on that step's engine: for the Index tab.
  * @param {Lesson} lesson
  * @param {number} n
  */
 export function stateAfter(lesson, n) {
   const box = sandbox(lesson);
   replay(box, lesson, n + 1);
-  return box.current();
+  const model = modelOf(lesson, lesson.steps[n]);
+  return { model, db: box.current(model) };
 }
 
 /**
@@ -196,7 +207,7 @@ export function runLessonStep(lesson, n, query = lesson.steps[n]?.query) {
   /** @type {Outcome} */
   let outcome;
   try {
-    outcome = box.once(query);
+    outcome = box.once(query, modelOf(lesson, lesson.steps[n]));
   } catch (error) {
     outcome = { error: errorOf(error), transaction: error.transaction ?? null, results: error.results };
   }

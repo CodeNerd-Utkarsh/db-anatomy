@@ -1,0 +1,65 @@
+{
+  "title": "Scans and indexes",
+  "summary": "Why some queries read every row and others go straight to the answer.",
+  "model": "relational",
+  "database": "library",
+  "steps": [
+    {
+      "title": "Without an index, read everything",
+      "text": "01-scan.md",
+      "query": "SELECT name FROM members WHERE city = 'Eastvale'",
+      "expect": {
+        "rows": 6,
+        "indexUsed": false
+      }
+    },
+    {
+      "title": "With an index, go straight there",
+      "text": "02-seek.md",
+      "query": "SELECT title FROM books WHERE year = 2015",
+      "expect": {
+        "rows": 1,
+        "indexUsed": "idx_books_year",
+        "examinedAtMost": 1
+      }
+    },
+    {
+      "title": "Sorted means ranges are cheap too",
+      "text": "03-range.md",
+      "query": "SELECT title FROM books WHERE year BETWEEN 2010 AND 2012",
+      "expect": {
+        "rows": 2,
+        "indexUsed": "idx_books_year",
+        "examinedAtMost": 2
+      }
+    },
+    {
+      "title": "Hide the column and the index is useless",
+      "text": "04-defeat.md",
+      "query": "SELECT title FROM books WHERE year + 0 = 2015",
+      "expect": {
+        "rows": 1,
+        "indexUsed": false
+      }
+    },
+    {
+      "title": "Build the index you were missing",
+      "text": "05-create.md",
+      "query": "CREATE INDEX idx_members_city ON members (city)",
+      "expect": {
+        "ok": true,
+        "message": "idx_members_city"
+      }
+    },
+    {
+      "title": "The first query, again",
+      "text": "06-again.md",
+      "query": "SELECT name FROM members WHERE city = 'Eastvale'",
+      "expect": {
+        "rows": 6,
+        "indexUsed": "idx_members_city",
+        "examinedAtMost": 6
+      }
+    }
+  ]
+}

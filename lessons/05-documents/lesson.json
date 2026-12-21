@@ -1,0 +1,78 @@
+{
+  "title": "Documents",
+  "summary": "Collections of JSON documents: nested, flexible, and unchecked.",
+  "model": "document",
+  "database": "library",
+  "steps": [
+    {
+      "title": "A document is a JSON object",
+      "text": "01-document.md",
+      "query": "db.members.find({ _id: 2 })",
+      "expect": {
+        "documents": 1,
+        "firstDocument": {
+          "address": {
+            "city": "Eastvale"
+          }
+        },
+        "indexUsed": "_id_"
+      }
+    },
+    {
+      "title": "Reach inside with a dotted path",
+      "text": "02-dotted.md",
+      "query": "db.members.find({ \"address.city\": \"Eastvale\" })",
+      "expect": {
+        "documents": 6,
+        "indexUsed": false
+      }
+    },
+    {
+      "title": "Not every document has every field",
+      "text": "03-missing.md",
+      "query": "db.members.countDocuments({ address: { $exists: false } })",
+      "expect": {
+        "count": 8
+      }
+    },
+    {
+      "title": "The collection takes anything",
+      "text": "04-anything.md",
+      "query": "db.members.insertOne({ _id: 100, name: 42 })",
+      "expect": {
+        "ok": true,
+        "message": "Inserted 1 document"
+      }
+    },
+    {
+      "title": "…and it’s there now",
+      "text": "05-found.md",
+      "query": "db.members.find({ name: 42 })",
+      "expect": {
+        "documents": 1,
+        "firstDocument": {
+          "name": 42
+        }
+      }
+    },
+    {
+      "title": "Index a nested field",
+      "text": "06-index.md",
+      "query": "db.members.createIndex({ \"address.city\": 1 })",
+      "expect": {
+        "ok": true,
+        "message": "address.city_1"
+      }
+    },
+    {
+      "title": "The dotted query, with an index",
+      "text": "07-fast.md",
+      "query": "db.members.find({ \"address.city\": \"Eastvale\" })",
+      "expect": {
+        "documents": 6,
+        "indexUsed": "address.city_1",
+        "examinedAtMost": 6
+      }
+    }
+  ]
+}

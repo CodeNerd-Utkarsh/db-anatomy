@@ -1,0 +1,52 @@
+{
+  "title": "Joins",
+  "summary": "Putting rows from different tables back together.",
+  "model": "relational",
+  "database": "library",
+  "steps": [
+    {
+      "title": "A loan is just ids",
+      "text": "01-ids.md",
+      "query": "SELECT * FROM loans WHERE id = 1",
+      "expect": {
+        "rows": 1,
+        "indexUsed": "loans_pkey"
+      }
+    },
+    {
+      "title": "JOIN follows the ids",
+      "text": "02-join.md",
+      "query": "SELECT l.id, b.title, m.name\nFROM loans l\nJOIN books b ON b.id = l.book_id\nJOIN members m ON m.id = l.member_id\nWHERE l.id = 1",
+      "expect": {
+        "rows": 1,
+        "firstRow": [1, "The Hidden Algorithm", "Liam Xu"]
+      }
+    },
+    {
+      "title": "Many-to-many needs a table in the middle",
+      "text": "03-many.md",
+      "query": "SELECT a.name\nFROM book_authors ba\nJOIN authors a ON a.id = ba.author_id\nWHERE ba.book_id = 9",
+      "expect": {
+        "rows": 2
+      }
+    },
+    {
+      "title": "Join, then count",
+      "text": "04-group.md",
+      "query": "SELECT m.name, COUNT(*) AS loans\nFROM loans l\nJOIN members m ON m.id = l.member_id\nGROUP BY m.name\nORDER BY loans DESC\nLIMIT 3",
+      "expect": {
+        "rows": 3,
+        "firstRow": ["Sven Sato", 8]
+      }
+    },
+    {
+      "title": "LEFT JOIN keeps the rows with no match",
+      "text": "05-left.md",
+      "query": "SELECT m.name\nFROM members m\nLEFT JOIN loans l ON l.member_id = m.id\nWHERE l.id IS NULL",
+      "expect": {
+        "rows": 1,
+        "firstRow": ["Dev Petrov"]
+      }
+    }
+  ]
+}

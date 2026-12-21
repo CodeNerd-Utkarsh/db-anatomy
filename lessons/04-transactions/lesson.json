@@ -1,0 +1,87 @@
+{
+  "title": "Transactions",
+  "summary": "All or nothing: changes that land together or not at all.",
+  "model": "relational",
+  "database": "shop",
+  "steps": [
+    {
+      "title": "Note the stock",
+      "text": "01-before.md",
+      "query": "SELECT stock FROM products WHERE id = 1",
+      "expect": {
+        "rows": 1,
+        "firstRow": [9]
+      }
+    },
+    {
+      "title": "BEGIN starts a transaction",
+      "text": "02-begin.md",
+      "query": "BEGIN;\nUPDATE products SET stock = stock - 2 WHERE id = 1",
+      "expect": {
+        "ok": true,
+        "transaction": "active"
+      }
+    },
+    {
+      "title": "Inside, you see your own changes",
+      "text": "03-inside.md",
+      "query": "SELECT stock FROM products WHERE id = 1",
+      "expect": {
+        "firstRow": [7],
+        "transaction": "active"
+      }
+    },
+    {
+      "title": "ROLLBACK undoes it all",
+      "text": "04-rollback.md",
+      "query": "ROLLBACK",
+      "expect": {
+        "ok": true,
+        "transaction": "rolled back"
+      }
+    },
+    {
+      "title": "As if it never happened",
+      "text": "05-after.md",
+      "query": "SELECT stock FROM products WHERE id = 1",
+      "expect": {
+        "firstRow": [9]
+      }
+    },
+    {
+      "title": "One error spoils the lot",
+      "text": "06-fail.md",
+      "query": "BEGIN;\nUPDATE products SET stock = 0 WHERE id = 1;\nINSERT INTO products (id, name, category, price, stock)\nVALUES (1, 'Copy', 'Stationery', 1, 1)",
+      "expect": {
+        "constraint": "PRIMARY KEY",
+        "transaction": "aborted"
+      }
+    },
+    {
+      "title": "An aborted transaction refuses more work",
+      "text": "07-refused.md",
+      "query": "SELECT stock FROM products WHERE id = 1",
+      "expect": {
+        "error": "aborted"
+      }
+    },
+    {
+      "title": "Even COMMIT rolls it back",
+      "text": "08-commit.md",
+      "query": "COMMIT",
+      "expect": {
+        "ok": true,
+        "message": "rolled it back",
+        "transaction": "rolled back"
+      }
+    },
+    {
+      "title": "Nothing reached the file",
+      "text": "09-still.md",
+      "query": "SELECT stock FROM products WHERE id = 1",
+      "expect": {
+        "firstRow": [9]
+      }
+    }
+  ]
+}
