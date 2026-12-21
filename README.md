@@ -8,7 +8,7 @@ a **relational** engine whose tables live in **Excel workbooks**, and a **docume
 whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
 were filtered out, whether an index was used, and what a foreign key or a transaction rollback prevented.
 
-> **Status: building.** M0–M2 are done: a SQL engine over Excel workbooks (joins, aggregates, B+ tree indexes, EXPLAIN) and a MongoDB-style engine over JSON folders (find, updates, aggregation pipelines, indexes, inferred shape), both producing step-by-step traces. M3 is done too: a data grid and document tree, plan trees, a step-through player, a seek vs scan index race, ER and relationship diagrams, before/after diffs with a cost counter, and **Open file…** to work on your own Excel workbooks and JSON folders in place. Next: M4, transactions and compare mode.
+> **Status: building.** M0–M2 are done: a SQL engine over Excel workbooks (joins, aggregates, B+ tree indexes, EXPLAIN) and a MongoDB-style engine over JSON folders (find, updates, aggregation pipelines, indexes, inferred shape), both producing step-by-step traces. M3 is done too: a data grid and document tree, plan trees, a step-through player, a seek vs scan index race, ER and relationship diagrams, before/after diffs with a cost counter, and **Open file…** to work on your own Excel workbooks and JSON folders in place. M4 too: `BEGIN`/`COMMIT`/`ROLLBACK` with an undo log and timeline, document atomicity with a simulated session, and **Compare** mode, six scenarios run both ways side by side. Next: M5, lessons and polish.
 
 ## Why
 
