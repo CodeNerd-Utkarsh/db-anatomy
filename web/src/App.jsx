@@ -8,6 +8,7 @@ import {
   runDocumentQuery,
   runQuery,
 } from './api.js';
+import CompareView from './components/CompareView.jsx';
 import EditorPane from './components/EditorPane.jsx';
 import OpenFileDialog from './components/OpenFileDialog.jsx';
 import ResultsPane from './components/ResultsPane.jsx';
@@ -53,6 +54,7 @@ export default function App() {
   );
 
   const [openingFile, setOpeningFile] = useState(false); // the Open file dialog
+  const [mode, setMode] = usePersistentState('mode', /** @type {'explore' | 'compare'} */ ('explore'));
   // The relational transaction (FR-TXN-1): open, or the one the last run ended.
   const [transaction, setTransaction] = useState(/** @type {any} */ (null));
   // The open database changed on disk (saved in Excel or an editor): which one, and the
@@ -267,11 +269,24 @@ export default function App() {
   }, [trace, db, model, player.index]);
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
+  const topBar = (
+    <TopBar apiStatus={apiStatus} theme={theme} onToggleTheme={toggleTheme} mode={mode} onMode={setMode} />
+  );
+
+  // Compare mode (FR-CMP-2) takes the whole window below the top bar.
+  if (mode === 'compare')
+    return (
+      <div className="shell shell-compare">
+        {topBar}
+        <CompareView />
+      </div>
+    );
+
   return (
     <>
       {openingFile && <OpenFileDialog onOpen={opened} onClose={() => setOpeningFile(false)} />}
       <Shell
-        topBar={<TopBar apiStatus={apiStatus} theme={theme} onToggleTheme={toggleTheme} />}
+        topBar={topBar}
         sidebar={
           <Sidebar
             databases={databases}

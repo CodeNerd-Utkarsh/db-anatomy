@@ -14,6 +14,7 @@ const PAGE = 50; // documents shown at a time; "Show more" adds another page
  * @param {Set<unknown>} [props.highlight]  _ids of documents just written
  * @param {Map<unknown, string>} [props.marks]  extra class per _id (the step player's states)
  * @param {unknown} [props.focus]  _id of a document to keep in view (the player's current one)
+ * @param {boolean} [props.expanded]  start with each document unfolded (for short results)
  */
 export default function DocumentView({
   documents,
@@ -21,6 +22,7 @@ export default function DocumentView({
   highlight = new Set(),
   marks = null,
   focus = undefined,
+  expanded = false,
 }) {
   const [mode, setMode] = useState(/** @type {'tree' | 'json' | 'shape'} */ ('tree'));
   const [limit, setLimit] = useState(PAGE);
@@ -78,7 +80,7 @@ export default function DocumentView({
                   .filter(Boolean)
                   .join(' ')}
               >
-                <Node name={null} value={doc} path="" byPath={byPath} depth={0} />
+                <Node name={null} value={doc} path="" byPath={byPath} depth={0} expanded={expanded} />
               </li>
             ))}
           </ol>
@@ -99,7 +101,7 @@ export default function DocumentView({
  * One field (or the whole document when name is null). Objects and arrays fold open and closed.
  * A field missing from some documents is marked "optional"; one holding several types is "mixed".
  */
-function Node({ name, value, path, byPath, depth }) {
+function Node({ name, value, path, byPath, depth, expanded = false }) {
   const field = path ? byPath.get(path) : null;
   // Optional means "missing where its parent exists": address.city is not optional just because
   // some documents have no address at all.
@@ -142,7 +144,7 @@ function Node({ name, value, path, byPath, depth }) {
         </>
       );
     return (
-      <details open={depth === 0 ? false : depth < 2} className="doc-node">
+      <details open={depth === 0 ? expanded : depth < 2} className="doc-node">
         <summary>{summary}</summary>
         <ul className="doc-fields">
           {entries.map(([k, v]) => (

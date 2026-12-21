@@ -57,3 +57,7 @@ export const closeFile = (model, name) =>
 // FR-STO-5: has the database changed on disk since `version` (saved in Excel or an editor)?
 export const fileStatus = (model, name, version) =>
   request(`/${model}/${encodeURIComponent(name)}/status?version=${version}`);
+
+// Compare mode (FR-CMP-2): the scenarios, and one run both ways.
+export const listScenarios = () => request('/compare');
+export const runScenario = (id) => request(`/compare/${encodeURIComponent(id)}`);
