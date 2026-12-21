@@ -34,7 +34,7 @@ export default function Shell({ topBar, sidebar, editor, results, panel }) {
   return (
     <div className="shell" style={sizes}>
       {topBar}
-      <div className="workspace">
+      <main className="workspace">
         {sidebar}
         <Splitter
           orientation="vertical"
@@ -66,7 +66,7 @@ export default function Shell({ topBar, sidebar, editor, results, panel }) {
           onChange={setPanelWidth}
         />
         {panel}
-      </div>
+      </main>
     </div>
   );
 }

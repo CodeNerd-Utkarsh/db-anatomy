@@ -95,7 +95,6 @@ export default function PlanTree({
                 tabIndex={0}
                 aria-pressed={node.id === chosen?.id}
                 aria-current={node.id === activeNode ? 'step' : undefined}
-                aria-label={`${node.op}: ${node.detail}${s ? `. ${s.rowsIn} in, ${s.rowsOut} out` : ''}`}
                 onClick={() => onSelect(node.id)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -104,22 +103,24 @@ export default function PlanTree({
                   }
                 }}
               >
-                <title>{node.detail}</title>
+                {/* The button's name is its drawn text (so speech users can say what they see, WCAG 2.5.3);
+                    the title adds the full detail in words, as its description and tooltip. */}
+                <title>{`${node.op}: ${node.detail}${s ? `. ${s.rowsIn} rows in, ${s.rowsOut} out` : ''}`}</title>
                 <rect width={w} height={h} rx={6} />
                 <text className="plan-box-op" x={10} y={19}>
-                  {node.op}
+                  {node.op}{' '}
                 </text>
                 {s && (
                   <text className="plan-box-rows" x={w - 10} y={19} textAnchor="end">
-                    {s.rowsIn} → {s.rowsOut}
+                    {s.rowsIn} → {s.rowsOut}{' '}
                   </text>
                 )}
                 <text className="plan-box-detail" x={10} y={36}>
-                  {clip(node.detail, 30)}
+                  {clip(node.detail, 30)}{' '}
                 </text>
                 {work && (
                   <text className="plan-box-work" x={10} y={51}>
-                    {work}
+                    {work}{' '}
                   </text>
                 )}
               </g>

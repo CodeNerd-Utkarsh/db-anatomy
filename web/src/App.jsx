@@ -35,7 +35,7 @@ export default function App() {
   // index.html already set data-theme before React started; begin from that.
   const [theme, setTheme] = usePersistentState(
     'theme',
-    /** @type {'light' | 'dark'} */ (document.documentElement.dataset.theme),
+    /** @type {'light' | 'dark'} */ (document.documentElement.dataset.theme ?? 'light'),
   );
 
   const [databases, setDatabases] = useState(null); // list from the server; null while loading
@@ -71,7 +71,7 @@ export default function App() {
   const text = model === 'document' ? docQuery : sql;
   const setText = model === 'document' ? setDocQuery : setSql;
 
-  useEffect(() => {
+  const connect = useCallback(() => {
     listDatabases()
       .then((list) => {
         setDatabases(list);
@@ -79,6 +79,7 @@ export default function App() {
       })
       .catch(() => setApiStatus('down'));
   }, []);
+  useEffect(connect, [connect]);
 
   // Whenever the theme changes, update <html data-theme>; tokens.css does the rest.
   useEffect(() => {
@@ -331,6 +332,11 @@ export default function App() {
         sidebar={
           <Sidebar
             databases={databases}
+            offline={apiStatus === 'down' && databases === null}
+            onRetry={() => {
+              setApiStatus('checking');
+              connect();
+            }}
             selected={selected}
             items={items}
             selectedItem={selectedItem}

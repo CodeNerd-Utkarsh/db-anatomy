@@ -80,6 +80,8 @@ export default function IndexView({ model, database, result, reducedMotion, sour
   if (!model || !database)
     return <EmptyState title="No database open">Open one to see its indexes.</EmptyState>;
   if (failed) return <p className="notice notice-error">{failed}</p>;
+  if (indexes?.length === 0)
+    return <EmptyState title="No indexes">This database has no indexes yet. Try CREATE INDEX.</EmptyState>;
   if (!view || view.source + '/' + view.name !== choice) return <EmptyState title="Loading the index…" />;
 
   return (

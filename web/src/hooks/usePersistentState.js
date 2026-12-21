@@ -12,12 +12,18 @@ import { useEffect, useState } from 'react';
 export function usePersistentState(key, initialValue) {
   const [value, setValue] = useState(() => {
     const saved = localStorage.getItem(key);
-    return saved === null ? initialValue : JSON.parse(saved);
+    if (saved === null) return initialValue;
+    try {
+      return JSON.parse(saved);
+    } catch {
+      return initialValue; // a value saved by hand or by an older version: start over
+    }
   });
 
   // Save after every change.
   useEffect(() => {
-    localStorage.setItem(key, JSON.stringify(value));
+    if (value === undefined) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
   }, [key, value]);
 
   return [value, setValue];

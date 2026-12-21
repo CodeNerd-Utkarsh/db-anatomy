@@ -52,12 +52,12 @@ export default function OpenFileDialog({ onOpen, onClose }) {
 
   return (
     <dialog ref={dialog} className="open-dialog" aria-labelledby="open-title" onClose={onClose}>
-      <header className="open-head">
+      <div className="open-head">
         <h2 id="open-title">Open your own file</h2>
         <button type="button" className="button" onClick={close} aria-label="Close">
           ✕
         </button>
-      </header>
+      </div>
       <p className="open-hint">
         An <strong>Excel workbook</strong> becomes a relational database: each sheet is a table. A{' '}
         <strong>folder of .json files</strong> becomes a document database: each file is a collection. Every

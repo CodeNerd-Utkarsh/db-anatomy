@@ -117,7 +117,11 @@ export default function LessonMode({ topBar }) {
               {failed}
             </p>
           )}
-          {lessons === null && <EmptyState title="Loading…" />}
+          {lessons === null && !failed && <EmptyState title="Loading the lessons…" />}
+          {lessons?.length === 0 && (
+            <EmptyState title="No lessons">Add a folder with a lesson.json to lessons/.</EmptyState>
+          )}
+          {id && !current && !failed && <EmptyState title="Loading the lesson…" />}
           <ol className="lesson-list">
             {lessons?.map((l) => {
               const done = passed[l.id]?.length ?? 0;

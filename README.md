@@ -8,7 +8,7 @@ a **relational** engine whose tables live in **Excel workbooks**, and a **docume
 whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
 were filtered out, whether an index was used, and what a foreign key or a transaction rollback prevented.
 
-> **Status: building.** M0–M2 are done: a SQL engine over Excel workbooks (joins, aggregates, B+ tree indexes, EXPLAIN) and a MongoDB-style engine over JSON folders (find, updates, aggregation pipelines, indexes, inferred shape), both producing step-by-step traces. M3 is done too: a data grid and document tree, plan trees, a step-through player, a seek vs scan index race, ER and relationship diagrams, before/after diffs with a cost counter, and **Open file…** to work on your own Excel workbooks and JSON folders in place. M4 too: `BEGIN`/`COMMIT`/`ROLLBACK` with an undo log and timeline, document atomicity with a simulated session, and **Compare** mode, six scenarios run both ways side by side. M5 has begun: **Learn** mode with seven guided lessons, keyboard shortcuts, and a presentation mode. Next: an accessibility pass and v1.0.
+> **Status: building.** M0–M2 are done: a SQL engine over Excel workbooks (joins, aggregates, B+ tree indexes, EXPLAIN) and a MongoDB-style engine over JSON folders (find, updates, aggregation pipelines, indexes, inferred shape), both producing step-by-step traces. M3 is done too: a data grid and document tree, plan trees, a step-through player, a seek vs scan index race, ER and relationship diagrams, before/after diffs with a cost counter, and **Open file…** to work on your own Excel workbooks and JSON folders in place. M4 too: `BEGIN`/`COMMIT`/`ROLLBACK` with an undo log and timeline, document atomicity with a simulated session, and **Compare** mode, six scenarios run both ways side by side. M5 has begun: **Learn** mode with seven guided lessons, keyboard shortcuts, a presentation mode, and an accessibility pass. Next: v1.0.
 
 ## Why
 
@@ -70,6 +70,8 @@ A lesson is a folder in `lessons/`: a `lesson.json` and a Markdown file per step
 Press **?** for the list of shortcuts. The main ones: **⌘/Ctrl+Enter** runs the query, **[** and **]** step through the trace, **P** plays it, **1**–**4** pick the Trace, Plan, Index and Transaction tabs, and **Alt+1**–**3** switch between Explore, Learn and Compare. Single keys don't fire while you're typing in the editor.
 
 **Present** (or **F**) is for a projector: larger type, with the sidebar and status hidden (Learn mode keeps its lesson text). **Esc** leaves it. **T** switches between the light and dark themes.
+
+Accessibility: everything works from the keyboard, and animations follow the OS *reduce motion* setting. `npm test` renders each main screen and its dialogs in jsdom and checks them with [axe-core](https://github.com/dequelabs/axe-core); `test/tokens.test.js` checks every theme colour pair for WCAG AA contrast.
 
 ## Getting started
 
