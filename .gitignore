@@ -1,4 +1,6 @@
 node_modules/
+# Local working copy of the databases, created from samples/ on first run (npm run samples resets it)
+data/
 dist/
 .DS_Store
 .env

@@ -60,6 +60,8 @@ runs the same question against both models, side by side.
 
 Supported column types: `INTEGER`, `REAL`, `TEXT`, `BOOLEAN`, `DATE` (ISO 8601). `NULL` is an empty cell.
 
+`data/` is a local working copy and is not committed: the server creates it from the bundled samples (`samples/`) on first run, and `npm run samples` resets it.
+
 ### 4.2 Non-relational: one folder is one database
 
 | Database concept | Stored as |

@@ -1,12 +1,11 @@
 // Shared test helpers.
-import { join } from 'node:path';
 import { expect } from 'vitest';
 import { SqlError } from '../engine/relational/errors.js';
 import { run } from '../engine/relational/execute.js';
 import { loadWorkbook } from '../engine/relational/loader.js';
 import { createStore } from '../server/storage/files.js';
+import { sampleDir } from './fixtures.js';
 
-const store = createStore(join(import.meta.dirname, '..', 'data'));
 const cache = new Map();
 
 /**
@@ -16,7 +15,7 @@ const cache = new Map();
  */
 export async function sampleDb(name) {
   if (!cache.has(name)) {
-    const { db: raw } = await store.loadRelational(name);
+    const { db: raw } = await createStore(await sampleDir()).loadRelational(name);
     cache.set(name, loadWorkbook(raw).db);
   }
   return structuredClone(cache.get(name));

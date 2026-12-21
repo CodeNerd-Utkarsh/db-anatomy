@@ -40,7 +40,7 @@ npm install
 npm run dev     # API on 127.0.0.1:3001 + web app on 127.0.0.1:5173 (opens the browser)
 npm test
 npm run check   # everything CI runs: lint, typecheck, format check, tests
-npm run samples # rebuild the sample databases in data/
+npm run samples # reset data/ to the bundled samples
 ```
 
 | Folder | What lives there |
@@ -48,7 +48,7 @@ npm run samples # rebuild the sample databases in data/
 | `engine/` | The two database engines, in plain JavaScript with no file or network access |
 | `server/` | The [Hono](https://hono.dev) API that loads files and runs the engines |
 | `web/` | The [React](https://react.dev) app, built with [Vite](https://vite.dev) |
-| `data/` | Databases: `relational/*.xlsx` and `document/<name>/*.json` |
+| `data/` | Your local databases: `relational/*.xlsx` and `document/<name>/*.json`. Created from `samples/` on first run and not in git, so edit freely |
 | `samples/` | Generators for the bundled Library, Shop and School databases |
 | `test/` | [Vitest](https://vitest.dev) tests |
 

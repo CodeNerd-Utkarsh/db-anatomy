@@ -230,6 +230,16 @@ export function createStore(dataDir) {
       await rm(path, { recursive: true });
     },
 
+    /**
+     * First run: when the data folder holds no databases at all, create every bundled sample.
+     * @returns {Promise<string[]>} the samples created (empty if there was already data)
+     */
+    async seedIfEmpty() {
+      if ((await this.list()).length > 0) return [];
+      for (const name of Object.keys(SAMPLES)) await this.resetSample(name);
+      return Object.keys(SAMPLES);
+    },
+
     /** FR-STO-6: rebuild a bundled sample (both models) from its generator. @param {string} name */
     async resetSample(name) {
       assertSafeName(name, 'database name');

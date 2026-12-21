@@ -1,5 +1,5 @@
-// Checks the committed sample files in data/ (issue #5): sizes, constraints, and that they
-// match what the generator builds. Reads the real files, as the app will.
+// Checks the sample files the generators write (issue #5): sizes, constraints, and that the
+// JSON holds exactly what was built. Reads the real files, as the app will.
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import ExcelJS from 'exceljs';
@@ -8,8 +8,9 @@ import { buildLibrary } from '../samples/library.js';
 import { buildSchool } from '../samples/school.js';
 import { buildShop } from '../samples/shop.js';
 import { INDEXES_SHEET, SCHEMA_HEADERS, SCHEMA_SHEET } from '../server/storage/xlsx.js';
+import { sampleDir } from './fixtures.js';
 
-const DATA = join(import.meta.dirname, '..', 'data');
+const DATA = await sampleDir();
 const DATASETS = { library: buildLibrary, shop: buildShop, school: buildSchool };
 
 /** Read one sheet as an array of objects keyed by the header row. */
@@ -84,7 +85,7 @@ describe.each(Object.keys(DATASETS))('%s', (name) => {
       for (const index of meta.indexes) expect(collections).toContain(index.collection);
     });
 
-    it('matches the generator (run `npm run samples` after changing it)', async () => {
+    it('JSON files hold exactly what the generator built', async () => {
       const { document } = DATASETS[name]();
       for (const [collection, docs] of Object.entries(document.collections)) {
         expect(await read(`${collection}.json`)).toEqual(docs);

@@ -2,14 +2,15 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createApp, DEFAULT_DATA_DIR } from '../server/app.js';
+import { createApp } from '../server/app.js';
+import { sampleDir } from './fixtures.js';
 
 let dir;
 let app;
 beforeAll(async () => {
   // Work on a copy, because the query endpoint writes to the files.
   dir = await mkdtemp(join(tmpdir(), 'db-anatomy-'));
-  await cp(DEFAULT_DATA_DIR, dir, { recursive: true });
+  await cp(await sampleDir(), dir, { recursive: true });
   app = createApp({ dataDir: dir });
 });
 afterAll(() => rm(dir, { recursive: true, force: true }));
