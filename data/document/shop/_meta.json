@@ -1,0 +1,19 @@
+{
+  "indexes": [
+    {
+      "collection": "orders",
+      "fields": [
+        "customer_id"
+      ],
+      "unique": false
+    },
+    {
+      "collection": "customers",
+      "fields": [
+        "email"
+      ],
+      "unique": true
+    }
+  ],
+  "validators": {}
+}

@@ -19,10 +19,12 @@
     "typecheck": "tsc -p jsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run typecheck && npm run format:check && npm test"
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm test",
+    "samples": "node scripts/make-samples.js"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
+    "exceljs": "^4.4.0",
     "hono": "^5.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -41,5 +43,8 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
   }
 }

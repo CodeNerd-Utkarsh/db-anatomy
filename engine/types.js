@@ -1,0 +1,49 @@
+// Shared shapes, written as JSDoc so editors and `npm run typecheck` understand them.
+// This file has no code; import types with  /** @import { Table } from '../engine/types.js' */
+
+/**
+ * @typedef {'INTEGER' | 'REAL' | 'TEXT' | 'BOOLEAN' | 'DATE'} ColumnType
+ *
+ * @typedef {string | number | boolean | null} Value  a cell value; DATE values are ISO strings (YYYY-MM-DD)
+ *
+ * @typedef {object} Column  one row of the `_schema` sheet (spec §4.1)
+ * @property {string} name
+ * @property {ColumnType} type
+ * @property {boolean} [pk]        part of the primary key (several columns = composite key)
+ * @property {boolean} [unique]
+ * @property {boolean} [notNull]
+ * @property {Value} [default]
+ * @property {{ table: string, column: string }} [fk]  foreign key target
+ *
+ * @typedef {Record<string, Value>} Row
+ *
+ * @typedef {object} Table
+ * @property {string} name
+ * @property {Column[]} columns
+ * @property {Row[]} rows
+ *
+ * @typedef {object} IndexDef  one row of the `_indexes` sheet
+ * @property {string} name
+ * @property {string} table
+ * @property {string[]} columns
+ * @property {boolean} unique
+ *
+ * @typedef {object} RelationalDatabase  one workbook
+ * @property {string} name
+ * @property {Table[]} tables
+ * @property {IndexDef[]} indexes
+ *
+ * @typedef {Record<string, unknown> & { _id: string | number }} Doc  a document (spec §4.2)
+ *
+ * @typedef {object} DocIndexDef  an entry in `_meta.json` → indexes
+ * @property {string} collection
+ * @property {string[]} fields
+ * @property {boolean} unique
+ *
+ * @typedef {object} DocumentDatabase  one folder
+ * @property {string} name
+ * @property {Record<string, Doc[]>} collections
+ * @property {{ indexes: DocIndexDef[], validators?: Record<string, object> }} meta
+ */
+
+export {};

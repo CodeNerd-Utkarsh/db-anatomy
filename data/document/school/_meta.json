@@ -1,0 +1,12 @@
+{
+  "indexes": [
+    {
+      "collection": "students",
+      "fields": [
+        "enrollments.course_id"
+      ],
+      "unique": false
+    }
+  ],
+  "validators": {}
+}
