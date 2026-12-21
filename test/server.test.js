@@ -1,4 +1,4 @@
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -148,6 +148,20 @@ describe('API', () => {
     const body = await (await app.request('/api/document/library')).json();
     expect(Object.keys(body.collections).sort()).toEqual(expect.arrayContaining(['books', 'members']));
     expect(body.version).toEqual(expect.any(Number));
+  });
+
+  it('GET /api/document/:name saves generated _ids so they stay the same, and reports broken files', async () => {
+    const folder = join(dir, 'document', 'school');
+    await writeFile(join(folder, 'notes.json'), JSON.stringify([{ text: 'a' }, { text: 'b' }]));
+    await writeFile(join(folder, 'broken.json'), '[{ "x": ');
+    const first = await (await app.request('/api/document/school')).json();
+    const again = await (await app.request('/api/document/school')).json();
+    expect(first.collections.notes.map((d) => d._id)).toEqual(again.collections.notes.map((d) => d._id));
+    expect(first.diagnostics.map((d) => d.file)).toEqual(['broken.json', 'notes.json']);
+    expect(again.diagnostics.map((d) => d.file)).toEqual(['broken.json']);
+    expect(await readFile(join(folder, 'broken.json'), 'utf8')).toBe('[{ "x": ');
+    await rm(join(folder, 'broken.json'));
+    await rm(join(folder, 'notes.json'));
   });
 
   it('GET status tells whether the file changed since a version', async () => {
