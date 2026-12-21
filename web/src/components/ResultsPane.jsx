@@ -1,25 +1,27 @@
 import DataGrid from './DataGrid.jsx';
+import DocumentView from './DocumentView.jsx';
 import Panel, { EmptyState } from './Panel.jsx';
 
 /**
- * Messages from the last run, then either the SELECT result or the selected table.
+ * Messages from the last run, then the query result or the selected table / collection.
  *
  * @param {object} props
- * @param {{ message?: string, columns?: { name: string, type?: string }[], rows?: unknown[][],
- *           stats?: { examined: number, returned: number, ms: number }, explain?: boolean }[] | null} props.results
- * @param {{ message: string, line?: number, col?: number, hint?: string, constraint?: string } | null} props.error
- * @param {import('../../../engine/types.js').Table | null} props.table
- * @param {Set<number>} props.highlight
+ * @param {any[] | null} props.results  results of the last run, one per statement
+ * @param {{ message: string, line?: number, col?: number, hint?: string, constraint?: string, completed?: any[] } | null} props.error
+ * @param {{ kind: 'table', table: import('../../../engine/types.js').Table, highlight: Set<number> }
+ *   | { kind: 'collection', name: string, documents: Record<string, any>[], highlight: Set<unknown> } | null} props.view
  * @param {string | null} props.database
  */
-export default function ResultsPane({ results, error, table, highlight, database }) {
-  const selected = results?.findLast((r) => r.rows) ?? null; // the last SELECT in the run
-  const messages = results?.filter((r) => r.message) ?? [];
+export default function ResultsPane({ results, error, view, database }) {
+  // The last statement that returned rows, documents or a plan is the one shown.
+  const shown = results?.findLast((r) => r.rows || r.documents || r.explain) ?? null;
+  const messages = results?.filter((r) => r.message || r.count !== undefined) ?? [];
 
   let title = 'Results';
-  if (selected?.explain) title = 'Explain';
-  else if (selected) title = 'Query result';
-  else if (table) title = `Table · ${table.name}`;
+  if (shown?.explain) title = 'Explain';
+  else if (shown) title = 'Query result';
+  else if (view?.kind === 'table') title = `Table · ${view.table.name}`;
+  else if (view?.kind === 'collection') title = `Collection · ${view.name}`;
 
   return (
     <Panel title={title} className="results">
@@ -36,43 +38,86 @@ export default function ResultsPane({ results, error, table, highlight, database
             )}
           </p>
           {error.hint && <p className="notice-hint">Hint: {error.hint}</p>}
+          {error.completed?.length > 0 && (
+            <p className="notice-hint">
+              {error.completed.length} document write{error.completed.length === 1 ? ' was' : 's were'} done
+              before the error and kept: MongoDB doesn't undo the earlier documents of a multi-document write.
+            </p>
+          )}
         </div>
       )}
       {!error && messages.length > 0 && (
         <div className="notice notice-ok" role="status">
           {messages.map((r, i) => (
-            <p key={i}>{r.message}</p>
+            <p key={i}>{r.message ?? `Count: ${r.count}`}</p>
           ))}
         </div>
       )}
-      {!error && selected?.explain && (
+      {!error && shown?.explain && (
         <p className="stats" role="status">
-          Plan only: nothing ran. Remove EXPLAIN to run it.
+          {shown.stats ? <Stats stats={shown.stats} /> : 'Plan only: nothing ran.'} The plan is in the Plan
+          tab.
         </p>
       )}
-      {!error && selected?.stats && (
+      {!error && shown?.stats && !shown.explain && (
         <p className="stats" role="status">
-          <strong>{selected.stats.returned}</strong> row{selected.stats.returned === 1 ? '' : 's'} returned ·{' '}
-          <strong>{selected.stats.examined}</strong> examined · {selected.stats.ms} ms
+          <Stats stats={shown.stats} />
         </p>
       )}
-      {!error && selected ? (
-        <DataGrid columns={selected.columns} rows={selected.rows} emptyText="No rows matched." />
-      ) : table ? (
+      {!error && shown?.rows && (
         <DataGrid
-          columns={table.columns}
-          rows={table.rows.map((row) => table.columns.map((c) => row[c.name]))}
-          highlight={highlight}
-          emptyText={`${table.name} has no rows yet.`}
+          key="result"
+          columns={shown.columns}
+          rows={shown.rows}
+          emptyText="No rows matched."
+          label="Query result"
         />
-      ) : (
-        !error &&
-        !results && (
-          <EmptyState title={database ? 'Pick a table, or run a query' : 'Pick a database in the Explorer'}>
-            Rows appear here. Writes you run are highlighted and saved to the file.
-          </EmptyState>
-        )
+      )}
+      {!error && shown?.documents && (
+        <DocumentView key="result" documents={shown.documents} label="Query result" />
+      )}
+      {!shown && view?.kind === 'table' && (
+        <DataGrid
+          key={view.table.name}
+          columns={view.table.columns}
+          rows={view.table.rows.map((row) => view.table.columns.map((c) => row[c.name]))}
+          highlight={view.highlight}
+          emptyText={`${view.table.name} has no rows yet.`}
+          label={`Table ${view.table.name}`}
+        />
+      )}
+      {!shown && view?.kind === 'collection' && (
+        <DocumentView
+          key={view.name}
+          documents={view.documents}
+          label={view.name}
+          highlight={view.highlight}
+        />
+      )}
+      {!error && !results && !view && (
+        <EmptyState
+          title={database ? 'Pick a table or collection, or run a query' : 'Pick a database in the Explorer'}
+        >
+          Rows and documents appear here. Writes you run are highlighted and saved to the files.
+        </EmptyState>
       )}
     </Panel>
+  );
+}
+
+function Stats({ stats }) {
+  return (
+    <>
+      <strong>{stats.returned}</strong> returned · <strong>{stats.examined}</strong> examined
+      {stats.indexUsed ? (
+        <>
+          {' '}
+          · index <strong>{stats.indexUsed}</strong>
+        </>
+      ) : (
+        ' · no index'
+      )}{' '}
+      · {stats.ms} ms.
+    </>
   );
 }

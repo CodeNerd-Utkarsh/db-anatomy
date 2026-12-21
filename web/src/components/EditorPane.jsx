@@ -10,8 +10,9 @@ import Panel from './Panel.jsx';
  * @param {boolean} props.canRun
  * @param {boolean} props.running
  * @param {string | null} props.database  the database queries run against
+ * @param {'relational' | 'document' | null} [props.model]  SQL or MongoDB-style queries
  */
-export default function EditorPane({ sql, onChange, onRun, canRun, running, database }) {
+export default function EditorPane({ sql, onChange, onRun, canRun, running, database, model = null }) {
   function onKeyDown(event) {
     // Cmd+Enter (Mac) or Ctrl+Enter runs the query (FR-UI-2).
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
@@ -22,7 +23,7 @@ export default function EditorPane({ sql, onChange, onRun, canRun, running, data
 
   return (
     <Panel
-      title={database ? `Query · ${database}` : 'Query'}
+      title={database ? `${model === 'document' ? 'Document query' : 'SQL'} · ${database}` : 'Query'}
       className="editor"
       actions={
         <button
@@ -43,7 +44,13 @@ export default function EditorPane({ sql, onChange, onRun, canRun, running, data
         value={sql}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
-        placeholder={database ? 'Write SQL here…' : 'Pick a database in the Explorer to start.'}
+        placeholder={
+          !database
+            ? 'Pick a database in the Explorer to start.'
+            : model === 'document'
+              ? 'e.g. db.books.find({ year: { $gt: 2000 } }).sort({ year: -1 })'
+              : 'e.g. SELECT title FROM books WHERE year > 2000 ORDER BY year DESC'
+        }
       />
     </Panel>
   );
