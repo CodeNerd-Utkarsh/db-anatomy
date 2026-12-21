@@ -1,0 +1,61 @@
+{
+  "title": "Relational vs document",
+  "summary": "The same questions asked both ways, side by side.",
+  "model": "relational",
+  "database": "library",
+  "steps": [
+    {
+      "title": "Tables: one row, flat columns",
+      "text": "01-sql-city.md",
+      "query": "SELECT name, city FROM members WHERE city = 'Eastvale'",
+      "expect": {
+        "rows": 6
+      }
+    },
+    {
+      "title": "Documents: nested fields",
+      "model": "document",
+      "text": "02-doc-city.md",
+      "query": "db.members.find({ \"address.city\": \"Eastvale\" }, { name: 1, address: 1 })",
+      "expect": {
+        "documents": 6
+      }
+    },
+    {
+      "title": "Tables: join to put a book back together",
+      "text": "03-sql-authors.md",
+      "query": "SELECT b.title, a.name\nFROM books b\nJOIN book_authors ba ON ba.book_id = b.id\nJOIN authors a ON a.id = ba.author_id\nWHERE b.id = 9",
+      "expect": {
+        "rows": 2
+      }
+    },
+    {
+      "title": "Documents: it’s already together",
+      "model": "document",
+      "text": "04-doc-authors.md",
+      "query": "db.books.find({ _id: 9 })",
+      "expect": {
+        "documents": 1,
+        "indexUsed": "_id_",
+        "examinedAtMost": 1
+      }
+    },
+    {
+      "title": "Tables check every write",
+      "text": "05-sql-strict.md",
+      "query": "INSERT INTO members (id, email, joined, active)\nVALUES (101, 'x@example.com', '2026-01-01', TRUE)",
+      "expect": {
+        "constraint": "NOT NULL"
+      }
+    },
+    {
+      "title": "Documents take what you give them",
+      "model": "document",
+      "text": "06-doc-loose.md",
+      "query": "db.members.insertOne({ _id: 101, email: \"x@example.com\" })",
+      "expect": {
+        "ok": true
+      }
+    }
+  ]
+}

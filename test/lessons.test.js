@@ -111,7 +111,7 @@ describe('the sandbox', () => {
     expect(runLessonStep(lesson, 3).check.pass).toBe(true);
   });
   it('stateAfter gives the data the Index tab shows', () => {
-    expect(stateAfter(lesson, 0).indexes.some((i) => i.name === 'idx_members_city')).toBe(true);
+    expect(stateAfter(lesson, 0).db.indexes.some((i) => i.name === 'idx_members_city')).toBe(true);
   });
 });
 

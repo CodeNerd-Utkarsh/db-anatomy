@@ -8,7 +8,7 @@ a **relational** engine whose tables live in **Excel workbooks**, and a **docume
 whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
 were filtered out, whether an index was used, and what a foreign key or a transaction rollback prevented.
 
-> **Status: building.** M0–M2 are done: a SQL engine over Excel workbooks (joins, aggregates, B+ tree indexes, EXPLAIN) and a MongoDB-style engine over JSON folders (find, updates, aggregation pipelines, indexes, inferred shape), both producing step-by-step traces. M3 is done too: a data grid and document tree, plan trees, a step-through player, a seek vs scan index race, ER and relationship diagrams, before/after diffs with a cost counter, and **Open file…** to work on your own Excel workbooks and JSON folders in place. M4 too: `BEGIN`/`COMMIT`/`ROLLBACK` with an undo log and timeline, document atomicity with a simulated session, and **Compare** mode, six scenarios run both ways side by side. Next: M5, lessons and polish.
+> **Status: building.** M0–M2 are done: a SQL engine over Excel workbooks (joins, aggregates, B+ tree indexes, EXPLAIN) and a MongoDB-style engine over JSON folders (find, updates, aggregation pipelines, indexes, inferred shape), both producing step-by-step traces. M3 is done too: a data grid and document tree, plan trees, a step-through player, a seek vs scan index race, ER and relationship diagrams, before/after diffs with a cost counter, and **Open file…** to work on your own Excel workbooks and JSON folders in place. M4 too: `BEGIN`/`COMMIT`/`ROLLBACK` with an undo log and timeline, document atomicity with a simulated session, and **Compare** mode, six scenarios run both ways side by side. M5 has begun: **Learn** mode with seven guided lessons. Next: themes, presentation mode, accessibility, and v1.0.
 
 ## Why
 
@@ -30,6 +30,40 @@ open yourself (a workbook in Excel, a JSON file in any editor) and makes each op
 | Indexes | Hidden `_indexes` sheet | `_meta.json` |
 
 Plain values only (text, numbers, booleans, dates, nested objects and arrays): no media, blobs or embeddings.
+
+## Lessons
+
+**Learn** (top bar) walks through seven lessons, each a few steps on a sandbox copy of a sample, so nothing is saved:
+
+1. Tables and keys
+2. Scans and indexes
+3. Joins
+4. Transactions
+5. Documents
+6. Embed or reference
+7. Relational vs document
+
+Each step has a short text, a query to run (edit it as you like), and a check that says whether you got the expected outcome. Steps replay in order, so step 6 sees the table step 5 created.
+
+A lesson is a folder in `lessons/`: a `lesson.json` and a Markdown file per step. Add a folder to add a lesson; no code changes.
+
+```json
+{
+  "title": "Tables and keys",
+  "model": "relational",
+  "database": "library",
+  "steps": [
+    {
+      "title": "The primary key finds one row",
+      "text": "02-primary-key.md",
+      "query": "SELECT name FROM members WHERE id = 7",
+      "expect": { "rows": 1, "indexUsed": "members_pkey" }
+    }
+  ]
+}
+```
+
+`expect` can check `ok`, `error` (a pattern), `constraint`, `rows`, `documents`, `count`, `firstRow`, `firstDocument` (the fields given), `indexUsed` (a name, `true` or `false`), `examinedAtMost`, `message` (a pattern) and `transaction` (`active`, `aborted`, `rolled back`…). A step can set `"model"` to run on the other engine. `npm test` runs every lesson and fails if a step doesn't meet its own check.
 
 ## Getting started
 

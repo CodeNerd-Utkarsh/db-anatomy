@@ -210,15 +210,15 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR, lessonsDir = DEFAULT_LES
     const n = Number(c.req.param('n')) - 1;
     if (!Number.isInteger(n) || n < 0 || n >= lesson.steps.length)
       throw new StorageError(`Lesson ${lesson.id} has no step ${c.req.param('n')}`, 'not-found');
-    return { lesson, db: stateAfter(lesson, n) };
+    return stateAfter(lesson, n);
   };
   api.get('/lessons/:id/steps/:n/indexes', async (c) => {
-    const { lesson, db } = await lessonAt(c);
-    return c.json({ indexes: listIndexes(lesson.model, db) });
+    const { model, db } = await lessonAt(c);
+    return c.json({ indexes: listIndexes(model, db) });
   });
   api.get('/lessons/:id/steps/:n/indexes/:source/:index', async (c) => {
-    const { lesson, db } = await lessonAt(c);
-    const found = indexTree(lesson.model, db, c.req.param('source'), c.req.param('index'));
+    const { model, db } = await lessonAt(c);
+    const found = indexTree(model, db, c.req.param('source'), c.req.param('index'));
     if (!found)
       throw new StorageError(`No index ${c.req.param('index')} on ${c.req.param('source')}`, 'not-found');
     return c.json(found);

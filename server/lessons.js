@@ -39,6 +39,8 @@ export async function readLesson(dir, id) {
   const steps = [];
   for (const [i, step] of raw.steps.entries()) {
     if (typeof step?.query !== 'string') throw problem(`step ${i + 1} needs a "query"`);
+    if (step.model !== undefined && step.model !== 'relational' && step.model !== 'document')
+      throw problem(`step ${i + 1}: "model" must be relational or document`);
     let text = typeof step.text === 'string' ? step.text : '';
     // "text" names a Markdown file in the lesson folder, or is the text itself.
     if (/^[\w.-]+\.md$/.test(text)) {
@@ -53,6 +55,7 @@ export async function readLesson(dir, id) {
       text,
       query: step.query,
       expect: step.expect,
+      ...(step.model && { model: step.model }),
     });
   }
   return {

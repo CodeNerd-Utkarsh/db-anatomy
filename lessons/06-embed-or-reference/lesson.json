@@ -1,0 +1,64 @@
+{
+  "title": "Embed or reference",
+  "summary": "Two ways to connect documents, and what each costs you.",
+  "model": "document",
+  "database": "library",
+  "steps": [
+    {
+      "title": "Authors embedded in the book",
+      "text": "01-embedded.md",
+      "query": "db.books.find({ _id: 9 })",
+      "expect": {
+        "documents": 1,
+        "firstDocument": {
+          "title": "Beyond the Lighthouse"
+        }
+      }
+    },
+    {
+      "title": "Query the embedded array",
+      "text": "02-inside.md",
+      "query": "db.books.find({ \"authors.name\": \"Wren Xu\" })",
+      "expect": {
+        "documents": 5
+      }
+    },
+    {
+      "title": "Loans reference members instead",
+      "text": "03-reference.md",
+      "query": "db.loans.find({ member_id: 4 })",
+      "expect": {
+        "documents": 4,
+        "indexUsed": "member_id_1"
+      }
+    },
+    {
+      "title": "$lookup: a join, when you need one",
+      "text": "04-lookup.md",
+      "query": "db.loans.aggregate([\n  { $match: { _id: 1 } },\n  { $lookup: { from: \"members\", localField: \"member_id\", foreignField: \"_id\", as: \"member\" } }\n])",
+      "expect": {
+        "documents": 1,
+        "firstDocument": {
+          "member_id": 4
+        }
+      }
+    },
+    {
+      "title": "Rename an author",
+      "text": "05-rename.md",
+      "query": "db.authors.updateOne({ _id: 12 }, { $set: { name: \"Wren Xu-Lee\" } })",
+      "expect": {
+        "ok": true,
+        "message": "modified 1"
+      }
+    },
+    {
+      "title": "The copies didn’t change",
+      "text": "06-stale.md",
+      "query": "db.books.find({ \"authors.name\": \"Wren Xu\" })",
+      "expect": {
+        "documents": 5
+      }
+    }
+  ]
+}

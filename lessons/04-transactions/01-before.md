@@ -1,0 +1,1 @@
+Product 1, a notebook, has 9 in stock. Selling two should take it to 7, and in a real shop it would also add an order and its line items. Those changes belong together: half of them is worse than none.

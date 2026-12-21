@@ -56,6 +56,7 @@ export default function LessonMode({ topBar }) {
   const key = current ? `${current.id}:${n}` : '';
   const text = edits[key] ?? step?.query ?? '';
   const shown = outcome?.key === key ? outcome : null;
+  const model = step?.model ?? current?.model ?? null; // a step may switch engine
 
   const go = (next) => setPlace({ id, step: Math.max(0, Math.min(next, (current?.steps.length ?? 1) - 1)) });
 
@@ -204,7 +205,7 @@ export default function LessonMode({ topBar }) {
           canRun={Boolean(current) && !running && text.trim() !== ''}
           running={running}
           database={current ? `lesson: ${current.title}` : null}
-          model={current?.model ?? null}
+          model={model}
           schema={null}
           history={[]}
         />
@@ -228,7 +229,7 @@ export default function LessonMode({ topBar }) {
           trace={trace}
           player={player}
           reducedMotion={reducedMotion}
-          model={current?.model ?? null}
+          model={model}
           database={current?.database ?? null}
           result={withPlan}
           transaction={shown?.transaction ?? null}
