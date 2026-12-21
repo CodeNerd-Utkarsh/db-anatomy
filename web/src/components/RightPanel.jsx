@@ -22,7 +22,8 @@ const TABS = [
  *           nodeStats?: Record<string, import('./PlanTree.jsx').NodeStats>,
  *           activeNode?: string | null, trace?: any, player?: any, reducedMotion?: boolean,
  *           model?: 'relational' | 'document' | null, database?: string | null, result?: any,
- *           transaction?: any, onRunSql?: (sql: string) => void, running?: boolean }} props
+ *           transaction?: any, onRunSql?: ((sql: string) => void) | null, running?: boolean,
+ *           indexSource?: any }} props  onRunSql null: no Commit/Rollback buttons (lessons)
  */
 export default function RightPanel({
   plan = null,
@@ -35,8 +36,9 @@ export default function RightPanel({
   database = null,
   result = null,
   transaction = null,
-  onRunSql = () => {},
+  onRunSql = null,
   running = false,
+  indexSource = null,
 }) {
   const [active, setActive] = useState(plan ? 'plan' : transaction ? 'txn' : 'trace');
   // The selected node belongs to the plan it was picked in; a new query starts with none.
@@ -66,7 +68,13 @@ export default function RightPanel({
         {tab.id === 'txn' ? (
           <TransactionView transaction={transaction} onRun={onRunSql} busy={running} model={model} />
         ) : tab.id === 'index' ? (
-          <IndexView model={model} database={database} result={result} reducedMotion={reducedMotion} />
+          <IndexView
+            model={model}
+            database={database}
+            result={result}
+            reducedMotion={reducedMotion}
+            source={indexSource}
+          />
         ) : tab.id === 'trace' && trace && player ? (
           <>
             <TracePlayer trace={trace} player={player} reducedMotion={reducedMotion} />

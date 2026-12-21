@@ -26,6 +26,8 @@ import Panel, { EmptyState } from './Panel.jsx';
  * @param {() => void} [props.onReload]
  * @param {any} [props.transaction]  the transaction, open or just ended
  * @param {'relational' | 'document' | null} [props.model]
+ * @param {React.ReactNode} [props.banner]  shown first (a lesson's check)
+ * @param {string} [props.emptyTitle]  what the empty pane says
  * @param {(sql: string) => void} [props.onRunSql]
  */
 export default function ResultsPane({
@@ -40,6 +42,8 @@ export default function ResultsPane({
   transaction = null,
   onRunSql = () => {},
   model = null,
+  banner = null,
+  emptyTitle = undefined,
 }) {
   const commands = TXN_COMMANDS[model ?? 'relational'];
   const txnOpen = transaction?.status === 'active' || transaction?.status === 'aborted';
@@ -68,6 +72,7 @@ export default function ResultsPane({
 
   return (
     <Panel title={title} className="results">
+      {banner}
       {txnOpen && (
         <div
           className={`notice txn-bar ${transaction.status === 'aborted' ? 'notice-error' : 'notice-warning'}`}
@@ -268,7 +273,10 @@ export default function ResultsPane({
       )}
       {!error && !results && !view && (
         <EmptyState
-          title={database ? 'Pick a table or collection, or run a query' : 'Pick a database in the Explorer'}
+          title={
+            emptyTitle ??
+            (database ? 'Pick a table or collection, or run a query' : 'Pick a database in the Explorer')
+          }
         >
           Rows and documents appear here. Writes you run are highlighted and saved to the files.
         </EmptyState>

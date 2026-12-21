@@ -14,8 +14,18 @@ import { EmptyState } from './Panel.jsx';
  * @param {string | null} props.database
  * @param {any} props.result  the last result with a plan (stats.nodes, trace)
  * @param {boolean} props.reducedMotion
+ * @param {{ listIndexes: () => Promise<any>, loadIndexTree: (source: string, index: string) => Promise<any> } | null} [props.source]
+ *   where the indexes come from: the open database by default, or a lesson's sandbox
  */
-export default function IndexView({ model, database, result, reducedMotion }) {
+export default function IndexView({ model, database, result, reducedMotion, source: from = null }) {
+  const api = useMemo(
+    () =>
+      from ?? {
+        listIndexes: () => listIndexes(model, database),
+        loadIndexTree: (source, index) => loadIndexTree(model, database, source, index),
+      },
+    [from, model, database],
+  );
   // The plan node that walked an index, if any (IndexSeek or IXSCAN), and its parent FETCH.
   const seekNode = useMemo(() => {
     if (!result?.plan) return null;
@@ -38,13 +48,14 @@ export default function IndexView({ model, database, result, reducedMotion }) {
   useEffect(() => {
     if (!model || !database) return;
     let live = true;
-    listIndexes(model, database)
+    api
+      .listIndexes()
       .then((r) => live && setIndexes(r.indexes))
       .catch((e) => live && setFailed(e.message));
     return () => {
       live = false;
     };
-  }, [model, database]);
+  }, [model, database, api]);
 
   // Show the seek's index when there is one, else what the user picked, else the first non-implicit.
   const fallback = indexes?.find((i) => !i.implicit) ?? indexes?.[0];
@@ -57,13 +68,14 @@ export default function IndexView({ model, database, result, reducedMotion }) {
     if (!model || !database || !choice) return;
     let live = true;
     const [source, index] = choice.split('/');
-    loadIndexTree(model, database, source, index)
+    api
+      .loadIndexTree(source, index)
       .then((v) => live && setView(v))
       .catch((e) => live && setFailed(e.message));
     return () => {
       live = false;
     };
-  }, [model, database, choice]);
+  }, [model, database, choice, api]);
 
   if (!model || !database)
     return <EmptyState title="No database open">Open one to see its indexes.</EmptyState>;
@@ -148,6 +160,7 @@ function SeekVsScan({ view, seekNode, result, reducedMotion }) {
   };
 
   const unit = view.ids ? 'documents' : 'rows';
+  const units = (/** @type {number} */ n) => (n === 1 ? unit.slice(0, -1) : unit);
   return (
     <>
       <div className="index-controls">
@@ -165,7 +178,7 @@ function SeekVsScan({ view, seekNode, result, reducedMotion }) {
           </h4>
           <p className="race-count" aria-live="off">
             <strong>{progress.visited.size}</strong> tree node{progress.visited.size === 1 ? '' : 's'} ·{' '}
-            <strong>{progress.seekRowsRead}</strong> {unit} read{' '}
+            <strong>{progress.seekRowsRead}</strong> {units(progress.seekRowsRead)} read{' '}
             {progress.seekDone && <span className="race-done">done</span>}
           </p>
           <TreeDiagram view={view} keep={keep} progress={progress} />
@@ -182,9 +195,9 @@ function SeekVsScan({ view, seekNode, result, reducedMotion }) {
         </section>
       </div>
       <p className="race-summary" role="status">
-        Same answer, {matches.size} {unit}: the seek touched{' '}
+        Same answer, {matches.size} {units(matches.size)}: the seek touched{' '}
         {seekNode.seek.path.length + seekNode.seek.leaves.length - 1} tree nodes and read {matches.size}{' '}
-        {unit}; the scan read all {view.rows}.
+        {units(matches.size)}; the scan read all {view.rows}.
       </p>
     </>
   );

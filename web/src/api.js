@@ -61,3 +61,22 @@ export const fileStatus = (model, name, version) =>
 // Compare mode (FR-CMP-2): the scenarios, and one run both ways.
 export const listScenarios = () => request('/compare');
 export const runScenario = (id) => request(`/compare/${encodeURIComponent(id)}`);
+
+// Lessons (FR-LRN): the list, one lesson, and running a step in the sandbox.
+export const listLessons = () => request('/lessons');
+export const loadLesson = (id) => request(`/lessons/${encodeURIComponent(id)}`);
+export const runLessonStep = (id, step, query) =>
+  request(`/lessons/${encodeURIComponent(id)}/steps/${step}/run`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query }),
+  });
+
+// The same two calls IndexView makes, but for a lesson's sandbox after step `step`.
+export const lessonIndexApi = (id, step) => ({
+  listIndexes: () => request(`/lessons/${encodeURIComponent(id)}/steps/${step}/indexes`),
+  loadIndexTree: (source, index) =>
+    request(
+      `/lessons/${encodeURIComponent(id)}/steps/${step}/indexes/${encodeURIComponent(source)}/${encodeURIComponent(index)}`,
+    ),
+});
