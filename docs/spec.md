@@ -86,7 +86,7 @@ IDs are referenced from `delivery-plan.md` and from GitHub issues.
 - **FR-STO-4** Persist every committed write back to the file, atomically: write a temp file, then rename it.
 - **FR-STO-5** Detect external edits (file modified time) and offer to reload.
 - **FR-STO-6** Reset any database to its bundled sample state.
-- **FR-STO-7** *(Open)* Upload your own `.xlsx` or `.json` files and download the current files.
+- **FR-STO-7** Open your own files from your computer and work on them in place. A local **Open file…** dialog (served by the server, so it works in any browser) picks an `.xlsx` workbook, where each sheet name is a table, or a folder of `.json` files, where each file name is a collection. The server remembers opened paths in a registry and reads and writes only those, with the same atomic saves. Writes land in the original files, and external edits are detected (FR-STO-5). A workbook without `_schema` loads with types inferred from its values; the first save adds the hidden `_schema` and `_indexes` sheets (or `_meta.json`). Note: Excel doesn't reload a file changed on disk, so reopen it there to see the app's writes; most code editors reload JSON automatically.
 
 ### FR-REL: Relational engine (SQL subset)
 
@@ -202,7 +202,7 @@ Each dataset is about 20–500 rows per table, so the step-through stays watchab
 - **NFR-A11Y** Full keyboard navigation; animations respect `prefers-reduced-motion`.
 - **NFR-RUN** `git clone` → install → one command → app opens. No external database, Docker optional.
 - **NFR-TEST** Engines have unit tests per FR, plus golden-file tests for traces. CI runs lint, typecheck and tests on every PR.
-- **NFR-SAFE** The server reads and writes only inside `data/`, so file names cannot escape it (path traversal).
+- **NFR-SAFE** The server reads and writes only inside `data/` and the files the user explicitly opened (FR-STO-7), so file names cannot escape them (path traversal).
 - **NFR-DOCS** README with screenshots or GIFs; each FR traceable to issues.
 
 ## 9. Out of scope / later ideas
@@ -217,5 +217,5 @@ Each dataset is about 20–500 rows per table, so the step-through stays watchab
 1. ~~**Tech stack:**~~ Decided 2026-12-21: plain JavaScript, **Vite + React** web app, **Hono** server. See [ADR 0001](adr/0001-stack.md).
 2. ~~**Name:**~~ Decided 2026-12-21: **DB Anatomy** (repo `db-anatomy`).
 3. ~~**License:**~~ Decided 2026-12-21: **MIT**, open to all.
-4. **User files (FR-STO-7):** v1 or later?
+4. ~~**User files (FR-STO-7):**~~ Decided 2026-12-21: **v1**, editing the user's own files in place (issue #47).
 5. **Trace size:** is a cap of 5,000 steps right for smooth animation?
