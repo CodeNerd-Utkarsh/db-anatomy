@@ -31,3 +31,10 @@ export const runDocumentQuery = (name, query) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ query, trace: true }),
   });
+
+export const listIndexes = (model, name) => request(`/${model}/${encodeURIComponent(name)}/indexes`);
+
+export const loadIndexTree = (model, name, source, index) =>
+  request(
+    `/${model}/${encodeURIComponent(name)}/indexes/${encodeURIComponent(source)}/${encodeURIComponent(index)}`,
+  );

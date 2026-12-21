@@ -1115,3 +1115,137 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ── Index view: B+ tree and seek vs scan ──────────────────────── */
+
+.index-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.index-lead,
+.index-lead p {
+  margin: 0;
+}
+
+.index-pick select {
+  max-width: 100%;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.index-hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.index-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.race {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.race-side {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.race-title {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.race-op {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-normal);
+  font-size: var(--text-xs);
+}
+
+.race-count {
+  margin: var(--space-1) 0 var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.race-done {
+  margin-left: var(--space-1);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-success);
+  color: var(--color-bg);
+  font-size: var(--text-xs);
+}
+
+.race-summary {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.bt-canvas {
+  overflow: auto;
+}
+
+.bt-canvas svg {
+  display: block;
+  margin: 0 auto;
+  font-family: var(--font-mono);
+}
+
+.bt-edge,
+.bt-link {
+  stroke: var(--color-border);
+  stroke-width: 1.5;
+}
+
+.bt-link-skip {
+  stroke-dasharray: 3 3;
+}
+
+.bt-edge-walked {
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+
+.bt-node rect {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-border);
+}
+
+.bt-leaf rect {
+  fill: var(--color-surface);
+}
+
+.bt-node text {
+  fill: var(--color-text);
+  font-size: 11px;
+}
+
+.bt-visited rect {
+  fill: color-mix(in srgb, var(--color-accent) 25%, var(--color-surface-raised));
+  stroke: var(--color-accent);
+}
+
+.bt-current rect {
+  stroke-width: 3;
+}
+
+.bt-gap {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.scan-strip {
+  display: block;
+}

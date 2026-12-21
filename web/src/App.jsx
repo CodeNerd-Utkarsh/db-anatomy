@@ -247,6 +247,9 @@ export default function App() {
           trace={trace}
           player={player}
           reducedMotion={reducedMotion}
+          model={model}
+          database={selected?.name ?? null}
+          result={withPlan}
         />
       }
     />

@@ -18,7 +18,7 @@ import { matches } from './match.js';
  * @property {string} detail
  * @property {(input: any[], id: string) => any[]} run
  * @property {number} [rowsIn]  set by run when it differs from the input length
- * @property {{ path: string[], leaves: string[], height: number }} [seek]
+ * @property {{ path: string[], leaves: string[], height: number, index?: string, source?: string }} [seek]
  */
 
 /**
@@ -72,7 +72,13 @@ export function accessStages(db, collection, filter, options, step, wrap = (doc)
     run: (_input, id) => {
       const found = runSeek(docs, seek);
       ixscan.rowsIn = found.keysExamined; // keys looked at in the index
-      ixscan.seek = { path: found.path, leaves: found.leaves, height: found.height };
+      ixscan.seek = {
+        path: found.path,
+        leaves: found.leaves,
+        height: found.height,
+        index: seek.index.name,
+        source: collection,
+      };
       step({ node: id, kind: 'seek', path: found.path, leaves: found.leaves });
       return found.positions;
     },
