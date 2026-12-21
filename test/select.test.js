@@ -156,7 +156,7 @@ describe('plan, stats and trace', () => {
     const trace = query("SELECT id FROM members WHERE city = 'Northport'", { trace: true }).trace.steps;
     expect(trace.filter((s) => s.kind === 'read')).toHaveLength(members.length);
     const first = members[0];
-    const step = trace.find((s) => s.node === 'n2' && s.ref.row === 0);
+    const step = trace.find((s) => s.node === 'n2' && /** @type {any} */ (s.ref).row === 0);
     if (first.city === 'Northport')
       expect(step).toEqual({ node: 'n2', kind: 'emit', ref: { table: 'members', row: 0 } });
     else

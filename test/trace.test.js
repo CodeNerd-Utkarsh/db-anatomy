@@ -7,7 +7,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { run as runDocument } from '../engine/document/execute.js';
 import { run } from '../engine/relational/execute.js';
+import { SAMPLES } from '../samples/index.js';
 import { TRACE_VERSION } from '../engine/trace.js';
 import { sampleDb } from './helpers.js';
 
@@ -104,11 +106,22 @@ describe('trace v1', () => {
       walk(trace.plan);
       for (const step of trace.steps) {
         expect(ids.has(step.node)).toBe(true);
-        for (const ref of [step.ref, ...(step.refs ?? [])].filter(Boolean)) {
+        for (const ref of /** @type {any[]} */ ([step.ref, ...(step.refs ?? [])].filter(Boolean))) {
           expect(dbs[db].tables.find((t) => t.name === ref.table).rows[ref.row]).toBeDefined();
         }
       }
     }
+  });
+
+  it('document engine traces match the same schema', () => {
+    const library = /** @type {any} */ ({ ...SAMPLES.library().document, name: 'library' });
+    const [result] = runDocument(
+      library,
+      'db.books.find({ year: { $gt: 2000 } }, { title: 1 }).sort({ year: -1 }).limit(3)',
+      { trace: true },
+    );
+    expect(validate(result.trace), JSON.stringify(validate.errors, null, 2)).toBe(true);
+    expect(result.trace.engine).toBe('document');
   });
 
   it('the schema rejects malformed traces', () => {
