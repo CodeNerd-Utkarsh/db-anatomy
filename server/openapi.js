@@ -1,0 +1,298 @@
+// FR-API-4: an OpenAPI 3.1 description of the API, served at GET /api/openapi.json.
+// Written by hand, next to the routes in app.js; a test checks that every route is described here.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// The trace's own JSON Schema (docs/schema/trace-v1.json). OpenAPI 3.1 uses the same JSON Schema dialect.
+const traceSchema = JSON.parse(
+  readFileSync(join(import.meta.dirname, '..', 'docs', 'schema', 'trace-v1.json'), 'utf8'),
+);
+
+const json = (schema) => ({ 'application/json': { schema } });
+const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
+const ok = (description, schema) => ({ description, content: json(schema) });
+const errors = {
+  400: { description: 'Bad request, SQL syntax error or constraint violation', content: json(ref('Error')) },
+  404: { description: 'No database with that name', content: json(ref('Error')) },
+};
+const nameParam = {
+  name: 'name',
+  in: 'path',
+  required: true,
+  description: 'Database name: the file name without .xlsx, or the folder name',
+  schema: { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9_-]*$' },
+};
+
+export const openapi = {
+  openapi: '3.1.0',
+  info: {
+    title: 'DB Anatomy API',
+    version: '0.1.0',
+    description:
+      'Local API for DB Anatomy. The server binds to 127.0.0.1 only (FR-API-3). Relational databases are Excel workbooks; document databases are folders of JSON files.',
+  },
+  servers: [{ url: 'http://127.0.0.1:3001' }],
+  paths: {
+    '/api/health': {
+      get: { summary: 'Is the server up?', responses: { 200: ok('Server is running', { type: 'object' }) } },
+    },
+    '/api/databases': {
+      get: {
+        summary: 'List every database on disk',
+        responses: { 200: ok('Databases, relational first', { type: 'array', items: ref('DatabaseInfo') }) },
+      },
+    },
+    '/api/databases/{name}/reset': {
+      post: {
+        summary: 'Reset a bundled sample (both its workbook and JSON folder) to how it shipped',
+        parameters: [nameParam],
+        responses: {
+          200: ok('Reset; the new list of databases', {
+            type: 'object',
+            properties: {
+              reset: { type: 'string' },
+              databases: { type: 'array', items: ref('DatabaseInfo') },
+            },
+          }),
+          ...errors,
+        },
+      },
+    },
+    '/api/relational/{name}': {
+      get: {
+        summary: 'Load a workbook: tables, rows, indexes, and problems found in the file',
+        parameters: [nameParam],
+        responses: { 200: ok('The database', ref('RelationalDatabase')), ...errors },
+      },
+    },
+    '/api/relational/{name}/query': {
+      post: {
+        summary: 'Run SQL. Writes are saved to the workbook; on any error nothing is saved',
+        parameters: [nameParam],
+        requestBody: { required: true, content: json(ref('QueryRequest')) },
+        responses: {
+          200: ok('One result per statement', {
+            type: 'object',
+            required: ['results'],
+            properties: {
+              results: { type: 'array', items: ref('Result') },
+              version: { type: 'number', description: 'New file version, when something was saved' },
+            },
+          }),
+          ...errors,
+        },
+      },
+    },
+    '/api/relational/{name}/explain': {
+      post: {
+        summary: 'The plan of each statement, without running it',
+        parameters: [nameParam],
+        requestBody: { required: true, content: json(ref('QueryRequest')) },
+        responses: {
+          200: ok('One plan per statement', {
+            type: 'object',
+            properties: { results: { type: 'array', items: ref('Result') } },
+          }),
+          ...errors,
+        },
+      },
+    },
+    '/api/relational/{name}/status': {
+      get: {
+        summary: 'Has the workbook changed on disk (e.g. saved from Excel) since a version?',
+        parameters: [nameParam, { $ref: '#/components/parameters/version' }],
+        responses: { 200: ok('Current version', ref('FileStatus')), ...errors },
+      },
+    },
+    '/api/document/{name}': {
+      get: {
+        summary: 'Load a document database: its collections and _meta.json',
+        parameters: [nameParam],
+        responses: {
+          200: ok('The database', {
+            type: 'object',
+            properties: {
+              name: { type: 'string' },
+              collections: {
+                type: 'object',
+                additionalProperties: { type: 'array', items: { type: 'object' } },
+              },
+              meta: { type: 'object' },
+              version: { type: 'number' },
+            },
+          }),
+          ...errors,
+        },
+      },
+    },
+    '/api/document/{name}/status': {
+      get: {
+        summary: 'Has any file in the folder changed since a version?',
+        parameters: [nameParam, { $ref: '#/components/parameters/version' }],
+        responses: { 200: ok('Current version', ref('FileStatus')), ...errors },
+      },
+    },
+    '/api/openapi.json': {
+      get: {
+        summary: 'This description',
+        responses: { 200: ok('OpenAPI 3.1 document', { type: 'object' }) },
+      },
+    },
+  },
+  components: {
+    parameters: {
+      version: {
+        name: 'version',
+        in: 'query',
+        required: false,
+        description: 'The version the client last saw',
+        schema: { type: 'number' },
+      },
+    },
+    schemas: {
+      DatabaseInfo: {
+        type: 'object',
+        required: ['name', 'model', 'version'],
+        properties: {
+          name: { type: 'string' },
+          model: { enum: ['relational', 'document'] },
+          version: { type: 'number', description: 'Last-modified time; changes when the file does' },
+        },
+      },
+      FileStatus: {
+        type: 'object',
+        required: ['version', 'changed'],
+        properties: { version: { type: 'number' }, changed: { type: 'boolean' } },
+      },
+      Column: {
+        type: 'object',
+        required: ['name', 'type'],
+        properties: {
+          name: { type: 'string' },
+          type: { enum: ['INTEGER', 'REAL', 'TEXT', 'BOOLEAN', 'DATE'] },
+          pk: { type: 'boolean' },
+          notNull: { type: 'boolean' },
+          unique: { type: 'boolean' },
+          fk: {
+            type: 'object',
+            properties: {
+              table: { type: 'string' },
+              column: { type: 'string' },
+              onDelete: { enum: ['RESTRICT', 'CASCADE'] },
+            },
+          },
+        },
+      },
+      RelationalDatabase: {
+        type: 'object',
+        required: ['name', 'tables', 'indexes'],
+        properties: {
+          name: { type: 'string' },
+          tables: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                columns: { type: 'array', items: ref('Column') },
+                rows: { type: 'array', items: { type: 'object' } },
+              },
+            },
+          },
+          indexes: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                table: { type: 'string' },
+                columns: { type: 'array', items: { type: 'string' } },
+                unique: { type: 'boolean' },
+              },
+            },
+          },
+          diagnostics: {
+            type: 'array',
+            items: { type: 'object' },
+            description: 'Problems found in the file, with cell positions',
+          },
+          version: { type: 'number' },
+        },
+      },
+      QueryRequest: {
+        type: 'object',
+        required: ['sql'],
+        properties: {
+          sql: { type: 'string', description: 'One or more statements, separated by ;' },
+          trace: {
+            type: 'boolean',
+            default: false,
+            description: 'Return a step-by-step trace for each SELECT',
+          },
+          join: { enum: ['auto', 'nested', 'hash'], default: 'auto', description: 'Force a join algorithm' },
+          index: {
+            type: 'boolean',
+            default: true,
+            description: 'false: never use an index (to compare plans)',
+          },
+        },
+      },
+      Result: {
+        type: 'object',
+        required: ['changed'],
+        description:
+          'The outcome of one statement. SELECT and EXPLAIN fill columns and rows; writes fill affected and changes.',
+        properties: {
+          changed: { type: 'boolean' },
+          message: { type: 'string' },
+          affected: { type: 'integer' },
+          changes: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                table: { type: 'string' },
+                kind: { enum: ['insert', 'update', 'delete'] },
+                before: { type: ['object', 'null'] },
+                after: { type: ['object', 'null'] },
+              },
+            },
+          },
+          columns: {
+            type: 'array',
+            items: { type: 'object', properties: { name: { type: 'string' }, type: { type: 'string' } } },
+          },
+          rows: { type: 'array', items: { type: 'array' } },
+          plan: { $ref: '#/components/schemas/Trace/$defs/planNode' },
+          stats: { $ref: '#/components/schemas/Trace/$defs/stats' },
+          explain: { type: 'boolean', description: 'EXPLAIN: plan only, nothing ran' },
+          trace: ref('Trace'),
+        },
+      },
+      Error: {
+        type: 'object',
+        required: ['error'],
+        properties: {
+          error: {
+            type: 'object',
+            required: ['message'],
+            properties: {
+              kind: { enum: ['syntax', 'sql', 'storage', 'request', 'internal'] },
+              message: { type: 'string' },
+              code: { type: 'string' },
+              line: { type: 'integer' },
+              col: { type: 'integer' },
+              offset: { type: 'integer' },
+              hint: { type: 'string' },
+              table: { type: 'string' },
+              column: { type: 'string' },
+              row: { type: 'integer', description: '0-based row the error is about' },
+              constraint: { type: 'string', description: 'PK, UNIQUE, NOT NULL, TYPE or FK' },
+            },
+          },
+        },
+      },
+      Trace: traceSchema,
+    },
+  },
+};

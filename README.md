@@ -8,7 +8,7 @@ a **relational** engine whose tables live in **Excel workbooks**, and a **docume
 whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
 were filtered out, whether an index was used, and what a foreign key or a transaction rollback prevented.
 
-> **Status: planning.** Spec, delivery plan and stack ([JavaScript, Vite + React, Hono](docs/adr/0001-stack.md)) are decided. Building M0 (foundations).
+> **Status: building.** M0 (foundations) and M1 (relational engine) are done: SQL with joins, aggregates, B+ tree indexes, EXPLAIN and traces, against Excel workbooks. Next: M2, the document engine.
 
 ## Why
 
@@ -51,6 +51,16 @@ npm run samples # reset data/ to the bundled samples
 | `data/` | Your local databases: `relational/*.xlsx` and `document/<name>/*.json`. Created from `samples/` on first run and not in git, so edit freely |
 | `samples/` | Generators for the bundled Library, Shop and School databases |
 | `test/` | [Vitest](https://vitest.dev) tests |
+
+## API
+
+The server listens on `127.0.0.1:3001` only. `GET /api/openapi.json` describes every endpoint. For example:
+
+```sh
+curl -s localhost:3001/api/relational/library/query \
+  -H 'Content-Type: application/json' \
+  -d '{"sql": "SELECT title FROM books WHERE year = 1999", "trace": true}'
+```
 
 ## Docs
 
