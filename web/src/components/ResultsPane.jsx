@@ -214,11 +214,11 @@ export default function ResultsPane({
           columns={shown.columns}
           rows={shown.rows}
           emptyText="No rows matched."
-          label="Query result"
+          label="Result rows"
         />
       )}
       {!watching && !error && shown?.documents && (
-        <DocumentView key="result" documents={shown.documents} label="Query result" />
+        <DocumentView key="result" documents={shown.documents} label="Result documents" />
       )}
       {written.length > 0 && !shown && !watching && (
         <div className="source-bar">

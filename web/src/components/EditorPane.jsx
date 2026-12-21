@@ -196,10 +196,8 @@ export default function EditorPane({
           ref={inputRef}
           className="editor-input"
           aria-label="Query editor"
-          role="combobox"
           aria-autocomplete="list"
-          aria-expanded={Boolean(completion)}
-          aria-controls="editor-suggestions"
+          aria-controls={completion ? 'editor-suggestions' : undefined}
           aria-activedescendant={completion ? `suggestion-${active}` : undefined}
           spellCheck={false}
           autoCapitalize="off"

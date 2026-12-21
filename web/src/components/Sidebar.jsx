@@ -13,6 +13,8 @@ import Panel, { EmptyState } from './Panel.jsx';
  * @param {(name: string | null) => void} props.onSelectItem  null: the database's diagram
  * @param {() => void} [props.onOpenFile]  show the Open file dialog
  * @param {(model: 'relational' | 'document', name: string) => void} [props.onCloseFile]
+ * @param {boolean} [props.offline]  the server could not be reached: say so, with Retry (FR-UI-6)
+ * @param {() => void} [props.onRetry]
  */
 export default function Sidebar({
   databases,
@@ -23,6 +25,8 @@ export default function Sidebar({
   onSelectItem,
   onOpenFile = () => {},
   onCloseFile = () => {},
+  offline = false,
+  onRetry = () => {},
 }) {
   const groups = /** @type {const} */ ([
     ['relational', 'Relational (Excel)', 'No workbooks yet'],
@@ -109,12 +113,25 @@ export default function Sidebar({
           </>
         )}
       </div>
+      {offline && (
+        <div className="sidebar-section">
+          <div className="notice notice-error" role="alert">
+            <p className="notice-title">Can’t reach the server</p>
+            <p>
+              Is it running? Start everything with <code>npm run dev</code>, then try again.
+            </p>
+            <button type="button" className="button" onClick={onRetry}>
+              Retry
+            </button>
+          </div>
+        </div>
+      )}
       {groups.map(([model, heading, empty]) => {
         const list = databases?.filter((d) => d.model === model && !d.opened) ?? [];
         return (
           <div className="sidebar-section" key={model}>
             <h3 className="section-label">{heading}</h3>
-            {databases === null && <EmptyState title="Loading…" />}
+            {databases === null && !offline && <EmptyState title="Loading…" />}
             {databases && list.length === 0 && <EmptyState title={empty} />}
             <ul className="tree">{list.map(entry)}</ul>
           </div>

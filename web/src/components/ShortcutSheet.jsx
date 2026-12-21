@@ -23,19 +23,17 @@ export default function ShortcutSheet({ onClose }) {
       onClose={onClose}
       onClick={(e) => e.target === dialog.current && dialog.current?.close()} // a click on the backdrop
     >
-      <header className="open-head">
+      <div className="open-head">
         <h2 id="shortcut-sheet-title">Keyboard shortcuts</h2>
         <button type="button" className="button" onClick={() => dialog.current?.close()}>
           Close
         </button>
-      </header>
+      </div>
       <p className="open-hint">Single keys work when you’re not typing in the editor or a text field.</p>
       <div className="shortcut-groups">
         {GROUPS.map((group) => (
-          <section key={group} aria-labelledby={`shortcuts-${group}`}>
-            <h3 id={`shortcuts-${group}`} className="shortcut-group">
-              {group}
-            </h3>
+          <div key={group}>
+            <h3 className="shortcut-group">{group}</h3>
             <dl className="shortcut-list">
               {SHORTCUTS.filter((s) => s.group === group).map((s) => (
                 <div key={s.id} className="shortcut-row">
@@ -51,7 +49,7 @@ export default function ShortcutSheet({ onClose }) {
                 </div>
               ))}
             </dl>
-          </section>
+          </div>
         ))}
       </div>
     </dialog>

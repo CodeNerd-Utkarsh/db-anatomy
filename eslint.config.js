@@ -15,6 +15,12 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
 
+  // The accessibility test renders the app in jsdom, so it sees browser globals too.
+  {
+    files: ['test/a11y.test.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+
   // The web app runs in the browser and uses React.
   {
     files: ['web/**/*.{js,jsx}'],
