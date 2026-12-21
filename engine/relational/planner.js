@@ -32,51 +32,110 @@ import { formatExpr } from './format.js';
  * @property {OutputColumn[]} [columns]                 Project
  * @property {number | null} [limit]                    Limit
  * @property {number | null} [offset]                   Limit
+ * @property {'INNER' | 'LEFT'} [kind]                  joins
+ * @property {AST.Expr} [on]                            joins
+ * @property {AST.ColumnRef} [leftKey]                  HashJoin: key on the left side
+ * @property {AST.ColumnRef} [rightKey]                 HashJoin: key on the table being joined
+ * @property {AST.Expr[]} [groupBy]                     Aggregate
+ * @property {AST.Call[]} [aggregates]                  Aggregate: the calls to compute per group
  */
 
 /**
  * @param {RelationalDatabase} db
  * @param {AST.Select} stmt
+ * @param {{ join?: 'auto' | 'nested' | 'hash' }} [options]  which join algorithm to use
  * @returns {{ plan: PlanNode, bindings: Binding[], columns: OutputColumn[] }}
  */
-export function planSelect(db, stmt) {
-  const hasAggregate = [...stmt.columns.map((c) => c.expr), stmt.having].some(
-    (e) => e && containsAggregate(e),
-  );
-  if (stmt.joins.length > 0 || stmt.groupBy.length > 0 || stmt.having || hasAggregate) {
-    throw new SqlError('Joins, GROUP BY and aggregates are not supported yet', {
-      code: 'unsupported',
-      pos: stmt.pos,
-    });
-  }
-
+export function planSelect(db, stmt, options = {}) {
   /** @type {Binding[]} */
   const bindings = [];
-  if (stmt.from) bindings.push(bindingFor(db, stmt.from));
-
-  // Leaves first, then wrap each operator around the one below it.
   /** @type {PlanNode} */
-  let node = stmt.from
-    ? { id: '', op: 'TableScan', detail: describeBinding(bindings[0]), binding: bindings[0], children: [] }
-    : { id: '', op: 'SingleRow', detail: 'no FROM: one empty row', children: [] };
+  let node = { id: '', op: 'SingleRow', detail: 'no FROM: one empty row', children: [] };
+
+  if (stmt.from) {
+    bindings.push(bindingFor(db, stmt.from));
+    node = scanNode(bindings[0]);
+
+    // Joins, left to right: each one combines the tree so far with one more table.
+    for (const join of stmt.joins) {
+      const binding = bindingFor(db, join.table);
+      if (bindings.some((b) => b.key === binding.key)) {
+        throw new SqlError(`${binding.name} appears twice in FROM`, {
+          code: 'invalid',
+          pos: join.table.pos,
+          hint: 'Give the second one an alias: JOIN books b2 ON …',
+        });
+      }
+      const visible = [...bindings, binding];
+      checkColumns(join.on, visible, 'ON can only use tables joined so far');
+      node = joinNode(node, scanNode(binding), join, bindings, binding, options.join ?? 'auto');
+      bindings.push(binding);
+    }
+  }
 
   if (stmt.where) {
+    checkColumns(stmt.where, bindings);
     node = { id: '', op: 'Filter', detail: formatExpr(stmt.where), predicate: stmt.where, children: [node] };
   }
 
   const columns = outputColumns(stmt, bindings);
+  const orderKeys = stmt.orderBy.map(({ expr, direction }) => ({
+    expr: resolveOrderKey(expr, stmt, columns),
+    direction,
+  }));
 
-  if (stmt.orderBy.length > 0) {
-    // ORDER BY may name an output alias (ORDER BY total) or a position (ORDER BY 2).
-    const keys = stmt.orderBy.map(({ expr, direction }) => ({
-      expr: resolveOrderKey(expr, stmt, columns),
-      direction,
-    }));
+  // GROUP BY or any aggregate: rows become groups, one output row per group.
+  const aggregates = [...columns.map((c) => c.expr), stmt.having, ...orderKeys.map((k) => k.expr)].flatMap(
+    (e) => (e ? collectAggregates(e) : []),
+  );
+  if (stmt.groupBy.length > 0 || aggregates.length > 0) {
+    for (const g of stmt.groupBy) {
+      if (containsAggregate(g))
+        throw new SqlError("GROUP BY can't contain an aggregate", { code: 'invalid', pos: g.pos });
+      checkColumns(g, bindings);
+    }
+    const grouped = [...columns.map((c) => c.expr), stmt.having, ...orderKeys.map((k) => k.expr)].filter(
+      Boolean,
+    );
+    for (const expr of grouped) checkGrouped(expr, stmt.groupBy, bindings);
+
+    const unique = [...new Map(aggregates.map((a) => [formatExpr(a), a])).values()];
+    const detail = [
+      stmt.groupBy.length ? `group by ${stmt.groupBy.map(formatExpr).join(', ')}` : 'one group',
+      ...unique.map(formatExpr),
+    ];
+    node = {
+      id: '',
+      op: 'Aggregate',
+      detail: detail.join('; '),
+      groupBy: stmt.groupBy,
+      aggregates: unique,
+      children: [node],
+    };
+
+    if (stmt.having) {
+      node = {
+        id: '',
+        op: 'Filter',
+        detail: `HAVING ${formatExpr(stmt.having)}`,
+        predicate: stmt.having,
+        children: [node],
+      };
+    }
+  } else if (stmt.having) {
+    throw new SqlError('HAVING needs GROUP BY or an aggregate', {
+      code: 'invalid',
+      pos: stmt.having.pos,
+      hint: 'Use WHERE to filter rows',
+    });
+  }
+
+  if (orderKeys.length > 0) {
     node = {
       id: '',
       op: 'Sort',
-      detail: keys.map((k) => `${formatExpr(k.expr)} ${k.direction}`).join(', '),
-      keys,
+      detail: orderKeys.map((k) => `${formatExpr(k.expr)} ${k.direction}`).join(', '),
+      keys: orderKeys,
       children: [node],
     };
   }
@@ -99,6 +158,140 @@ export function planSelect(db, stmt) {
 
   numberNodes(node);
   return { plan: node, bindings, columns };
+}
+
+/** @param {Binding} binding @returns {PlanNode} */
+function scanNode(binding) {
+  return { id: '', op: 'TableScan', detail: describeBinding(binding), binding, children: [] };
+}
+
+/**
+ * Pick the join algorithm.
+ *   HashJoin        ON is one equality between a column on each side: build a lookup table of
+ *                   the right side by its key, then probe it once per left row (≈ n + m steps).
+ *   NestedLoopJoin  anything else: compare every left row with every right row (n × m steps).
+ * @returns {PlanNode}
+ */
+function joinNode(left, right, join, leftBindings, rightBinding, choice) {
+  const keys = equalityKeys(join.on, leftBindings, rightBinding);
+  if (choice === 'hash' && !keys) {
+    throw new SqlError('A hash join needs ON to be one equality between the two sides', {
+      code: 'unsupported',
+      pos: join.on.pos,
+      hint: 'e.g. ON a.id = b.a_id',
+    });
+  }
+  const useHash = keys && choice !== 'nested';
+  const detail = `${join.kind} JOIN ON ${formatExpr(join.on)}`;
+  return useHash
+    ? {
+        id: '',
+        op: 'HashJoin',
+        detail,
+        kind: join.kind,
+        on: join.on,
+        leftKey: keys.left,
+        rightKey: keys.right,
+        children: [left, right],
+      }
+    : { id: '', op: 'NestedLoopJoin', detail, kind: join.kind, on: join.on, children: [left, right] };
+}
+
+/** For ON a.x = b.y, which side is which; null if ON isn't a single column equality across the sides. */
+function equalityKeys(on, leftBindings, rightBinding) {
+  if (on.type !== 'binary' || on.op !== '=' || on.left.type !== 'column' || on.right.type !== 'column')
+    return null;
+  const all = [...leftBindings, rightBinding];
+  const sideOf = (ref) => (resolveColumn(all, ref).binding === rightBinding ? 'right' : 'left');
+  const a = sideOf(on.left);
+  const b = sideOf(on.right);
+  if (a === b) return null;
+  return a === 'left' ? { left: on.left, right: on.right } : { left: on.right, right: on.left };
+}
+
+/** Every column the expression uses must exist in these tables (outside aggregates too). */
+function checkColumns(expr, bindings, hint) {
+  for (const ref of columnRefs(expr, true)) {
+    try {
+      resolveColumn(bindings, ref);
+    } catch (error) {
+      if (hint && error.code === 'no-table') error.hint = hint;
+      throw error;
+    }
+  }
+}
+
+/**
+ * In a grouped query every column used outside an aggregate must be a GROUP BY key,
+ * otherwise one group would have many possible values for it.
+ */
+function checkGrouped(expr, groupBy, bindings) {
+  const groupTexts = new Set(groupBy.map((g) => formatExpr(g).toLowerCase()));
+  const groupColumns = new Set(
+    groupBy
+      .filter((g) => g.type === 'column')
+      .map((g) => {
+        const { binding, column } = resolveColumn(bindings, g);
+        return `${binding.key}.${column}`.toLowerCase();
+      }),
+  );
+  const ok = (e) => {
+    if (groupTexts.has(formatExpr(e).toLowerCase())) return true;
+    if (e.type === 'call' && ['COUNT', 'SUM', 'AVG', 'MIN', 'MAX'].includes(e.name)) return true;
+    if (e.type === 'column') {
+      const { binding, column } = resolveColumn(bindings, e);
+      if (groupColumns.has(`${binding.key}.${column}`.toLowerCase())) return true;
+      throw new SqlError(`${binding.name}.${column} must be in GROUP BY or inside an aggregate`, {
+        code: 'invalid',
+        pos: e.pos,
+        hint: `Each group has one row in the result, so ${column} needs one value per group: add it to GROUP BY, or use e.g. MAX(${column})`,
+      });
+    }
+    return children(e).every(ok);
+  };
+  ok(expr);
+}
+
+/** Column references in an expression; skips aggregate arguments unless `all`. */
+function columnRefs(expr, all = false) {
+  if (expr.type === 'column') return [expr];
+  if (!all && expr.type === 'call' && ['COUNT', 'SUM', 'AVG', 'MIN', 'MAX'].includes(expr.name)) return [];
+  return children(expr).flatMap((c) => columnRefs(c, all));
+}
+
+/** Aggregate calls in an expression (not nested inside each other). */
+function collectAggregates(expr) {
+  if (expr.type === 'call' && ['COUNT', 'SUM', 'AVG', 'MIN', 'MAX'].includes(expr.name)) {
+    if (expr.args.some(containsAggregate))
+      throw new SqlError(`Aggregates can't be nested: ${formatExpr(expr)}`, {
+        code: 'invalid',
+        pos: expr.pos,
+      });
+    return [expr];
+  }
+  return children(expr).flatMap(collectAggregates);
+}
+
+/** The sub-expressions directly inside an expression. @param {AST.Expr} e @returns {AST.Expr[]} */
+function children(e) {
+  switch (e.type) {
+    case 'unary':
+      return [e.operand];
+    case 'binary':
+      return [e.left, e.right];
+    case 'isNull':
+      return [e.expr];
+    case 'in':
+      return [e.expr, ...e.list];
+    case 'like':
+      return [e.expr, e.pattern];
+    case 'between':
+      return [e.expr, e.low, e.high];
+    case 'call':
+      return e.args;
+    default:
+      return [];
+  }
 }
 
 /** @param {RelationalDatabase} db @param {AST.TableRef} ref @returns {Binding} */
