@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { Hono } from 'hono';
 import { DocError, QuerySyntaxError } from '../engine/document/errors.js';
 import { run as runDocument } from '../engine/document/execute.js';
+import { shapeOf } from '../engine/document/shape.js';
 import { ENGINES } from '../engine/index.js';
 import { SqlError, SqlSyntaxError } from '../engine/relational/errors.js';
 import { execute, run } from '../engine/relational/execute.js';
@@ -97,6 +98,16 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     let version;
     if (results.some((r) => r.changed)) version = await store.saveDocument(db);
     return c.json({ results, version });
+  });
+
+  // FR-DOC-7: the inferred shape of every collection: field paths, their types, and how common they are.
+  api.get('/document/:name/shape', async (c) => {
+    const { db } = await store.loadDocument(c.req.param('name'));
+    return c.json({
+      collections: Object.fromEntries(
+        Object.entries(db.collections).map(([name, docs]) => [name, shapeOf(docs)]),
+      ),
+    });
   });
 
   // FR-STO-6: has the file changed since the version the client last saw? (e.g. edited in Excel)
