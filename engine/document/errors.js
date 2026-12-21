@@ -17,3 +17,30 @@ export class QuerySyntaxError extends Error {
     this.hint = hint;
   }
 }
+
+/**
+ * An error while running an operation: a duplicate key, $inc on text, … For writes over many
+ * documents, `completed` lists the changes made before it (they are kept, as in MongoDB).
+ */
+export class DocError extends Error {
+  /**
+   * @param {string} message
+   * @param {{ code: string, pos?: { line: number, col: number, offset: number }, hint?: string, collection?: string }} details
+   */
+  constructor(message, { code, pos, hint, collection }) {
+    super(message);
+    this.name = 'DocError';
+    this.code = code;
+    this.pos = pos;
+    this.hint = hint;
+    this.collection = collection;
+    /** @type {import('./writes.js').Change[] | undefined} */
+    this.completed = undefined;
+    /** Set by run(): did anything change before the error (so the caller should save)? */
+    this.changed = false;
+    /** Set by run(): results of the operations that finished before this one. @type {any[]} */
+    this.results = [];
+    /** Set by the server when it saved the partial changes. @type {number | undefined} */
+    this.version = undefined;
+  }
+}

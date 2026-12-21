@@ -2,7 +2,8 @@
 // Keeping it separate from index.js lets tests call it with app.request() and a temporary data folder.
 import { join } from 'node:path';
 import { Hono } from 'hono';
-import { QuerySyntaxError } from '../engine/document/errors.js';
+import { DocError, QuerySyntaxError } from '../engine/document/errors.js';
+import { run as runDocument } from '../engine/document/execute.js';
 import { ENGINES } from '../engine/index.js';
 import { SqlError, SqlSyntaxError } from '../engine/relational/errors.js';
 import { execute, run } from '../engine/relational/execute.js';
@@ -81,6 +82,23 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     return c.json({ ...db, diagnostics, version });
   });
 
+  // Run a document query. Unlike SQL, a failing multi-document write keeps the documents it already
+  // changed (MongoDB has no statement-level rollback), so those are saved before the error is returned.
+  api.post('/document/:name/query', async (c) => {
+    const { query, trace } = await documentBody(c);
+    const { db } = await store.loadDocument(c.req.param('name'));
+    let results;
+    try {
+      results = runDocument(db, query, { trace });
+    } catch (error) {
+      if (error instanceof DocError && error.changed) error.version = await store.saveDocument(db);
+      throw error;
+    }
+    let version;
+    if (results.some((r) => r.changed)) version = await store.saveDocument(db);
+    return c.json({ results, version });
+  });
+
   // FR-STO-6: has the file changed since the version the client last saw? (e.g. edited in Excel)
   api.get('/:model{relational|document}/:name/status', async (c) => {
     const known = Number(c.req.query('version'));
@@ -125,6 +143,29 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
         400,
       );
     }
+    if (error instanceof DocError) {
+      const { message, code, pos, hint, collection, completed, results, version } = /** @type {any} */ (
+        error
+      );
+      return c.json(
+        {
+          error: {
+            kind: 'document',
+            message,
+            code,
+            line: pos?.line,
+            col: pos?.col,
+            offset: pos?.offset,
+            hint,
+            collection,
+            completed,
+          },
+          results,
+          version,
+        },
+        400,
+      );
+    }
     if (error instanceof StorageError) {
       return c.json(
         { error: { kind: 'storage', message: error.message, code: error.code } },
@@ -145,6 +186,23 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
 class BadRequest extends Error {}
 
 const JOIN_CHOICES = ['auto', 'nested', 'hash'];
+
+/**
+ * Read and check the body of a document query request: { query, trace }.
+ * @param {import('hono').Context} c
+ */
+async function documentBody(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    throw new BadRequest('The request body must be JSON, like {"query": "db.books.find({})"}');
+  }
+  const { query, trace = false } = body ?? {};
+  if (typeof query !== 'string' || query.trim() === '') throw new BadRequest('Write a query first');
+  if (typeof trace !== 'boolean') throw new BadRequest('"trace" must be true or false');
+  return { query, trace };
+}
 
 /**
  * Read and check the body of a query or explain request.

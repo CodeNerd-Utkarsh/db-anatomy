@@ -125,6 +125,39 @@ export const openapi = {
         },
       },
     },
+    '/api/document/{name}/query': {
+      post: {
+        summary:
+          'Run a MongoDB-style query (db.<collection>.<method>(…)). Writes are saved to the JSON files',
+        description:
+          'As in MongoDB, a write over many documents is not a transaction: if it fails partway, the documents changed before the error stay changed and are saved. The error lists them in `completed`.',
+        parameters: [nameParam],
+        requestBody: {
+          required: true,
+          content: json({
+            type: 'object',
+            required: ['query'],
+            properties: {
+              query: {
+                type: 'string',
+                description: 'One or more operations, e.g. db.books.find({ year: { $gt: 2000 } })',
+              },
+              trace: { type: 'boolean', default: false },
+            },
+          }),
+        },
+        responses: {
+          200: ok('One result per operation', {
+            type: 'object',
+            properties: {
+              results: { type: 'array', items: ref('DocumentResult') },
+              version: { type: 'number' },
+            },
+          }),
+          ...errors,
+        },
+      },
+    },
     '/api/document/{name}/status': {
       get: {
         summary: 'Has any file in the folder changed since a version?',
@@ -269,6 +302,38 @@ export const openapi = {
           trace: ref('Trace'),
         },
       },
+      DocumentResult: {
+        type: 'object',
+        required: ['changed'],
+        description:
+          'find/findOne fill documents; countDocuments fills count; writes fill message, changes and their counts.',
+        properties: {
+          changed: { type: 'boolean' },
+          documents: { type: 'array', items: { type: 'object' } },
+          count: { type: 'integer' },
+          message: { type: 'string' },
+          matched: { type: 'integer' },
+          modified: { type: 'integer' },
+          deleted: { type: 'integer' },
+          insertedIds: { type: 'array', items: { type: ['string', 'number'] } },
+          upsertedId: { type: ['string', 'number'] },
+          changes: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                collection: { type: 'string' },
+                kind: { enum: ['insert', 'update', 'delete'] },
+                before: { type: ['object', 'null'] },
+                after: { type: ['object', 'null'] },
+              },
+            },
+          },
+          plan: { $ref: '#/components/schemas/Trace/$defs/planNode' },
+          stats: { $ref: '#/components/schemas/Trace/$defs/stats' },
+          trace: ref('Trace'),
+        },
+      },
       Error: {
         type: 'object',
         required: ['error'],
@@ -277,7 +342,13 @@ export const openapi = {
             type: 'object',
             required: ['message'],
             properties: {
-              kind: { enum: ['syntax', 'sql', 'storage', 'request', 'internal'] },
+              kind: { enum: ['syntax', 'sql', 'document', 'storage', 'request', 'internal'] },
+              collection: { type: 'string' },
+              completed: {
+                type: 'array',
+                items: { type: 'object' },
+                description: 'Document writes done before the error (kept and saved)',
+              },
               message: { type: 'string' },
               code: { type: 'string' },
               line: { type: 'integer' },
