@@ -65,15 +65,26 @@ export function execute(db, stmt, options = {}) {
     case 'dropIndex':
       return withChanged(db, () => dropIndex(db, stmt));
     case 'insert':
-      return { ...insert(db, stmt), changed: true };
-    case 'update': {
-      const result = update(db, stmt);
-      return { ...result, changed: result.affected > 0 };
-    }
-    case 'delete': {
-      const result = remove(db, stmt);
-      return { ...result, changed: result.changes.length > 0 };
-    }
+      return withStats(
+        db,
+        stmt,
+        () => insert(db, stmt),
+        (r) => ({ ...r, changed: true }),
+      );
+    case 'update':
+      return withStats(
+        db,
+        stmt,
+        () => update(db, stmt),
+        (r) => ({ ...r, changed: r.affected > 0 }),
+      );
+    case 'delete':
+      return withStats(
+        db,
+        stmt,
+        () => remove(db, stmt),
+        (r) => ({ ...r, changed: r.changes.length > 0 }),
+      );
     default:
       throw new SqlError(`${stmt.type.toUpperCase()} is not supported yet`, {
         code: 'unsupported',
@@ -104,4 +115,18 @@ function withChanged(db, action) {
   const before = db.tables.length + db.indexes.length;
   const result = action();
   return { ...result, changed: db.tables.length + db.indexes.length !== before };
+}
+
+/**
+ * Run a write and add the cost numbers every query shows (FR-VIS-6). UPDATE and DELETE check
+ * every row of the table against WHERE (writes don't use indexes yet); INSERT checks none.
+ * returned: rows written (cascaded deletes in other tables included).
+ */
+function withStats(db, stmt, run, finish) {
+  const table = db.tables.find((t) => t.name.toLowerCase() === stmt.table.name.toLowerCase());
+  const examined = stmt.type === 'insert' ? 0 : (table?.rows.length ?? 0);
+  const started = performance.now();
+  const result = run();
+  const ms = Math.round((performance.now() - started) * 100) / 100;
+  return finish({ ...result, stats: { examined, returned: result.changes.length, indexUsed: null, ms } });
 }

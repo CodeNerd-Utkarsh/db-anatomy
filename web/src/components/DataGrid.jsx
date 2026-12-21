@@ -15,6 +15,7 @@ const OVERSCAN = 12; // extra rows above and below the visible ones, so fast scr
  * @param {Set<number>} [props.highlight]  indexes of rows to highlight (just written)
  * @param {Map<number, string>} [props.marks]  extra class per row index (the step player's row states)
  * @param {number | null} [props.focus]  a row to keep scrolled into view (the player's current row)
+ * @param {number | null} [props.scrollTo]  a row to bring into view once, without marking it (first written row)
  * @param {string} [props.emptyText]
  * @param {string} [props.label]  accessible name for the table
  */
@@ -24,6 +25,7 @@ export default function DataGrid({
   highlight = new Set(),
   marks = null,
   focus = null,
+  scrollTo = null,
   emptyText = 'No rows.',
   label,
 }) {
@@ -61,13 +63,14 @@ export default function DataGrid({
   // Bring the focused row into view (instantly: no smooth scrolling, which also suits reduced motion).
   useEffect(() => {
     const el = wrapRef.current;
-    if (!el || focus === null) return;
+    const target = focus ?? scrollTo;
+    if (!el || target === null) return;
     const header = el.querySelector('thead')?.getBoundingClientRect().height ?? 0;
-    const top = focus * rowHeight;
+    const top = target * rowHeight;
     if (top < el.scrollTop || top + rowHeight > el.scrollTop + el.clientHeight - header) {
       el.scrollTop = Math.max(0, top - el.clientHeight / 3);
     }
-  }, [focus, rowHeight]);
+  }, [focus, scrollTo, rowHeight]);
 
   const start = Math.max(0, Math.floor(view.top / rowHeight) - OVERSCAN);
   const end = Math.min(rows.length, Math.ceil((view.top + view.height) / rowHeight) + OVERSCAN);

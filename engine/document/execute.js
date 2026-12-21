@@ -48,8 +48,21 @@ function runOne(db, operation, options) {
     case 'updateOne':
     case 'updateMany':
     case 'deleteOne':
-    case 'deleteMany':
-      return write(db, operation);
+    case 'deleteMany': {
+      // Writes report the same cost numbers as reads (FR-VIS-6). They check documents one by one:
+      // no index is used for writes yet.
+      const started = performance.now();
+      const { examined = 0, ...result } = write(db, operation);
+      return {
+        ...result,
+        stats: {
+          examined,
+          returned: result.changes.length,
+          indexUsed: null,
+          ms: Math.round((performance.now() - started) * 100) / 100,
+        },
+      };
+    }
     case 'aggregate':
       return aggregate(db, operation, options);
     case 'createIndex':

@@ -1,11 +1,14 @@
 import { useState } from 'react';
+import CostBar from './CostBar.jsx';
 import DataGrid from './DataGrid.jsx';
+import DiffView from './DiffView.jsx';
 import DocumentView from './DocumentView.jsx';
 import SchemaDiagram from './SchemaDiagram.jsx';
 import Panel, { EmptyState } from './Panel.jsx';
 
 /**
- * Messages from the last run, then the query result or the selected table / collection.
+ * Messages from the last run and what each statement cost, then the query result, the changes
+ * a write made (before → after), or the selected table / collection.
  *
  * @param {object} props
  * @param {any[] | null} props.results  results of the last run, one per statement
@@ -27,17 +30,25 @@ export default function ResultsPane({
   database,
   onOpenItem = () => {},
 }) {
+  // Choices that belong to one run; a new run starts from the defaults.
+  const [choice, setChoice] = useState({ results: null, showResult: false, tab: 'changes' });
+  const current = choice.results === results ? choice : { results, showResult: false, tab: 'changes' };
+  const choose = (patch) => setChoice({ ...current, ...patch });
+
   // While the step player runs, show where it is reading (switchable back to the result).
-  const [showResult, setShowResult] = useState(false);
-  const watching = Boolean(source) && !showResult && !error;
+  const watching = Boolean(source) && !current.showResult && !error;
   // The last statement that returned rows, documents or a plan is the one shown.
   const shown = results?.findLast((r) => r.rows || r.documents || r.explain) ?? null;
   const messages = results?.filter((r) => r.message || r.count !== undefined) ?? [];
+  // Rows or documents written: by the run, or kept from a multi-document write that failed part-way.
+  const written = error ? (error.completed ?? []) : (results?.flatMap((r) => r.changes ?? []) ?? []);
+  const showDiff = written.length > 0 && !shown && !watching && current.tab === 'changes';
 
   let title = 'Results';
   if (watching) title = `Step player · ${source.name}`;
   else if (shown?.explain) title = 'Explain';
   else if (shown) title = 'Query result';
+  else if (showDiff) title = 'Changes';
   else if (view?.kind === 'table') title = `Table · ${view.table.name}`;
   else if (view?.kind === 'collection') title = `Collection · ${view.name}`;
   else if (view?.kind === 'diagram') title = `Diagram · ${view.name}`;
@@ -72,15 +83,21 @@ export default function ResultsPane({
           ))}
         </div>
       )}
+      {!error &&
+        results
+          ?.filter((r) => r.stats)
+          .map((r, i) => (
+            <CostBar
+              key={i}
+              stats={r.stats}
+              write={Boolean(r.changes)}
+              label={results.length > 1 ? `Statement ${results.indexOf(r) + 1}` : undefined}
+            />
+          ))}
       {!error && shown?.explain && (
         <p className="stats" role="status">
-          {shown.stats ? <Stats stats={shown.stats} /> : 'Plan only: nothing ran.'} The plan is in the Plan
-          tab.
-        </p>
-      )}
-      {!error && shown?.stats && !shown.explain && (
-        <p className="stats" role="status">
-          <Stats stats={shown.stats} />
+          {shown.stats ? 'It ran to count the rows, but returns none.' : 'Plan only: nothing ran.'} The plan
+          is in the Plan tab.
         </p>
       )}
       {source && !error && (
@@ -91,7 +108,7 @@ export default function ResultsPane({
               role="tab"
               className="segment"
               aria-selected={watching}
-              onClick={() => setShowResult(false)}
+              onClick={() => choose({ showResult: false })}
             >
               Source: {source.name}
             </button>
@@ -100,7 +117,7 @@ export default function ResultsPane({
               role="tab"
               className="segment"
               aria-selected={!watching}
-              onClick={() => setShowResult(true)}
+              onClick={() => choose({ showResult: true })}
             >
               Result
             </button>
@@ -141,20 +158,50 @@ export default function ResultsPane({
       {!watching && !error && shown?.documents && (
         <DocumentView key="result" documents={shown.documents} label="Query result" />
       )}
-      {!watching && !shown && view?.kind === 'diagram' && (
+      {written.length > 0 && !shown && !watching && (
+        <div className="source-bar">
+          <div className="segmented" role="tablist" aria-label="Show">
+            <button
+              type="button"
+              role="tab"
+              className="segment"
+              aria-selected={showDiff}
+              onClick={() => choose({ tab: 'changes' })}
+            >
+              Changes ({written.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              className="segment"
+              aria-selected={!showDiff}
+              onClick={() => choose({ tab: 'table' })}
+            >
+              {view?.kind === 'collection'
+                ? `Collection: ${view.name}`
+                : view?.kind === 'table'
+                  ? `Table: ${view.table.name}`
+                  : 'Table'}
+            </button>
+          </div>
+        </div>
+      )}
+      {showDiff && <DiffView key="diff" changes={written} />}
+      {!watching && !shown && !showDiff && view?.kind === 'diagram' && (
         <SchemaDiagram model={view.model} db={view.db} onOpen={onOpenItem} />
       )}
-      {!watching && !shown && view?.kind === 'table' && (
+      {!watching && !shown && !showDiff && view?.kind === 'table' && (
         <DataGrid
           key={view.table.name}
           columns={view.table.columns}
           rows={view.table.rows.map((row) => view.table.columns.map((c) => row[c.name]))}
           highlight={view.highlight}
+          scrollTo={view.highlight.size ? Math.min(...view.highlight) : null}
           emptyText={`${view.table.name} has no rows yet.`}
           label={`Table ${view.table.name}`}
         />
       )}
-      {!watching && !shown && view?.kind === 'collection' && (
+      {!watching && !shown && !showDiff && view?.kind === 'collection' && (
         <DocumentView
           key={view.name}
           documents={view.documents}
@@ -170,22 +217,5 @@ export default function ResultsPane({
         </EmptyState>
       )}
     </Panel>
-  );
-}
-
-function Stats({ stats }) {
-  return (
-    <>
-      <strong>{stats.returned}</strong> returned · <strong>{stats.examined}</strong> examined
-      {stats.indexUsed ? (
-        <>
-          {' '}
-          · index <strong>{stats.indexUsed}</strong>
-        </>
-      ) : (
-        ' · no index'
-      )}{' '}
-      · {stats.ms} ms.
-    </>
   );
 }
