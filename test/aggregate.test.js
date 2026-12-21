@@ -181,7 +181,7 @@ describe('$unwind details', () => {
 });
 
 describe('plan, stats and trace', () => {
-  it('one node per stage over a COLLSCAN, with counts; refs survive $group and $lookup', () => {
+  it('one node per stage; a leading $match uses an index; refs survive $group and $lookup', () => {
     const r = agg(
       library,
       'loans.aggregate([{ $match: { member_id: 3 } }, { $lookup: { from: "books", localField: "book_id", foreignField: "_id", as: "book" } }, { $group: { _id: "$member_id", n: { $sum: 1 } } }])',
@@ -189,18 +189,28 @@ describe('plan, stats and trace', () => {
     );
     const chain = [];
     for (let n = r.plan; n; n = n.children[0]) chain.push(`${n.id} ${n.op}`);
-    expect(chain).toEqual(['n1 $group', 'n2 $lookup', 'n3 $match', 'n4 COLLSCAN']);
+    // Library's _meta.json indexes loans.member_id, so the $match becomes IXSCAN → FETCH.
+    expect(chain).toEqual(['n1 $group', 'n2 $lookup', 'n3 FETCH', 'n4 IXSCAN']);
     const mine = loans.filter((l) => l.member_id === 3);
-    expect(r.stats.nodes).toEqual({
-      n4: { rowsIn: loans.length, rowsOut: loans.length },
-      n3: { rowsIn: loans.length, rowsOut: mine.length },
+    expect(r.stats.nodes).toMatchObject({
+      n4: { rowsIn: mine.length, rowsOut: mine.length },
+      n3: { rowsIn: mine.length, rowsOut: mine.length },
       n2: { rowsIn: mine.length, rowsOut: mine.length },
       n1: { rowsIn: mine.length, rowsOut: 1 },
     });
-    expect(r.stats.examined).toBe(loans.length + books.length);
+    expect(r.stats.indexUsed).toBe('member_id_1');
+    expect(r.stats.examined).toBe(mine.length + books.length);
     const group = r.trace.steps.find((s) => s.node === 'n1');
     expect(group.refs.filter((ref) => ref.collection === 'books')).toHaveLength(mine.length);
     expect(group.reason).toBe(`group 3: ${mine.length} documents`);
+  });
+
+  it('without a usable index the pipeline starts with a COLLSCAN carrying the $match filter', () => {
+    const r = agg(library, 'loans.aggregate([{ $match: { member_id: 3 } }, { $count: "n" }])', {
+      index: false,
+    });
+    expect(r.plan.children[0]).toMatchObject({ op: 'COLLSCAN', detail: 'loans  filter: { member_id: 3 }' });
+    expect(r.stats.examined).toBe(loans.length);
   });
 
   it('.explain() returns the plan without documents', () => {

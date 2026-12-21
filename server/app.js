@@ -85,11 +85,11 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   // Run a document query. Unlike SQL, a failing multi-document write keeps the documents it already
   // changed (MongoDB has no statement-level rollback), so those are saved before the error is returned.
   api.post('/document/:name/query', async (c) => {
-    const { query, trace } = await documentBody(c);
+    const { query, trace, index } = await documentBody(c);
     const { db } = await store.loadDocument(c.req.param('name'));
     let results;
     try {
-      results = runDocument(db, query, { trace });
+      results = runDocument(db, query, { trace, index });
     } catch (error) {
       if (error instanceof DocError && error.changed) error.version = await store.saveDocument(db);
       throw error;
@@ -188,7 +188,7 @@ class BadRequest extends Error {}
 const JOIN_CHOICES = ['auto', 'nested', 'hash'];
 
 /**
- * Read and check the body of a document query request: { query, trace }.
+ * Read and check the body of a document query request: { query, trace, index }.
  * @param {import('hono').Context} c
  */
 async function documentBody(c) {
@@ -198,10 +198,11 @@ async function documentBody(c) {
   } catch {
     throw new BadRequest('The request body must be JSON, like {"query": "db.books.find({})"}');
   }
-  const { query, trace = false } = body ?? {};
+  const { query, trace = false, index = true } = body ?? {};
   if (typeof query !== 'string' || query.trim() === '') throw new BadRequest('Write a query first');
   if (typeof trace !== 'boolean') throw new BadRequest('"trace" must be true or false');
-  return { query, trace };
+  if (typeof index !== 'boolean') throw new BadRequest('"index" must be true or false');
+  return { query, trace, index };
 }
 
 /**

@@ -249,6 +249,12 @@ describe('through the API, writes persist to the JSON files', () => {
     expect((await file('books')).map((b) => b.title)).toContain('One');
   });
 
+  it('createIndex is saved to _meta.json', async () => {
+    expect((await post('db.books.createIndex({ pages: 1 })')).status).toBe(200);
+    const meta = JSON.parse(await readFile(join(dir, 'document', 'library', '_meta.json'), 'utf8'));
+    expect(meta.indexes).toContainEqual({ collection: 'books', fields: ['pages'], unique: false });
+  });
+
   it('syntax errors come back with a position', async () => {
     const body = await (await post('db.books.find({ year: { $gtt: 1 } })')).json();
     expect(body.error).toMatchObject({ kind: 'syntax', line: 1, col: 25, hint: 'Did you mean $gt?' });

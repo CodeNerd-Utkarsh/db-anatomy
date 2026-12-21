@@ -4,6 +4,7 @@
 /** @import { DocumentDatabase } from '../types.js' */
 import { aggregate } from './aggregate.js';
 import { DocError } from './errors.js';
+import { createIndex, dropIndex } from './indexes.js';
 import { parse } from './parser.js';
 import { read } from './query.js';
 import { write } from './writes.js';
@@ -14,7 +15,7 @@ export { DocError };
  * Run every operation in the text, in order. Changes `db` in place.
  * @param {DocumentDatabase} db
  * @param {string} text
- * @param {{ trace?: boolean, traceLimit?: number }} [options]
+ * @param {{ trace?: boolean, traceLimit?: number, index?: boolean }} [options]  index: false = never use an index
  * @returns {any[]}
  */
 export function run(db, text, options = {}) {
@@ -51,6 +52,10 @@ function runOne(db, operation, options) {
       return write(db, operation);
     case 'aggregate':
       return aggregate(db, operation, options);
+    case 'createIndex':
+      return createIndex(db, operation);
+    case 'dropIndex':
+      return dropIndex(db, operation);
     default:
       throw new DocError(`${operation.op}() is not supported yet`, {
         code: 'unsupported',
