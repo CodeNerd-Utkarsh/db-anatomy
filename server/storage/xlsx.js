@@ -3,7 +3,7 @@
 //
 // Workbook layout (spec §4.1):
 //   one visible sheet per table   row 1 = column names, rows 2… = data, empty cell = NULL
-//   hidden "_schema" sheet         one row per column: table, column, type, pk, unique, not_null, default, fk_table, fk_column
+//   hidden "_schema" sheet         one row per column: table, column, type, pk, unique, not_null, default, fk_table, fk_column, on_delete
 //   hidden "_indexes" sheet        one row per index:  name, table, columns (comma-separated), unique
 
 /** @import { Column, ColumnType, RelationalDatabase, Row, Value } from '../../engine/types.js' */
@@ -21,6 +21,7 @@ export const SCHEMA_HEADERS = [
   'default',
   'fk_table',
   'fk_column',
+  'on_delete',
 ];
 export const INDEXES_HEADERS = ['name', 'table', 'columns', 'unique'];
 
@@ -66,6 +67,7 @@ export async function workbookToBuffer(db) {
         c.default ?? null,
         c.fk?.table ?? null,
         c.fk?.column ?? null,
+        c.fk ? (c.fk.onDelete ?? 'RESTRICT') : null,
       ]);
     }
   }
@@ -113,7 +115,10 @@ export async function readWorkbook(file, name) {
           if (r.unique === true) column.unique = true;
           if (r.not_null === true) column.notNull = true;
           if (r.default !== null) column.default = r.default;
-          if (r.fk_table) column.fk = { table: String(r.fk_table), column: String(r.fk_column) };
+          if (r.fk_table) {
+            column.fk = { table: String(r.fk_table), column: String(r.fk_column) };
+            if (String(r.on_delete ?? '').toUpperCase() === 'CASCADE') column.fk.onDelete = 'CASCADE';
+          }
           return column;
         }),
       rows: sheetToObjects(sheet),

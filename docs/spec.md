@@ -54,7 +54,7 @@ runs the same question against both models, side by side.
 | Table | One worksheet. The sheet name is the table name |
 | Columns | Row 1 of the sheet holds the column names |
 | Rows | Rows 2…n, with one cell per column |
-| Schema (types, PK, FK, UNIQUE, NOT NULL, DEFAULT) | A hidden sheet `_schema`, with one row per column: `table, column, type, pk, unique, not_null, default, fk_table, fk_column` |
+| Schema (types, PK, FK, UNIQUE, NOT NULL, DEFAULT) | A hidden sheet `_schema`, with one row per column: `table, column, type, pk, unique, not_null, default, fk_table, fk_column, on_delete` (`RESTRICT` or `CASCADE`) |
 | Indexes | A hidden sheet `_indexes`, with one row per index: `name, table, columns, unique`. The index structure itself is built in memory at load time; it is not stored |
 | Transaction log | Not stored. It is kept in memory and shown in the UI |
 
