@@ -2,6 +2,7 @@
 // Keeping it separate from index.js lets tests call it with app.request() and a temporary data folder.
 import { join } from 'node:path';
 import { Hono } from 'hono';
+import { QuerySyntaxError } from '../engine/document/errors.js';
 import { ENGINES } from '../engine/index.js';
 import { SqlError, SqlSyntaxError } from '../engine/relational/errors.js';
 import { execute, run } from '../engine/relational/execute.js';
@@ -99,7 +100,7 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
 
   // Turn known errors into JSON the UI can show (message, position, hint, constraint…).
   api.onError((error, c) => {
-    if (error instanceof SqlSyntaxError) {
+    if (error instanceof SqlSyntaxError || error instanceof QuerySyntaxError) {
       const { reason, line, col, offset, hint } = error;
       return c.json({ error: { kind: 'syntax', message: reason, line, col, offset, hint } }, 400);
     }
