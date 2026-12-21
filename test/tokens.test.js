@@ -9,7 +9,9 @@ const css = readFileSync(new URL('../web/src/styles/tokens.css', import.meta.url
 function colorsIn(selector) {
   const start = css.indexOf(selector);
   const block = css.slice(start, css.indexOf('}', start));
-  return Object.fromEntries([...block.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
+  return Object.fromEntries(
+    [...block.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]),
+  );
 }
 
 // Relative luminance and contrast ratio, as defined by WCAG 2.1.

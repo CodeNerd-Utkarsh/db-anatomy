@@ -1,5 +1,6 @@
 # DB Anatomy
 
+[![CI](https://github.com/CodeNerd-Utkarsh/db-anatomy/actions/workflows/ci.yml/badge.svg)](https://github.com/CodeNerd-Utkarsh/db-anatomy/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **Dissect a database, one query at a time.** A local, visual playground with two small engines built for teaching:
@@ -38,6 +39,7 @@ Needs Node 24 or later.
 npm install
 npm run dev     # API on 127.0.0.1:3001 + web app on 127.0.0.1:5173 (opens the browser)
 npm test
+npm run check   # everything CI runs: lint, typecheck, format check, tests
 ```
 
 | Folder | What lives there |

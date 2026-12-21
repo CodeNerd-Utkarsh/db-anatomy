@@ -5,10 +5,13 @@ import { usePersistentState } from './hooks/usePersistentState.js';
 
 export default function App() {
   // 'checking' → 'ok' | 'down': can the browser reach the Hono server?
-  const [apiStatus, setApiStatus] = useState('checking');
+  const [apiStatus, setApiStatus] = useState(/** @type {'checking' | 'ok' | 'down'} */ ('checking'));
 
   // index.html already set data-theme before React started; begin from that.
-  const [theme, setTheme] = usePersistentState('theme', document.documentElement.dataset.theme);
+  const [theme, setTheme] = usePersistentState(
+    'theme',
+    /** @type {'light' | 'dark'} */ (document.documentElement.dataset.theme),
+  );
 
   useEffect(() => {
     fetch('/api/health')
