@@ -4,9 +4,9 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import ExcelJS from 'exceljs';
 import { describe, expect, it } from 'vitest';
-import { buildLibrary } from '../scripts/samples/library.js';
-import { buildSchool } from '../scripts/samples/school.js';
-import { buildShop } from '../scripts/samples/shop.js';
+import { buildLibrary } from '../samples/library.js';
+import { buildSchool } from '../samples/school.js';
+import { buildShop } from '../samples/shop.js';
 import { INDEXES_SHEET, SCHEMA_HEADERS, SCHEMA_SHEET } from '../server/storage/xlsx.js';
 
 const DATA = join(import.meta.dirname, '..', 'data');

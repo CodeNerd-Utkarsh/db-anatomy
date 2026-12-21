@@ -1,7 +1,7 @@
 // Shop: customers, products, orders and order lines. Good for aggregates and transactions.
 // Document form: each order embeds its line items (with a copy of the product name and price).
 
-/** @import { RelationalDatabase, DocumentDatabase } from '../../engine/types.js' */
+/** @import { RelationalDatabase, DocumentDatabase } from '../engine/types.js' */
 import { CITIES, createRandom, emailFor, personName } from './random.js';
 
 /** @type {[name: string, category: string, price: number][]} */
