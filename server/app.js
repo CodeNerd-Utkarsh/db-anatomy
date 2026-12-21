@@ -4,8 +4,10 @@ import { join } from 'node:path';
 import { Hono } from 'hono';
 import { ENGINES } from '../engine/index.js';
 import { SqlError, SqlSyntaxError } from '../engine/relational/errors.js';
-import { run } from '../engine/relational/execute.js';
+import { execute, run } from '../engine/relational/execute.js';
 import { loadWorkbook } from '../engine/relational/loader.js';
+import { parse } from '../engine/relational/parser.js';
+import { openapi } from './openapi.js';
 import { createStore } from './storage/files.js';
 import { StorageError } from './storage/paths.js';
 
@@ -36,17 +38,61 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
 
   // Run SQL against a workbook. Statements run in order; if any changed data, the workbook is saved.
   // On an error, nothing is saved: statements before it are lost too (transactions come in M4).
+  // With "trace": true each SELECT also returns its step-by-step trace (spec §6).
   api.post('/relational/:name/query', async (c) => {
-    const { sql } = /** @type {{ sql?: unknown }} */ (await c.req.json());
-    if (typeof sql !== 'string' || sql.trim() === '')
-      return c.json({ error: { message: 'Write a query first' } }, 400);
+    const { sql, options } = await queryBody(c);
     const { db: raw } = await store.loadRelational(c.req.param('name'));
     const { db } = loadWorkbook(raw);
-    const results = run(db, sql);
+    const results = run(db, sql, options);
     let version;
     if (results.some((r) => r.changed)) version = await store.saveRelational(db);
     return c.json({ results, version });
   });
+
+  // The plan of each statement, without running anything (FR-REL-8). "SELECT …" and "EXPLAIN SELECT …" both work.
+  api.post('/relational/:name/explain', async (c) => {
+    const { sql, options } = await queryBody(c);
+    const { db: raw } = await store.loadRelational(c.req.param('name'));
+    const { db } = loadWorkbook(raw);
+    const results = parse(sql).map((stmt) => {
+      const statement = stmt.type === 'explain' ? stmt.statement : stmt;
+      if (!['select', 'insert', 'update', 'delete'].includes(statement.type)) {
+        throw new SqlError('Only SELECT, INSERT, UPDATE and DELETE have a plan', {
+          code: 'unsupported',
+          pos: stmt.pos,
+        });
+      }
+      return execute(
+        db,
+        { type: 'explain', statement: /** @type {any} */ (statement), pos: stmt.pos },
+        options,
+      );
+    });
+    return c.json({ results });
+  });
+
+  // Load a document database: its collections and _meta.json, as stored (the engine arrives in M2).
+  api.get('/document/:name', async (c) => {
+    const { db, version } = await store.loadDocument(c.req.param('name'));
+    return c.json({ ...db, version });
+  });
+
+  // FR-STO-6: has the file changed since the version the client last saw? (e.g. edited in Excel)
+  api.get('/:model{relational|document}/:name/status', async (c) => {
+    const known = Number(c.req.query('version'));
+    const model = /** @type {'relational' | 'document'} */ (c.req.param('model'));
+    return c.json(await store.status(model, c.req.param('name'), Number.isFinite(known) ? known : undefined));
+  });
+
+  // FR-STO-5: put a bundled sample back the way it shipped (both its workbook and its JSON folder).
+  api.post('/databases/:name/reset', async (c) => {
+    const name = c.req.param('name');
+    await store.resetSample(name);
+    return c.json({ reset: name, databases: await store.list() });
+  });
+
+  // FR-API-4: this API, described for tools and people.
+  api.get('/openapi.json', (c) => c.json(openapi));
 
   // Turn known errors into JSON the UI can show (message, position, hint, constraint…).
   api.onError((error, c) => {
@@ -81,10 +127,37 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
         error.code === 'not-found' ? 404 : 400,
       );
     }
+    if (error instanceof BadRequest)
+      return c.json({ error: { kind: 'request', message: error.message } }, 400);
     console.error(error);
     return c.json({ error: { kind: 'internal', message: 'Something went wrong on the server' } }, 500);
   });
 
   app.route('/api', api);
   return app;
+}
+
+/** A request the client got wrong (missing SQL, bad JSON…): answered with 400 and the message. */
+class BadRequest extends Error {}
+
+const JOIN_CHOICES = ['auto', 'nested', 'hash'];
+
+/**
+ * Read and check the body of a query or explain request.
+ * @param {import('hono').Context} c
+ * @returns {Promise<{ sql: string, options: import('../engine/relational/execute.js').Options }>}
+ */
+async function queryBody(c) {
+  let body;
+  try {
+    body = await c.req.json();
+  } catch {
+    throw new BadRequest('The request body must be JSON, like {"sql": "SELECT 1"}');
+  }
+  const { sql, trace = false, join = 'auto', index = true } = body ?? {};
+  if (typeof sql !== 'string' || sql.trim() === '') throw new BadRequest('Write a query first');
+  if (typeof trace !== 'boolean') throw new BadRequest('"trace" must be true or false');
+  if (!JOIN_CHOICES.includes(join)) throw new BadRequest(`"join" must be one of ${JOIN_CHOICES.join(', ')}`);
+  if (typeof index !== 'boolean') throw new BadRequest('"index" must be true or false');
+  return { sql, options: { trace, join, index } };
 }

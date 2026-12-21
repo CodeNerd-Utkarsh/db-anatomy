@@ -16,12 +16,14 @@ beforeAll(async () => {
 afterAll(() => rm(dir, { recursive: true, force: true }));
 
 /** POST a query; app.request() runs the route in-process: no port, no network. */
-const query = (name, sql) =>
-  app.request(`/api/relational/${name}/query`, {
+const query = (name, sql, extra = {}, path = 'query') =>
+  app.request(`/api/relational/${name}/${path}`, {
     method: 'POST',
-    body: JSON.stringify({ sql }),
+    body: JSON.stringify({ sql, ...extra }),
     headers: { 'Content-Type': 'application/json' },
   });
+const post = (url, body) =>
+  app.request(url, { method: 'POST', body, headers: { 'Content-Type': 'application/json' } });
 
 describe('API', () => {
   it('GET /api/health reports ok', async () => {
@@ -72,5 +74,122 @@ describe('API', () => {
       kind: 'sql',
       constraint: 'FOREIGN KEY',
     });
+  });
+
+  it('POST query returns SELECT rows, stats and plan; a trace only when asked', async () => {
+    const plain = (await (await query('library', 'SELECT title FROM books WHERE id = 3')).json()).results[0];
+    expect(plain).toMatchObject({
+      changed: false,
+      columns: [{ name: 'title', type: 'TEXT' }],
+      stats: { examined: 1, indexUsed: 'books_pkey' },
+    });
+    expect(plain.trace).toBeUndefined();
+
+    const traced = (
+      await (await query('library', 'SELECT title FROM books WHERE id = 3', { trace: true })).json()
+    ).results[0];
+    expect(traced.trace).toMatchObject({
+      version: 1,
+      engine: 'relational',
+      query: 'SELECT title FROM books WHERE id = 3',
+      truncated: false,
+    });
+  });
+
+  it('POST query passes join and index choices to the planner', async () => {
+    const sql = 'SELECT COUNT(*) FROM books b JOIN book_authors ba ON ba.book_id = b.id WHERE b.id = 3';
+    const ops = (plan) => [plan.op, ...plan.children.flatMap(ops)];
+    const r = (await (await query('library', sql, { join: 'nested', index: false })).json()).results[0];
+    expect(ops(r.plan)).toContain('NestedLoopJoin');
+    expect(ops(r.plan)).not.toContain('IndexSeek');
+  });
+
+  it.each([
+    [{ sql: '' }, 'Write a query first'],
+    [{ sql: 'SELECT 1', trace: 'yes' }, '"trace" must be true or false'],
+    [{ sql: 'SELECT 1', join: 'merge' }, '"join" must be one of auto, nested, hash'],
+    [{ sql: 'SELECT 1', index: 1 }, '"index" must be true or false'],
+  ])('a bad query body %j is a 400', async (body, message) => {
+    const res = await post('/api/relational/library/query', JSON.stringify(body));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toEqual({ kind: 'request', message });
+  });
+
+  it('a body that is not JSON is a 400', async () => {
+    const res = await post('/api/relational/library/query', 'SELECT 1');
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.message).toMatch(/must be JSON/);
+  });
+
+  it('POST explain returns plans and changes nothing', async () => {
+    const res = await query(
+      'library',
+      'SELECT id FROM books WHERE year = 1999; EXPLAIN DELETE FROM loans; DELETE FROM loans',
+      {},
+      'explain',
+    );
+    const { results } = await res.json();
+    expect(results.map((r) => r.explain)).toEqual([true, true, true]);
+    expect(results[0].rows[0][0]).toBe('Project id');
+    expect(results[2].rows.flat()).toEqual(['Delete loans', '└─ TableScan loans']);
+    const loans = (await (await app.request('/api/relational/library')).json()).tables.find(
+      (t) => t.name === 'loans',
+    );
+    expect(loans.rows).toHaveLength(150);
+  });
+
+  it('POST explain refuses statements without a plan', async () => {
+    const res = await query('library', 'CREATE INDEX i ON books (pages)', {}, 'explain');
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.message).toBe('Only SELECT, INSERT, UPDATE and DELETE have a plan');
+  });
+
+  it('GET /api/document/:name loads the collections', async () => {
+    const body = await (await app.request('/api/document/library')).json();
+    expect(Object.keys(body.collections).sort()).toEqual(expect.arrayContaining(['books', 'members']));
+    expect(body.version).toEqual(expect.any(Number));
+  });
+
+  it('GET status tells whether the file changed since a version', async () => {
+    const { version } = await (await app.request('/api/relational/school')).json();
+    expect(await (await app.request(`/api/relational/school/status?version=${version}`)).json()).toEqual({
+      version,
+      changed: false,
+    });
+    expect((await (await app.request('/api/relational/school/status?version=1')).json()).changed).toBe(true);
+    expect((await (await app.request('/api/document/school/status')).json()).changed).toBe(true);
+    expect((await app.request('/api/relational/nope/status')).status).toBe(404);
+  });
+
+  it('POST reset puts a sample back the way it shipped', async () => {
+    await query('school', 'DELETE FROM enrollments');
+    const count = async () =>
+      (await (await app.request('/api/relational/school')).json()).tables.find(
+        (t) => t.name === 'enrollments',
+      ).rows.length;
+    expect(await count()).toBe(0);
+    const res = await post('/api/databases/school/reset', '');
+    expect(res.status).toBe(200);
+    expect((await res.json()).reset).toBe('school');
+    expect(await count()).toBeGreaterThan(0);
+    expect((await post('/api/databases/mine/reset', '')).status).toBe(404);
+  });
+
+  it('GET /api/openapi.json describes every route', async () => {
+    const doc = await (await app.request('/api/openapi.json')).json();
+    expect(doc.openapi).toBe('3.1.0');
+    const described = Object.entries(doc.paths).flatMap(([path, ops]) =>
+      Object.keys(ops).map((m) => `${m.toUpperCase()} ${path}`),
+    );
+    // Routes from the app itself, with :param written as {param}; the model pattern expands to both models.
+    const routes = app.routes
+      .filter((r) => r.path.startsWith('/api/') && r.method !== 'ALL')
+      .flatMap((r) => {
+        const path = r.path.replace(/:(\w+)(\{[^}]*\})?/g, (_, p) => `{${p}}`);
+        return path.includes('{model}')
+          ? ['relational', 'document'].map((m) => `${r.method} ${path.replace('{model}', m)}`)
+          : [`${r.method} ${path}`];
+      });
+    expect(described.sort()).toEqual([...new Set(routes)].sort());
   });
 });
