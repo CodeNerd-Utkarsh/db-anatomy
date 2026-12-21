@@ -21,6 +21,7 @@
  * @property {string} name
  * @property {Column[]} columns
  * @property {Row[]} rows
+ * @property {string[]} [header]  row 1 exactly as in the file (set by the reader; the loader checks it)
  *
  * @typedef {object} IndexDef  one row of the `_indexes` sheet
  * @property {string} name

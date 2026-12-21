@@ -100,6 +100,7 @@ export async function readWorkbook(file, name) {
     .filter((sheet) => !sheet.name.startsWith('_'))
     .map((sheet) => ({
       name: sheet.name,
+      header: headerOf(sheet),
       columns: schemaRows
         .filter((r) => r.table === sheet.name)
         .map((r) => {
@@ -136,18 +137,31 @@ export async function readWorkbook(file, name) {
  * @returns {Row[]}
  */
 function sheetToObjects(sheet) {
-  const header = [];
-  sheet.getRow(1).eachCell((cell, col) => (header[col] = String(cellValue(cell.value))));
-
+  const header = headerOf(sheet);
   const rows = [];
   sheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) return;
     /** @type {Row} */
     const obj = {};
-    header.forEach((name, col) => (obj[name] = cellValue(row.getCell(col).value)));
+    header.forEach((name, i) => {
+      if (name) obj[name] = cellValue(row.getCell(i + 1).value);
+    });
     rows.push(obj);
   });
   return rows;
+}
+
+/**
+ * The column names in row 1, left to right. An empty header cell gives ''.
+ * @param {ExcelJS.Worksheet} sheet
+ * @returns {string[]}
+ */
+function headerOf(sheet) {
+  const row = sheet.getRow(1);
+  return Array.from({ length: row.cellCount }, (_, i) => {
+    const value = cellValue(row.getCell(i + 1).value);
+    return value === null ? '' : String(value);
+  });
 }
 
 /**
