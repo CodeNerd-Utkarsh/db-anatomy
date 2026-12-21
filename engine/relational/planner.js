@@ -14,6 +14,7 @@
 
 /** @import * as AST from './ast.js' */
 /** @import { RelationalDatabase, Table, ColumnType } from '../types.js' */
+import { accessPath } from './access.js';
 import { getColumn, getTable } from './catalog.js';
 import { SqlError } from './errors.js';
 import { formatExpr } from './format.js';
@@ -21,12 +22,16 @@ import { formatExpr } from './format.js';
 /**
  * @typedef {{ key: string, name: string, table: Table }} Binding  a table in FROM, by alias or name
  * @typedef {{ expr: AST.Expr, name: string, type?: ColumnType }} OutputColumn
+ * @typedef {{ join?: 'auto' | 'nested' | 'hash', index?: boolean }} PlanOptions
+ *   join: force a join algorithm; index: false = never use an index (to compare plans)
  * @typedef {object} PlanNode
  * @property {string} id        n1 is the root
  * @property {string} op        TableScan, Filter, Sort, Project, Distinct, Limit …
  * @property {string} detail    one line for display, e.g. "year > 2000"
  * @property {PlanNode[]} children
- * @property {Binding} [binding]                       TableScan
+ * @property {Binding} [binding]                       TableScan, IndexSeek
+ * @property {import('./access.js').UsableIndex} [index]  IndexSeek
+ * @property {import('./access.js').SeekRange} [range]    IndexSeek
  * @property {AST.Expr} [predicate]                     Filter
  * @property {{ expr: AST.Expr, direction: 'ASC' | 'DESC' }[]} [keys]  Sort
  * @property {OutputColumn[]} [columns]                 Project
@@ -43,7 +48,7 @@ import { formatExpr } from './format.js';
 /**
  * @param {RelationalDatabase} db
  * @param {AST.Select} stmt
- * @param {{ join?: 'auto' | 'nested' | 'hash' }} [options]  which join algorithm to use
+ * @param {PlanOptions} [options]
  * @returns {{ plan: PlanNode, bindings: Binding[], columns: OutputColumn[] }}
  */
 export function planSelect(db, stmt, options = {}) {
@@ -54,7 +59,8 @@ export function planSelect(db, stmt, options = {}) {
 
   if (stmt.from) {
     bindings.push(bindingFor(db, stmt.from));
-    node = scanNode(bindings[0]);
+    // The first table may be read through an index when WHERE narrows it (see access.js).
+    node = accessPath(db, bindings[0], stmt.where, options);
 
     // Joins, left to right: each one combines the tree so far with one more table.
     for (const join of stmt.joins) {

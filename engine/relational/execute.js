@@ -5,6 +5,7 @@
 /** @import { RelationalDatabase } from '../types.js' */
 import { createIndex, createTable, dropIndex, dropTable } from './ddl.js';
 import { SqlError } from './errors.js';
+import { explain } from './explain.js';
 import { parse } from './parser.js';
 import { select } from './query.js';
 import { insert, remove, update } from './writes.js';
@@ -21,19 +22,22 @@ import { insert, remove, update } from './writes.js';
  * @property {import('./query.js').Stats} [stats]      SELECT: rows examined and returned, time
  * @property {import('./query.js').TraceStep[]} [trace]  SELECT with { trace: true }: step-by-step events
  * @property {boolean} [traceTruncated]  the trace hit its size limit
+ * @property {boolean} [explain]  EXPLAIN: the plan only, nothing ran (rows are the plan as text)
  */
 
 /**
  * Execute one statement. Changes `db` in place.
  * @param {RelationalDatabase} db
  * @param {AST.Statement} stmt
- * @param {{ trace?: boolean, join?: 'auto' | 'nested' | 'hash' }} [options]
+ * @param {import('./planner.js').PlanOptions & { trace?: boolean }} [options]
  * @returns {Result}
  */
 export function execute(db, stmt, options = {}) {
   switch (stmt.type) {
     case 'select':
       return { ...select(db, stmt, options), changed: false };
+    case 'explain':
+      return { ...explain(db, stmt, options), changed: false };
     case 'createTable':
       return { ...createTable(db, stmt), changed: true };
     case 'dropTable':
@@ -64,7 +68,7 @@ export function execute(db, stmt, options = {}) {
  * Parse and run SQL text (one or more statements). Stops at the first error.
  * @param {RelationalDatabase} db
  * @param {string} sql
- * @param {{ trace?: boolean, join?: 'auto' | 'nested' | 'hash' }} [options]
+ * @param {import('./planner.js').PlanOptions & { trace?: boolean }} [options]
  * @returns {Result[]}
  */
 export function run(db, sql, options = {}) {

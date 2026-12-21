@@ -10,7 +10,7 @@ const TABS = [
 /**
  * Right column: how the query ran. Tabs follow the WAI-ARIA tabs pattern.
  * @param {{ plan?: { id: string, op: string, detail: string, children: any[] } | null,
- *           nodeStats?: Record<string, { rowsIn: number, rowsOut: number, comparisons?: number }> }} props
+ *           nodeStats?: Record<string, { rowsIn: number, rowsOut: number, comparisons?: number, seek?: { path: string[], leaves: string[] } }> }} props
  */
 export default function RightPanel({ plan = null, nodeStats = {} }) {
   const [active, setActive] = useState(plan ? 'plan' : 'trace');
@@ -62,6 +62,12 @@ function PlanNode({ node, stats }) {
       </div>
       <div className="plan-detail">{node.detail}</div>
       {s?.comparisons !== undefined && <div className="plan-work">{s.comparisons} comparisons</div>}
+      {s?.seek && (
+        <div className="plan-work">
+          B+ tree: {s.seek.path.length} levels down, {s.seek.leaves.length} leaf
+          {s.seek.leaves.length === 1 ? '' : 's'} read
+        </div>
+      )}
       {node.children.length > 0 && (
         <ol className="plan">
           {node.children.map((child) => (

@@ -15,7 +15,8 @@ beforeAll(async () => {
   members = rows('members');
   loans = rows('loans');
 });
-const query = (sql, options) => run(db, sql, options)[0];
+// These tests are about single-table semantics, so they read whole tables; index use is in index.test.js.
+const query = (sql, options = {}) => run(db, sql, { index: false, ...options })[0];
 
 describe('scan, project, filter', () => {
   it('SELECT * returns every column and row, typed', () => {
