@@ -1,5 +1,6 @@
 /**
- * The bar across the top: app name, API status and theme switch.
+ * The bar across the top: app name, mode switch, API status, and the view buttons:
+ * theme, presentation mode, keyboard shortcuts.
  *
  * @param {object} props
  * @param {'checking' | 'ok' | 'down'} props.apiStatus
@@ -7,8 +8,20 @@
  * @param {() => void} props.onToggleTheme
  * @param {'explore' | 'learn' | 'compare'} [props.mode]
  * @param {(mode: 'explore' | 'learn' | 'compare') => void} [props.onMode]
+ * @param {boolean} [props.presenting]
+ * @param {() => void} [props.onPresent]
+ * @param {() => void} [props.onHelp]
  */
-export default function TopBar({ apiStatus, theme, onToggleTheme, mode = 'explore', onMode = () => {} }) {
+export default function TopBar({
+  apiStatus,
+  theme,
+  onToggleTheme,
+  mode = 'explore',
+  onMode = () => {},
+  presenting = false,
+  onPresent = () => {},
+  onHelp = () => {},
+}) {
   const statusText = { checking: 'Connecting…', ok: 'Server connected', down: 'Server offline' };
 
   return (
@@ -40,8 +53,26 @@ export default function TopBar({ apiStatus, theme, onToggleTheme, mode = 'explor
           <span className="api-status-dot" aria-hidden="true" />
           {statusText[apiStatus]}
         </span>
-        <button type="button" className="button" onClick={onToggleTheme}>
+        <button type="button" className="button topbar-chrome" onClick={onToggleTheme}>
           {theme === 'dark' ? 'Light theme' : 'Dark theme'}
+        </button>
+        <button
+          type="button"
+          className="button"
+          aria-pressed={presenting}
+          onClick={onPresent}
+          title="Presentation mode (F)"
+        >
+          {presenting ? 'Exit presentation' : 'Present'}
+        </button>
+        <button
+          type="button"
+          className="button topbar-chrome"
+          onClick={onHelp}
+          aria-label="Keyboard shortcuts"
+          title="Keyboard shortcuts (?)"
+        >
+          ?
         </button>
       </div>
     </header>

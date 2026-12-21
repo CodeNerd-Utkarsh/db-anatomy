@@ -14,10 +14,12 @@ import EditorPane from './components/EditorPane.jsx';
 import OpenFileDialog from './components/OpenFileDialog.jsx';
 import ResultsPane from './components/ResultsPane.jsx';
 import RightPanel from './components/RightPanel.jsx';
+import ShortcutSheet from './components/ShortcutSheet.jsx';
 import Shell from './components/Shell.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import TopBar from './components/TopBar.jsx';
 import { usePersistentState } from './hooks/usePersistentState.js';
+import { useShortcuts } from './hooks/useShortcuts.js';
 import { usePlayer, usePrefersReducedMotion } from './hooks/usePlayer.js';
 import { refsOf, rowStates, sourceAt } from './trace/steps.js';
 import { shapeOf } from '../../engine/document/shape.js';
@@ -82,6 +84,14 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  // Presentation mode (FR-UI-4): bigger type and no sidebar or status, for a projector.
+  // <html data-presentation> scales the rem-based type tokens; shell.css hides the chrome.
+  const [presenting, setPresenting] = usePersistentState('presentation', false);
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-presentation', presenting);
+  }, [presenting]);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const load = (m, name) => (m === 'document' ? loadDocument(name) : loadRelational(name));
 
@@ -273,8 +283,33 @@ export default function App() {
   }, [trace, db, model, player.index]);
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
+  // The shortcuts that work in every mode (FR-UI-5); RightPanel handles its tabs and the player.
+  useShortcuts({
+    help: () => setHelpOpen(true),
+    theme: toggleTheme,
+    present: () => setPresenting(!presenting),
+    exit: presenting ? () => setPresenting(false) : null,
+    'mode-explore': () => setMode('explore'),
+    'mode-learn': () => setMode('learn'),
+    'mode-compare': () => setMode('compare'),
+    'focus-editor': () =>
+      /** @type {HTMLElement | null} */ (document.querySelector('.editor-input'))?.focus(),
+  });
+
   const topBar = (
-    <TopBar apiStatus={apiStatus} theme={theme} onToggleTheme={toggleTheme} mode={mode} onMode={setMode} />
+    <>
+      <TopBar
+        apiStatus={apiStatus}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        mode={mode}
+        onMode={setMode}
+        presenting={presenting}
+        onPresent={() => setPresenting(!presenting)}
+        onHelp={() => setHelpOpen(true)}
+      />
+      {helpOpen && <ShortcutSheet onClose={() => setHelpOpen(false)} />}
+    </>
   );
 
   if (mode === 'learn') return <LessonMode topBar={topBar} />;

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useShortcuts } from '../hooks/useShortcuts.js';
 import Panel, { EmptyState } from './Panel.jsx';
 import PlanTree from './PlanTree.jsx';
 import IndexView from './IndexView.jsx';
@@ -45,6 +46,19 @@ export default function RightPanel({
   const [pick, setPick] = useState({ plan: null, id: /** @type {string | null} */ (null) });
   const selected = pick.plan === plan ? pick.id : null;
   const tab = TABS.find((t) => t.id === active);
+
+  // FR-UI-5: 1–4 pick a tab; [ ] P 0 drive the trace player.
+  const has = Boolean(player && trace?.steps?.length);
+  useShortcuts({
+    'tab-trace': () => setActive('trace'),
+    'tab-plan': () => setActive('plan'),
+    'tab-index': () => setActive('index'),
+    'tab-txn': () => setActive('txn'),
+    step: has ? () => player.step() : null,
+    'step-back': has ? () => player.back() : null,
+    play: has ? () => (player.playing ? player.pause() : player.play()) : null,
+    restart: has ? () => player.reset() : null,
+  });
 
   return (
     <Panel title="Anatomy" className="right-panel">
