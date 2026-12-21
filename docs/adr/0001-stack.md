@@ -50,3 +50,8 @@ One `npm run dev` starts the Hono server and the Vite dev server together.
 - Fewer ready-made UI widgets: more CSS and component work in M3/M5, but nothing hidden.
 - OpenAPI (FR-API-4) is a small hand-written `openapi.json` rather than generated.
 - React and Hono are new to the author: code should favour clarity and comments over shortcuts.
+- ExcelJS (4.4.0) is no longer actively released and `npm audit` flags some of its dependencies.
+  `uuid` is pinned to a fixed version through `overrides` in `package.json`. The `unzipper` advisory
+  (Zip Slip) concerns extracting archives to disk, which ExcelJS does not do; newer `unzipper`
+  versions break ExcelJS's reader, so it is left as is. All ExcelJS use is in `server/storage/xlsx.js`,
+  so moving to another library later touches one file.

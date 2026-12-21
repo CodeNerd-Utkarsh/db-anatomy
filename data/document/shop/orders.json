@@ -1,0 +1,2396 @@
+[
+  {
+    "_id": 1,
+    "customer_id": 28,
+    "ordered": "2025-09-30",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 2,
+        "unit_price": 29
+      },
+      {
+        "product_id": 9,
+        "name": "USB cable",
+        "qty": 4,
+        "unit_price": 8
+      },
+      {
+        "product_id": 25,
+        "name": "Yo-yo",
+        "qty": 1,
+        "unit_price": 4.5
+      }
+    ],
+    "total": 94.5
+  },
+  {
+    "_id": 2,
+    "customer_id": 35,
+    "ordered": "2025-09-25",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 18,
+        "name": "Honey",
+        "qty": 4,
+        "unit_price": 7.5
+      },
+      {
+        "product_id": 7,
+        "name": "Throw blanket",
+        "qty": 5,
+        "unit_price": 45
+      },
+      {
+        "product_id": 14,
+        "name": "Green tea",
+        "qty": 2,
+        "unit_price": 5.75
+      }
+    ],
+    "total": 266.5
+  },
+  {
+    "_id": 3,
+    "customer_id": 4,
+    "ordered": "2026-04-23",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 18,
+        "name": "Honey",
+        "qty": 3,
+        "unit_price": 7.5
+      }
+    ],
+    "total": 22.5
+  },
+  {
+    "_id": 4,
+    "customer_id": 39,
+    "ordered": "2025-08-10",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 2,
+        "name": "Fountain pen",
+        "qty": 3,
+        "unit_price": 24
+      }
+    ],
+    "total": 72
+  },
+  {
+    "_id": 5,
+    "customer_id": 3,
+    "ordered": "2026-05-18",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 21,
+        "name": "Wool hat",
+        "qty": 4,
+        "unit_price": 19
+      }
+    ],
+    "total": 76
+  },
+  {
+    "_id": 6,
+    "customer_id": 32,
+    "ordered": "2026-08-02",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 5,
+        "unit_price": 18
+      },
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 3,
+        "unit_price": 34
+      },
+      {
+        "product_id": 15,
+        "name": "Coffee beans",
+        "qty": 5,
+        "unit_price": 14
+      },
+      {
+        "product_id": 29,
+        "name": "Tent",
+        "qty": 5,
+        "unit_price": 149
+      }
+    ],
+    "total": 1007
+  },
+  {
+    "_id": 7,
+    "customer_id": 10,
+    "ordered": "2026-11-15",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 28,
+        "name": "Backpack",
+        "qty": 3,
+        "unit_price": 64
+      },
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 2,
+        "unit_price": 18
+      }
+    ],
+    "total": 228
+  },
+  {
+    "_id": 8,
+    "customer_id": 22,
+    "ordered": "2025-09-30",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 15,
+        "name": "Coffee beans",
+        "qty": 4,
+        "unit_price": 14
+      },
+      {
+        "product_id": 29,
+        "name": "Tent",
+        "qty": 2,
+        "unit_price": 149
+      }
+    ],
+    "total": 354
+  },
+  {
+    "_id": 9,
+    "customer_id": 31,
+    "ordered": "2026-03-12",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 5,
+        "unit_price": 34
+      },
+      {
+        "product_id": 19,
+        "name": "Running socks",
+        "qty": 1,
+        "unit_price": 12
+      },
+      {
+        "product_id": 22,
+        "name": "Scarf",
+        "qty": 4,
+        "unit_price": 22
+      },
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 5,
+        "unit_price": 11
+      }
+    ],
+    "total": 325
+  },
+  {
+    "_id": 10,
+    "customer_id": 25,
+    "ordered": "2026-02-19",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 13,
+        "name": "Webcam",
+        "qty": 4,
+        "unit_price": 49
+      }
+    ],
+    "total": 196
+  },
+  {
+    "_id": 11,
+    "customer_id": 34,
+    "ordered": "2025-12-03",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 1,
+        "unit_price": 3.25
+      },
+      {
+        "product_id": 13,
+        "name": "Webcam",
+        "qty": 4,
+        "unit_price": 49
+      },
+      {
+        "product_id": 29,
+        "name": "Tent",
+        "qty": 2,
+        "unit_price": 149
+      },
+      {
+        "product_id": 30,
+        "name": "Torch",
+        "qty": 3,
+        "unit_price": 21
+      }
+    ],
+    "total": 560.25
+  },
+  {
+    "_id": 12,
+    "customer_id": 29,
+    "ordered": "2025-11-20",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 4,
+        "unit_price": 11
+      },
+      {
+        "product_id": 12,
+        "name": "Mouse",
+        "qty": 4,
+        "unit_price": 25
+      }
+    ],
+    "total": 144
+  },
+  {
+    "_id": 13,
+    "customer_id": 23,
+    "ordered": "2026-09-12",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 3,
+        "name": "Pencil set",
+        "qty": 5,
+        "unit_price": 6.25
+      },
+      {
+        "product_id": 7,
+        "name": "Throw blanket",
+        "qty": 2,
+        "unit_price": 45
+      },
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 4,
+        "unit_price": 16
+      },
+      {
+        "product_id": 2,
+        "name": "Fountain pen",
+        "qty": 2,
+        "unit_price": 24
+      }
+    ],
+    "total": 233.25
+  },
+  {
+    "_id": 14,
+    "customer_id": 7,
+    "ordered": "2025-03-13",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 7,
+        "name": "Throw blanket",
+        "qty": 1,
+        "unit_price": 45
+      },
+      {
+        "product_id": 5,
+        "name": "Mug",
+        "qty": 5,
+        "unit_price": 9.5
+      },
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 1,
+        "unit_price": 3.25
+      },
+      {
+        "product_id": 20,
+        "name": "Rain jacket",
+        "qty": 4,
+        "unit_price": 89
+      }
+    ],
+    "total": 451.75
+  },
+  {
+    "_id": 15,
+    "customer_id": 21,
+    "ordered": "2025-10-02",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 6,
+        "name": "Plant pot",
+        "qty": 4,
+        "unit_price": 12
+      },
+      {
+        "product_id": 25,
+        "name": "Yo-yo",
+        "qty": 1,
+        "unit_price": 4.5
+      },
+      {
+        "product_id": 29,
+        "name": "Tent",
+        "qty": 1,
+        "unit_price": 149
+      }
+    ],
+    "total": 201.5
+  },
+  {
+    "_id": 16,
+    "customer_id": 35,
+    "ordered": "2026-01-06",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 7,
+        "name": "Throw blanket",
+        "qty": 1,
+        "unit_price": 45
+      },
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 1,
+        "unit_price": 29
+      },
+      {
+        "product_id": 15,
+        "name": "Coffee beans",
+        "qty": 3,
+        "unit_price": 14
+      }
+    ],
+    "total": 116
+  },
+  {
+    "_id": 17,
+    "customer_id": 12,
+    "ordered": "2025-12-11",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 29,
+        "name": "Tent",
+        "qty": 3,
+        "unit_price": 149
+      },
+      {
+        "product_id": 19,
+        "name": "Running socks",
+        "qty": 2,
+        "unit_price": 12
+      },
+      {
+        "product_id": 20,
+        "name": "Rain jacket",
+        "qty": 1,
+        "unit_price": 89
+      }
+    ],
+    "total": 560
+  },
+  {
+    "_id": 18,
+    "customer_id": 28,
+    "ordered": "2026-07-10",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 18,
+        "name": "Honey",
+        "qty": 5,
+        "unit_price": 7.5
+      },
+      {
+        "product_id": 19,
+        "name": "Running socks",
+        "qty": 1,
+        "unit_price": 12
+      }
+    ],
+    "total": 49.5
+  },
+  {
+    "_id": 19,
+    "customer_id": 37,
+    "ordered": "2026-11-08",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 3,
+        "name": "Pencil set",
+        "qty": 4,
+        "unit_price": 6.25
+      },
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 5,
+        "unit_price": 3.25
+      }
+    ],
+    "total": 41.25
+  },
+  {
+    "_id": 20,
+    "customer_id": 1,
+    "ordered": "2025-04-27",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 5,
+        "unit_price": 18
+      }
+    ],
+    "total": 90
+  },
+  {
+    "_id": 21,
+    "customer_id": 5,
+    "ordered": "2025-02-27",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 3,
+        "unit_price": 16
+      },
+      {
+        "product_id": 25,
+        "name": "Yo-yo",
+        "qty": 1,
+        "unit_price": 4.5
+      }
+    ],
+    "total": 52.5
+  },
+  {
+    "_id": 22,
+    "customer_id": 11,
+    "ordered": "2026-02-16",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 25,
+        "name": "Yo-yo",
+        "qty": 1,
+        "unit_price": 4.5
+      }
+    ],
+    "total": 4.5
+  },
+  {
+    "_id": 23,
+    "customer_id": 32,
+    "ordered": "2026-05-18",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 3,
+        "unit_price": 18
+      },
+      {
+        "product_id": 20,
+        "name": "Rain jacket",
+        "qty": 3,
+        "unit_price": 89
+      }
+    ],
+    "total": 321
+  },
+  {
+    "_id": 24,
+    "customer_id": 18,
+    "ordered": "2026-11-15",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 21,
+        "name": "Wool hat",
+        "qty": 5,
+        "unit_price": 19
+      },
+      {
+        "product_id": 20,
+        "name": "Rain jacket",
+        "qty": 5,
+        "unit_price": 89
+      },
+      {
+        "product_id": 9,
+        "name": "USB cable",
+        "qty": 2,
+        "unit_price": 8
+      },
+      {
+        "product_id": 6,
+        "name": "Plant pot",
+        "qty": 3,
+        "unit_price": 12
+      }
+    ],
+    "total": 592
+  },
+  {
+    "_id": 25,
+    "customer_id": 4,
+    "ordered": "2025-09-24",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 26,
+        "name": "Kite",
+        "qty": 2,
+        "unit_price": 27
+      },
+      {
+        "product_id": 3,
+        "name": "Pencil set",
+        "qty": 5,
+        "unit_price": 6.25
+      },
+      {
+        "product_id": 2,
+        "name": "Fountain pen",
+        "qty": 5,
+        "unit_price": 24
+      }
+    ],
+    "total": 205.25
+  },
+  {
+    "_id": 26,
+    "customer_id": 28,
+    "ordered": "2025-07-09",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 1,
+        "unit_price": 18
+      },
+      {
+        "product_id": 14,
+        "name": "Green tea",
+        "qty": 3,
+        "unit_price": 5.75
+      },
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 1,
+        "unit_price": 29
+      },
+      {
+        "product_id": 12,
+        "name": "Mouse",
+        "qty": 1,
+        "unit_price": 25
+      }
+    ],
+    "total": 89.25
+  },
+  {
+    "_id": 27,
+    "customer_id": 5,
+    "ordered": "2025-12-03",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 4,
+        "unit_price": 3.25
+      },
+      {
+        "product_id": 8,
+        "name": "Headphones",
+        "qty": 5,
+        "unit_price": 79
+      }
+    ],
+    "total": 408
+  },
+  {
+    "_id": 28,
+    "customer_id": 22,
+    "ordered": "2025-04-28",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 3,
+        "name": "Pencil set",
+        "qty": 5,
+        "unit_price": 6.25
+      },
+      {
+        "product_id": 28,
+        "name": "Backpack",
+        "qty": 3,
+        "unit_price": 64
+      },
+      {
+        "product_id": 25,
+        "name": "Yo-yo",
+        "qty": 4,
+        "unit_price": 4.5
+      },
+      {
+        "product_id": 21,
+        "name": "Wool hat",
+        "qty": 5,
+        "unit_price": 19
+      }
+    ],
+    "total": 336.25
+  },
+  {
+    "_id": 29,
+    "customer_id": 13,
+    "ordered": "2026-04-28",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 11,
+        "name": "Keyboard",
+        "qty": 1,
+        "unit_price": 59
+      },
+      {
+        "product_id": 4,
+        "name": "Desk lamp",
+        "qty": 4,
+        "unit_price": 39
+      },
+      {
+        "product_id": 14,
+        "name": "Green tea",
+        "qty": 1,
+        "unit_price": 5.75
+      },
+      {
+        "product_id": 2,
+        "name": "Fountain pen",
+        "qty": 2,
+        "unit_price": 24
+      }
+    ],
+    "total": 268.75
+  },
+  {
+    "_id": 30,
+    "customer_id": 2,
+    "ordered": "2025-05-08",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 8,
+        "name": "Headphones",
+        "qty": 4,
+        "unit_price": 79
+      },
+      {
+        "product_id": 29,
+        "name": "Tent",
+        "qty": 2,
+        "unit_price": 149
+      }
+    ],
+    "total": 614
+  },
+  {
+    "_id": 31,
+    "customer_id": 36,
+    "ordered": "2025-07-16",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 5,
+        "unit_price": 29
+      },
+      {
+        "product_id": 8,
+        "name": "Headphones",
+        "qty": 5,
+        "unit_price": 79
+      },
+      {
+        "product_id": 19,
+        "name": "Running socks",
+        "qty": 1,
+        "unit_price": 12
+      },
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 5,
+        "unit_price": 3.25
+      }
+    ],
+    "total": 568.25
+  },
+  {
+    "_id": 32,
+    "customer_id": 26,
+    "ordered": "2025-08-14",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 3,
+        "unit_price": 18
+      },
+      {
+        "product_id": 1,
+        "name": "Notebook",
+        "qty": 1,
+        "unit_price": 3.5
+      },
+      {
+        "product_id": 14,
+        "name": "Green tea",
+        "qty": 1,
+        "unit_price": 5.75
+      },
+      {
+        "product_id": 7,
+        "name": "Throw blanket",
+        "qty": 5,
+        "unit_price": 45
+      }
+    ],
+    "total": 288.25
+  },
+  {
+    "_id": 33,
+    "customer_id": 5,
+    "ordered": "2026-11-21",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 5,
+        "name": "Mug",
+        "qty": 3,
+        "unit_price": 9.5
+      }
+    ],
+    "total": 28.5
+  },
+  {
+    "_id": 34,
+    "customer_id": 11,
+    "ordered": "2025-12-28",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 14,
+        "name": "Green tea",
+        "qty": 1,
+        "unit_price": 5.75
+      },
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 1,
+        "unit_price": 16
+      },
+      {
+        "product_id": 28,
+        "name": "Backpack",
+        "qty": 3,
+        "unit_price": 64
+      },
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 5,
+        "unit_price": 29
+      }
+    ],
+    "total": 358.75
+  },
+  {
+    "_id": 35,
+    "customer_id": 21,
+    "ordered": "2025-10-25",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 15,
+        "name": "Coffee beans",
+        "qty": 2,
+        "unit_price": 14
+      },
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 1,
+        "unit_price": 3.25
+      },
+      {
+        "product_id": 22,
+        "name": "Scarf",
+        "qty": 4,
+        "unit_price": 22
+      },
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 1,
+        "unit_price": 18
+      }
+    ],
+    "total": 137.25
+  },
+  {
+    "_id": 36,
+    "customer_id": 7,
+    "ordered": "2026-06-02",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 15,
+        "name": "Coffee beans",
+        "qty": 3,
+        "unit_price": 14
+      }
+    ],
+    "total": 42
+  },
+  {
+    "_id": 37,
+    "customer_id": 10,
+    "ordered": "2025-05-23",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 8,
+        "name": "Headphones",
+        "qty": 5,
+        "unit_price": 79
+      }
+    ],
+    "total": 395
+  },
+  {
+    "_id": 38,
+    "customer_id": 2,
+    "ordered": "2025-01-24",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 3,
+        "unit_price": 18
+      },
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 5,
+        "unit_price": 16
+      },
+      {
+        "product_id": 19,
+        "name": "Running socks",
+        "qty": 3,
+        "unit_price": 12
+      }
+    ],
+    "total": 170
+  },
+  {
+    "_id": 39,
+    "customer_id": 37,
+    "ordered": "2025-12-04",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 12,
+        "name": "Mouse",
+        "qty": 1,
+        "unit_price": 25
+      },
+      {
+        "product_id": 3,
+        "name": "Pencil set",
+        "qty": 2,
+        "unit_price": 6.25
+      },
+      {
+        "product_id": 26,
+        "name": "Kite",
+        "qty": 2,
+        "unit_price": 27
+      },
+      {
+        "product_id": 5,
+        "name": "Mug",
+        "qty": 5,
+        "unit_price": 9.5
+      }
+    ],
+    "total": 139
+  },
+  {
+    "_id": 40,
+    "customer_id": 29,
+    "ordered": "2025-04-30",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 2,
+        "unit_price": 11
+      }
+    ],
+    "total": 22
+  },
+  {
+    "_id": 41,
+    "customer_id": 3,
+    "ordered": "2026-02-20",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 4,
+        "name": "Desk lamp",
+        "qty": 4,
+        "unit_price": 39
+      },
+      {
+        "product_id": 3,
+        "name": "Pencil set",
+        "qty": 2,
+        "unit_price": 6.25
+      },
+      {
+        "product_id": 2,
+        "name": "Fountain pen",
+        "qty": 2,
+        "unit_price": 24
+      }
+    ],
+    "total": 216.5
+  },
+  {
+    "_id": 42,
+    "customer_id": 34,
+    "ordered": "2025-02-18",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 18,
+        "name": "Honey",
+        "qty": 2,
+        "unit_price": 7.5
+      },
+      {
+        "product_id": 9,
+        "name": "USB cable",
+        "qty": 1,
+        "unit_price": 8
+      },
+      {
+        "product_id": 15,
+        "name": "Coffee beans",
+        "qty": 5,
+        "unit_price": 14
+      }
+    ],
+    "total": 93
+  },
+  {
+    "_id": 43,
+    "customer_id": 15,
+    "ordered": "2025-02-08",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 4,
+        "unit_price": 18
+      },
+      {
+        "product_id": 14,
+        "name": "Green tea",
+        "qty": 5,
+        "unit_price": 5.75
+      }
+    ],
+    "total": 100.75
+  },
+  {
+    "_id": 44,
+    "customer_id": 11,
+    "ordered": "2025-04-19",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 5,
+        "unit_price": 29
+      },
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 4,
+        "unit_price": 18
+      },
+      {
+        "product_id": 18,
+        "name": "Honey",
+        "qty": 4,
+        "unit_price": 7.5
+      },
+      {
+        "product_id": 20,
+        "name": "Rain jacket",
+        "qty": 2,
+        "unit_price": 89
+      }
+    ],
+    "total": 425
+  },
+  {
+    "_id": 45,
+    "customer_id": 14,
+    "ordered": "2026-07-08",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 25,
+        "name": "Yo-yo",
+        "qty": 5,
+        "unit_price": 4.5
+      }
+    ],
+    "total": 22.5
+  },
+  {
+    "_id": 46,
+    "customer_id": 35,
+    "ordered": "2026-06-24",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 9,
+        "name": "USB cable",
+        "qty": 2,
+        "unit_price": 8
+      },
+      {
+        "product_id": 19,
+        "name": "Running socks",
+        "qty": 3,
+        "unit_price": 12
+      },
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 5,
+        "unit_price": 3.25
+      },
+      {
+        "product_id": 8,
+        "name": "Headphones",
+        "qty": 5,
+        "unit_price": 79
+      }
+    ],
+    "total": 463.25
+  },
+  {
+    "_id": 47,
+    "customer_id": 35,
+    "ordered": "2026-03-22",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 1,
+        "unit_price": 34
+      },
+      {
+        "product_id": 11,
+        "name": "Keyboard",
+        "qty": 1,
+        "unit_price": 59
+      },
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 4,
+        "unit_price": 11
+      }
+    ],
+    "total": 137
+  },
+  {
+    "_id": 48,
+    "customer_id": 28,
+    "ordered": "2025-08-04",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 1,
+        "unit_price": 11
+      },
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 4,
+        "unit_price": 34
+      }
+    ],
+    "total": 147
+  },
+  {
+    "_id": 49,
+    "customer_id": 27,
+    "ordered": "2025-08-17",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 30,
+        "name": "Torch",
+        "qty": 3,
+        "unit_price": 21
+      }
+    ],
+    "total": 63
+  },
+  {
+    "_id": 50,
+    "customer_id": 20,
+    "ordered": "2026-02-22",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 18,
+        "name": "Honey",
+        "qty": 2,
+        "unit_price": 7.5
+      },
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 4,
+        "unit_price": 34
+      }
+    ],
+    "total": 151
+  },
+  {
+    "_id": 51,
+    "customer_id": 18,
+    "ordered": "2026-05-12",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 6,
+        "name": "Plant pot",
+        "qty": 3,
+        "unit_price": 12
+      },
+      {
+        "product_id": 12,
+        "name": "Mouse",
+        "qty": 1,
+        "unit_price": 25
+      }
+    ],
+    "total": 61
+  },
+  {
+    "_id": 52,
+    "customer_id": 30,
+    "ordered": "2025-12-29",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 18,
+        "name": "Honey",
+        "qty": 4,
+        "unit_price": 7.5
+      }
+    ],
+    "total": 30
+  },
+  {
+    "_id": 53,
+    "customer_id": 16,
+    "ordered": "2026-07-24",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 3,
+        "name": "Pencil set",
+        "qty": 5,
+        "unit_price": 6.25
+      },
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 1,
+        "unit_price": 18
+      }
+    ],
+    "total": 49.25
+  },
+  {
+    "_id": 54,
+    "customer_id": 23,
+    "ordered": "2026-01-13",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 5,
+        "name": "Mug",
+        "qty": 5,
+        "unit_price": 9.5
+      },
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 2,
+        "unit_price": 34
+      },
+      {
+        "product_id": 6,
+        "name": "Plant pot",
+        "qty": 5,
+        "unit_price": 12
+      }
+    ],
+    "total": 175.5
+  },
+  {
+    "_id": 55,
+    "customer_id": 26,
+    "ordered": "2025-02-24",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 18,
+        "name": "Honey",
+        "qty": 3,
+        "unit_price": 7.5
+      },
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 4,
+        "unit_price": 29
+      }
+    ],
+    "total": 138.5
+  },
+  {
+    "_id": 56,
+    "customer_id": 38,
+    "ordered": "2026-05-13",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 2,
+        "unit_price": 16
+      },
+      {
+        "product_id": 4,
+        "name": "Desk lamp",
+        "qty": 1,
+        "unit_price": 39
+      },
+      {
+        "product_id": 5,
+        "name": "Mug",
+        "qty": 1,
+        "unit_price": 9.5
+      }
+    ],
+    "total": 80.5
+  },
+  {
+    "_id": 57,
+    "customer_id": 28,
+    "ordered": "2025-08-09",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 1,
+        "name": "Notebook",
+        "qty": 5,
+        "unit_price": 3.5
+      },
+      {
+        "product_id": 19,
+        "name": "Running socks",
+        "qty": 4,
+        "unit_price": 12
+      }
+    ],
+    "total": 65.5
+  },
+  {
+    "_id": 58,
+    "customer_id": 3,
+    "ordered": "2026-06-17",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 2,
+        "name": "Fountain pen",
+        "qty": 4,
+        "unit_price": 24
+      },
+      {
+        "product_id": 21,
+        "name": "Wool hat",
+        "qty": 1,
+        "unit_price": 19
+      },
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 1,
+        "unit_price": 29
+      },
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 5,
+        "unit_price": 16
+      }
+    ],
+    "total": 224
+  },
+  {
+    "_id": 59,
+    "customer_id": 9,
+    "ordered": "2025-12-10",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 22,
+        "name": "Scarf",
+        "qty": 4,
+        "unit_price": 22
+      },
+      {
+        "product_id": 25,
+        "name": "Yo-yo",
+        "qty": 3,
+        "unit_price": 4.5
+      },
+      {
+        "product_id": 12,
+        "name": "Mouse",
+        "qty": 3,
+        "unit_price": 25
+      },
+      {
+        "product_id": 28,
+        "name": "Backpack",
+        "qty": 4,
+        "unit_price": 64
+      }
+    ],
+    "total": 432.5
+  },
+  {
+    "_id": 60,
+    "customer_id": 35,
+    "ordered": "2026-11-29",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 4,
+        "name": "Desk lamp",
+        "qty": 5,
+        "unit_price": 39
+      },
+      {
+        "product_id": 29,
+        "name": "Tent",
+        "qty": 2,
+        "unit_price": 149
+      },
+      {
+        "product_id": 26,
+        "name": "Kite",
+        "qty": 4,
+        "unit_price": 27
+      }
+    ],
+    "total": 601
+  },
+  {
+    "_id": 61,
+    "customer_id": 38,
+    "ordered": "2025-04-27",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 14,
+        "name": "Green tea",
+        "qty": 4,
+        "unit_price": 5.75
+      },
+      {
+        "product_id": 15,
+        "name": "Coffee beans",
+        "qty": 2,
+        "unit_price": 14
+      },
+      {
+        "product_id": 13,
+        "name": "Webcam",
+        "qty": 3,
+        "unit_price": 49
+      },
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 5,
+        "unit_price": 11
+      }
+    ],
+    "total": 253
+  },
+  {
+    "_id": 62,
+    "customer_id": 7,
+    "ordered": "2025-01-30",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 1,
+        "unit_price": 11
+      }
+    ],
+    "total": 11
+  },
+  {
+    "_id": 63,
+    "customer_id": 31,
+    "ordered": "2025-05-31",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 5,
+        "unit_price": 11
+      },
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 4,
+        "unit_price": 3.25
+      }
+    ],
+    "total": 68
+  },
+  {
+    "_id": 64,
+    "customer_id": 20,
+    "ordered": "2026-04-10",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 21,
+        "name": "Wool hat",
+        "qty": 3,
+        "unit_price": 19
+      },
+      {
+        "product_id": 14,
+        "name": "Green tea",
+        "qty": 1,
+        "unit_price": 5.75
+      },
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 2,
+        "unit_price": 18
+      },
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 5,
+        "unit_price": 16
+      }
+    ],
+    "total": 178.75
+  },
+  {
+    "_id": 65,
+    "customer_id": 22,
+    "ordered": "2026-10-19",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 2,
+        "unit_price": 18
+      },
+      {
+        "product_id": 29,
+        "name": "Tent",
+        "qty": 3,
+        "unit_price": 149
+      },
+      {
+        "product_id": 14,
+        "name": "Green tea",
+        "qty": 4,
+        "unit_price": 5.75
+      }
+    ],
+    "total": 506
+  },
+  {
+    "_id": 66,
+    "customer_id": 23,
+    "ordered": "2026-05-01",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 15,
+        "name": "Coffee beans",
+        "qty": 4,
+        "unit_price": 14
+      }
+    ],
+    "total": 56
+  },
+  {
+    "_id": 67,
+    "customer_id": 5,
+    "ordered": "2026-03-19",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 9,
+        "name": "USB cable",
+        "qty": 3,
+        "unit_price": 8
+      }
+    ],
+    "total": 24
+  },
+  {
+    "_id": 68,
+    "customer_id": 22,
+    "ordered": "2025-11-13",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 3,
+        "unit_price": 11
+      }
+    ],
+    "total": 33
+  },
+  {
+    "_id": 69,
+    "customer_id": 33,
+    "ordered": "2026-06-02",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 6,
+        "name": "Plant pot",
+        "qty": 4,
+        "unit_price": 12
+      }
+    ],
+    "total": 48
+  },
+  {
+    "_id": 70,
+    "customer_id": 32,
+    "ordered": "2026-01-03",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 8,
+        "name": "Headphones",
+        "qty": 1,
+        "unit_price": 79
+      },
+      {
+        "product_id": 14,
+        "name": "Green tea",
+        "qty": 2,
+        "unit_price": 5.75
+      },
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 2,
+        "unit_price": 34
+      }
+    ],
+    "total": 158.5
+  },
+  {
+    "_id": 71,
+    "customer_id": 25,
+    "ordered": "2026-03-06",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 1,
+        "unit_price": 16
+      },
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 3,
+        "unit_price": 3.25
+      },
+      {
+        "product_id": 15,
+        "name": "Coffee beans",
+        "qty": 5,
+        "unit_price": 14
+      }
+    ],
+    "total": 95.75
+  },
+  {
+    "_id": 72,
+    "customer_id": 28,
+    "ordered": "2026-06-18",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 29,
+        "name": "Tent",
+        "qty": 2,
+        "unit_price": 149
+      },
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 3,
+        "unit_price": 11
+      }
+    ],
+    "total": 331
+  },
+  {
+    "_id": 73,
+    "customer_id": 36,
+    "ordered": "2026-08-23",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 28,
+        "name": "Backpack",
+        "qty": 2,
+        "unit_price": 64
+      },
+      {
+        "product_id": 30,
+        "name": "Torch",
+        "qty": 4,
+        "unit_price": 21
+      },
+      {
+        "product_id": 22,
+        "name": "Scarf",
+        "qty": 4,
+        "unit_price": 22
+      },
+      {
+        "product_id": 3,
+        "name": "Pencil set",
+        "qty": 2,
+        "unit_price": 6.25
+      }
+    ],
+    "total": 312.5
+  },
+  {
+    "_id": 74,
+    "customer_id": 26,
+    "ordered": "2025-04-15",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 25,
+        "name": "Yo-yo",
+        "qty": 2,
+        "unit_price": 4.5
+      }
+    ],
+    "total": 9
+  },
+  {
+    "_id": 75,
+    "customer_id": 40,
+    "ordered": "2025-05-22",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 1,
+        "unit_price": 3.25
+      }
+    ],
+    "total": 3.25
+  },
+  {
+    "_id": 76,
+    "customer_id": 2,
+    "ordered": "2026-06-06",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 4,
+        "unit_price": 29
+      },
+      {
+        "product_id": 19,
+        "name": "Running socks",
+        "qty": 2,
+        "unit_price": 12
+      },
+      {
+        "product_id": 25,
+        "name": "Yo-yo",
+        "qty": 3,
+        "unit_price": 4.5
+      },
+      {
+        "product_id": 21,
+        "name": "Wool hat",
+        "qty": 5,
+        "unit_price": 19
+      }
+    ],
+    "total": 248.5
+  },
+  {
+    "_id": 77,
+    "customer_id": 33,
+    "ordered": "2025-07-09",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 3,
+        "unit_price": 29
+      },
+      {
+        "product_id": 12,
+        "name": "Mouse",
+        "qty": 5,
+        "unit_price": 25
+      },
+      {
+        "product_id": 21,
+        "name": "Wool hat",
+        "qty": 2,
+        "unit_price": 19
+      },
+      {
+        "product_id": 2,
+        "name": "Fountain pen",
+        "qty": 3,
+        "unit_price": 24
+      }
+    ],
+    "total": 322
+  },
+  {
+    "_id": 78,
+    "customer_id": 14,
+    "ordered": "2026-05-04",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 2,
+        "unit_price": 34
+      }
+    ],
+    "total": 68
+  },
+  {
+    "_id": 79,
+    "customer_id": 14,
+    "ordered": "2025-03-17",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 5,
+        "name": "Mug",
+        "qty": 2,
+        "unit_price": 9.5
+      }
+    ],
+    "total": 19
+  },
+  {
+    "_id": 80,
+    "customer_id": 38,
+    "ordered": "2025-03-08",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 4,
+        "unit_price": 3.25
+      },
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 5,
+        "unit_price": 11
+      },
+      {
+        "product_id": 7,
+        "name": "Throw blanket",
+        "qty": 3,
+        "unit_price": 45
+      }
+    ],
+    "total": 203
+  },
+  {
+    "_id": 81,
+    "customer_id": 11,
+    "ordered": "2026-05-27",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 11,
+        "name": "Keyboard",
+        "qty": 3,
+        "unit_price": 59
+      }
+    ],
+    "total": 177
+  },
+  {
+    "_id": 82,
+    "customer_id": 29,
+    "ordered": "2025-01-03",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 4,
+        "name": "Desk lamp",
+        "qty": 3,
+        "unit_price": 39
+      },
+      {
+        "product_id": 18,
+        "name": "Honey",
+        "qty": 3,
+        "unit_price": 7.5
+      },
+      {
+        "product_id": 30,
+        "name": "Torch",
+        "qty": 5,
+        "unit_price": 21
+      }
+    ],
+    "total": 244.5
+  },
+  {
+    "_id": 83,
+    "customer_id": 21,
+    "ordered": "2026-11-10",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 1,
+        "unit_price": 16
+      },
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 5,
+        "unit_price": 34
+      },
+      {
+        "product_id": 3,
+        "name": "Pencil set",
+        "qty": 4,
+        "unit_price": 6.25
+      }
+    ],
+    "total": 211
+  },
+  {
+    "_id": 84,
+    "customer_id": 16,
+    "ordered": "2026-06-22",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 30,
+        "name": "Torch",
+        "qty": 5,
+        "unit_price": 21
+      },
+      {
+        "product_id": 5,
+        "name": "Mug",
+        "qty": 5,
+        "unit_price": 9.5
+      }
+    ],
+    "total": 152.5
+  },
+  {
+    "_id": 85,
+    "customer_id": 15,
+    "ordered": "2026-04-07",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 5,
+        "name": "Mug",
+        "qty": 3,
+        "unit_price": 9.5
+      },
+      {
+        "product_id": 3,
+        "name": "Pencil set",
+        "qty": 3,
+        "unit_price": 6.25
+      },
+      {
+        "product_id": 15,
+        "name": "Coffee beans",
+        "qty": 3,
+        "unit_price": 14
+      },
+      {
+        "product_id": 24,
+        "name": "Puzzle",
+        "qty": 3,
+        "unit_price": 18
+      }
+    ],
+    "total": 143.25
+  },
+  {
+    "_id": 86,
+    "customer_id": 22,
+    "ordered": "2026-05-31",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 3,
+        "unit_price": 34
+      },
+      {
+        "product_id": 22,
+        "name": "Scarf",
+        "qty": 3,
+        "unit_price": 22
+      },
+      {
+        "product_id": 21,
+        "name": "Wool hat",
+        "qty": 2,
+        "unit_price": 19
+      }
+    ],
+    "total": 206
+  },
+  {
+    "_id": 87,
+    "customer_id": 25,
+    "ordered": "2025-06-21",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 2,
+        "unit_price": 3.25
+      },
+      {
+        "product_id": 4,
+        "name": "Desk lamp",
+        "qty": 2,
+        "unit_price": 39
+      },
+      {
+        "product_id": 26,
+        "name": "Kite",
+        "qty": 1,
+        "unit_price": 27
+      },
+      {
+        "product_id": 30,
+        "name": "Torch",
+        "qty": 3,
+        "unit_price": 21
+      }
+    ],
+    "total": 174.5
+  },
+  {
+    "_id": 88,
+    "customer_id": 16,
+    "ordered": "2025-06-07",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 7,
+        "name": "Throw blanket",
+        "qty": 3,
+        "unit_price": 45
+      },
+      {
+        "product_id": 20,
+        "name": "Rain jacket",
+        "qty": 5,
+        "unit_price": 89
+      }
+    ],
+    "total": 580
+  },
+  {
+    "_id": 89,
+    "customer_id": 7,
+    "ordered": "2025-08-15",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 21,
+        "name": "Wool hat",
+        "qty": 1,
+        "unit_price": 19
+      },
+      {
+        "product_id": 28,
+        "name": "Backpack",
+        "qty": 3,
+        "unit_price": 64
+      }
+    ],
+    "total": 211
+  },
+  {
+    "_id": 90,
+    "customer_id": 14,
+    "ordered": "2026-10-15",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 2,
+        "name": "Fountain pen",
+        "qty": 1,
+        "unit_price": 24
+      },
+      {
+        "product_id": 28,
+        "name": "Backpack",
+        "qty": 4,
+        "unit_price": 64
+      }
+    ],
+    "total": 280
+  },
+  {
+    "_id": 91,
+    "customer_id": 24,
+    "ordered": "2026-05-25",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 19,
+        "name": "Running socks",
+        "qty": 1,
+        "unit_price": 12
+      }
+    ],
+    "total": 12
+  },
+  {
+    "_id": 92,
+    "customer_id": 1,
+    "ordered": "2025-05-18",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 13,
+        "name": "Webcam",
+        "qty": 2,
+        "unit_price": 49
+      },
+      {
+        "product_id": 6,
+        "name": "Plant pot",
+        "qty": 1,
+        "unit_price": 12
+      },
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 1,
+        "unit_price": 29
+      },
+      {
+        "product_id": 19,
+        "name": "Running socks",
+        "qty": 1,
+        "unit_price": 12
+      }
+    ],
+    "total": 151
+  },
+  {
+    "_id": 93,
+    "customer_id": 17,
+    "ordered": "2025-11-18",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 26,
+        "name": "Kite",
+        "qty": 4,
+        "unit_price": 27
+      },
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 2,
+        "unit_price": 29
+      },
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 4,
+        "unit_price": 16
+      },
+      {
+        "product_id": 25,
+        "name": "Yo-yo",
+        "qty": 1,
+        "unit_price": 4.5
+      }
+    ],
+    "total": 234.5
+  },
+  {
+    "_id": 94,
+    "customer_id": 19,
+    "ordered": "2025-09-15",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 16,
+        "name": "Dark chocolate",
+        "qty": 2,
+        "unit_price": 3.25
+      }
+    ],
+    "total": 6.5
+  },
+  {
+    "_id": 95,
+    "customer_id": 1,
+    "ordered": "2026-03-19",
+    "status": "paid",
+    "items": [
+      {
+        "product_id": 9,
+        "name": "USB cable",
+        "qty": 4,
+        "unit_price": 8
+      }
+    ],
+    "total": 32
+  },
+  {
+    "_id": 96,
+    "customer_id": 13,
+    "ordered": "2025-01-31",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 1,
+        "unit_price": 34
+      }
+    ],
+    "total": 34
+  },
+  {
+    "_id": 97,
+    "customer_id": 31,
+    "ordered": "2026-08-27",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 10,
+        "name": "Power bank",
+        "qty": 5,
+        "unit_price": 29
+      },
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 2,
+        "unit_price": 34
+      },
+      {
+        "product_id": 17,
+        "name": "Olive oil",
+        "qty": 3,
+        "unit_price": 11
+      }
+    ],
+    "total": 246
+  },
+  {
+    "_id": 98,
+    "customer_id": 29,
+    "ordered": "2026-11-20",
+    "status": "cancelled",
+    "items": [
+      {
+        "product_id": 6,
+        "name": "Plant pot",
+        "qty": 4,
+        "unit_price": 12
+      },
+      {
+        "product_id": 27,
+        "name": "Water bottle",
+        "qty": 4,
+        "unit_price": 16
+      }
+    ],
+    "total": 112
+  },
+  {
+    "_id": 99,
+    "customer_id": 14,
+    "ordered": "2026-08-28",
+    "status": "delivered",
+    "items": [
+      {
+        "product_id": 1,
+        "name": "Notebook",
+        "qty": 2,
+        "unit_price": 3.5
+      },
+      {
+        "product_id": 30,
+        "name": "Torch",
+        "qty": 4,
+        "unit_price": 21
+      },
+      {
+        "product_id": 23,
+        "name": "Board game",
+        "qty": 4,
+        "unit_price": 34
+      }
+    ],
+    "total": 227
+  },
+  {
+    "_id": 100,
+    "customer_id": 32,
+    "ordered": "2026-10-16",
+    "status": "shipped",
+    "items": [
+      {
+        "product_id": 9,
+        "name": "USB cable",
+        "qty": 3,
+        "unit_price": 8
+      },
+      {
+        "product_id": 6,
+        "name": "Plant pot",
+        "qty": 5,
+        "unit_price": 12
+      }
+    ],
+    "total": 84
+  }
+]

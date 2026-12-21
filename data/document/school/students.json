@@ -1,0 +1,1640 @@
+[
+  {
+    "_id": 1,
+    "name": "Vera Dubois",
+    "email": "vera.dubois.1@example.com",
+    "year_group": 13,
+    "enrolled": "2025-02-16",
+    "enrollments": [
+      {
+        "course_id": 8,
+        "code": "BIOL201",
+        "term": "2026-autumn",
+        "grade": 65
+      },
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2026-autumn",
+        "grade": 72
+      }
+    ]
+  },
+  {
+    "_id": 2,
+    "name": "Kavya Achebe",
+    "email": "kavya.achebe.2@example.com",
+    "year_group": 10,
+    "enrolled": "2025-03-11",
+    "enrollments": [
+      {
+        "course_id": 6,
+        "code": "CHEM201",
+        "term": "2026-spring",
+        "grade": 43
+      },
+      {
+        "course_id": 11,
+        "code": "GEOG101",
+        "term": "2025-autumn",
+        "grade": 36
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2025-autumn",
+        "grade": 45
+      },
+      {
+        "course_id": 7,
+        "code": "BIOL101",
+        "term": "2025-autumn",
+        "grade": 86
+      }
+    ]
+  },
+  {
+    "_id": 3,
+    "name": "Mei Nakamura",
+    "email": "mei.nakamura.3@example.com",
+    "year_group": 11,
+    "enrolled": "2024-03-04",
+    "enrollments": [
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2025-autumn",
+        "grade": 40
+      },
+      {
+        "course_id": 14,
+        "code": "LITR201",
+        "term": "2025-autumn",
+        "grade": 80
+      },
+      {
+        "course_id": 7,
+        "code": "BIOL101",
+        "term": "2025-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 16,
+        "code": "ARTS201",
+        "term": "2026-autumn",
+        "grade": 94
+      },
+      {
+        "course_id": 19,
+        "code": "COMP101",
+        "term": "2026-spring",
+        "grade": 72
+      }
+    ]
+  },
+  {
+    "_id": 4,
+    "name": "Tara Castillo",
+    "email": "tara.castillo.4@example.com",
+    "year_group": 12,
+    "enrolled": "2022-10-20",
+    "enrollments": [
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2026-autumn",
+        "grade": 82
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2025-autumn",
+        "grade": 84
+      },
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2026-spring",
+        "grade": null
+      },
+      {
+        "course_id": 7,
+        "code": "BIOL101",
+        "term": "2026-autumn",
+        "grade": 41
+      },
+      {
+        "course_id": 15,
+        "code": "ARTS101",
+        "term": "2025-autumn",
+        "grade": 97
+      }
+    ]
+  },
+  {
+    "_id": 5,
+    "name": "Liam Quiroga",
+    "email": "liam.quiroga.5@example.com",
+    "year_group": 13,
+    "enrolled": "2023-12-14",
+    "enrollments": [
+      {
+        "course_id": 14,
+        "code": "LITR201",
+        "term": "2026-autumn",
+        "grade": 75
+      },
+      {
+        "course_id": 6,
+        "code": "CHEM201",
+        "term": "2026-autumn",
+        "grade": 88
+      },
+      {
+        "course_id": 7,
+        "code": "BIOL101",
+        "term": "2026-spring",
+        "grade": 53
+      }
+    ]
+  },
+  {
+    "_id": 6,
+    "name": "Mei Jensen",
+    "email": "mei.jensen.6@example.com",
+    "year_group": 10,
+    "enrolled": "2024-11-12",
+    "enrollments": [
+      {
+        "course_id": 2,
+        "code": "MATH201",
+        "term": "2026-autumn",
+        "grade": 54
+      },
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2025-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2026-spring",
+        "grade": 72
+      },
+      {
+        "course_id": 15,
+        "code": "ARTS101",
+        "term": "2026-spring",
+        "grade": 39
+      },
+      {
+        "course_id": 11,
+        "code": "GEOG101",
+        "term": "2025-autumn",
+        "grade": 95
+      },
+      {
+        "course_id": 4,
+        "code": "PHYS201",
+        "term": "2026-spring",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "_id": 7,
+    "name": "Kavya Tanaka",
+    "email": "kavya.tanaka.7@example.com",
+    "year_group": 11,
+    "enrolled": "2024-05-01",
+    "enrollments": [
+      {
+        "course_id": 7,
+        "code": "BIOL101",
+        "term": "2026-spring",
+        "grade": 87
+      },
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2026-autumn",
+        "grade": 98
+      },
+      {
+        "course_id": 1,
+        "code": "MATH101",
+        "term": "2026-spring",
+        "grade": 40
+      }
+    ]
+  },
+  {
+    "_id": 8,
+    "name": "Jonas Varga",
+    "email": "jonas.varga.8@example.com",
+    "year_group": 10,
+    "enrolled": "2023-01-08",
+    "enrollments": [
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2025-autumn",
+        "grade": 39
+      },
+      {
+        "course_id": 18,
+        "code": "MUSC201",
+        "term": "2026-autumn",
+        "grade": 36
+      }
+    ]
+  },
+  {
+    "_id": 9,
+    "name": "Quinn Quiroga",
+    "email": "quinn.quiroga.9@example.com",
+    "year_group": 10,
+    "enrolled": "2023-10-10",
+    "enrollments": [
+      {
+        "course_id": 1,
+        "code": "MATH101",
+        "term": "2026-spring",
+        "grade": 37
+      },
+      {
+        "course_id": 6,
+        "code": "CHEM201",
+        "term": "2025-autumn",
+        "grade": 68
+      },
+      {
+        "course_id": 17,
+        "code": "MUSC101",
+        "term": "2025-autumn",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "_id": 10,
+    "name": "Jonas Yilmaz",
+    "email": "jonas.yilmaz.10@example.com",
+    "year_group": 13,
+    "enrolled": "2024-07-22",
+    "enrollments": [
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2026-autumn",
+        "grade": 61
+      },
+      {
+        "course_id": 8,
+        "code": "BIOL201",
+        "term": "2026-autumn",
+        "grade": 55
+      },
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2026-spring",
+        "grade": 78
+      },
+      {
+        "course_id": 4,
+        "code": "PHYS201",
+        "term": "2026-spring",
+        "grade": 65
+      },
+      {
+        "course_id": 1,
+        "code": "MATH101",
+        "term": "2026-spring",
+        "grade": 98
+      },
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2025-autumn",
+        "grade": 39
+      }
+    ]
+  },
+  {
+    "_id": 11,
+    "name": "Kavya Xu",
+    "email": "kavya.xu.11@example.com",
+    "year_group": 12,
+    "enrolled": "2023-12-21",
+    "enrollments": [
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2025-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2026-spring",
+        "grade": 48
+      },
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2025-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 17,
+        "code": "MUSC101",
+        "term": "2025-autumn",
+        "grade": 91
+      },
+      {
+        "course_id": 15,
+        "code": "ARTS101",
+        "term": "2026-autumn",
+        "grade": 94
+      }
+    ]
+  },
+  {
+    "_id": 12,
+    "name": "Ines Nakamura",
+    "email": "ines.nakamura.12@example.com",
+    "year_group": 10,
+    "enrolled": "2025-04-23",
+    "enrollments": [
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2025-autumn",
+        "grade": 52
+      },
+      {
+        "course_id": 7,
+        "code": "BIOL101",
+        "term": "2025-autumn",
+        "grade": 75
+      },
+      {
+        "course_id": 8,
+        "code": "BIOL201",
+        "term": "2026-spring",
+        "grade": 69
+      }
+    ]
+  },
+  {
+    "_id": 13,
+    "name": "Hiro Kowalski",
+    "email": "hiro.kowalski.13@example.com",
+    "year_group": 10,
+    "enrolled": "2022-11-27",
+    "enrollments": [
+      {
+        "course_id": 16,
+        "code": "ARTS201",
+        "term": "2026-autumn",
+        "grade": 45
+      },
+      {
+        "course_id": 19,
+        "code": "COMP101",
+        "term": "2026-spring",
+        "grade": 45
+      },
+      {
+        "course_id": 4,
+        "code": "PHYS201",
+        "term": "2026-spring",
+        "grade": 50
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2025-autumn",
+        "grade": 40
+      },
+      {
+        "course_id": 2,
+        "code": "MATH201",
+        "term": "2025-autumn",
+        "grade": 69
+      }
+    ]
+  },
+  {
+    "_id": 14,
+    "name": "Tara Okafor",
+    "email": "tara.okafor.14@example.com",
+    "year_group": 12,
+    "enrolled": "2022-12-23",
+    "enrollments": [
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2025-autumn",
+        "grade": 62
+      },
+      {
+        "course_id": 14,
+        "code": "LITR201",
+        "term": "2026-autumn",
+        "grade": 85
+      },
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2025-autumn",
+        "grade": 96
+      }
+    ]
+  },
+  {
+    "_id": 15,
+    "name": "Omar Quiroga",
+    "email": "omar.quiroga.15@example.com",
+    "year_group": 13,
+    "enrolled": "2025-07-20",
+    "enrollments": [
+      {
+        "course_id": 2,
+        "code": "MATH201",
+        "term": "2025-autumn",
+        "grade": 44
+      },
+      {
+        "course_id": 18,
+        "code": "MUSC201",
+        "term": "2026-spring",
+        "grade": 79
+      },
+      {
+        "course_id": 17,
+        "code": "MUSC101",
+        "term": "2026-autumn",
+        "grade": 69
+      }
+    ]
+  },
+  {
+    "_id": 16,
+    "name": "Priya Petrov",
+    "email": "priya.petrov.16@example.com",
+    "year_group": 12,
+    "enrolled": "2024-02-16",
+    "enrollments": [
+      {
+        "course_id": 19,
+        "code": "COMP101",
+        "term": "2025-autumn",
+        "grade": 55
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2026-spring",
+        "grade": 97
+      },
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2025-autumn",
+        "grade": 60
+      }
+    ]
+  },
+  {
+    "_id": 17,
+    "name": "Chiara Quiroga",
+    "email": "chiara.quiroga.17@example.com",
+    "year_group": 12,
+    "enrolled": "2025-08-26",
+    "enrollments": [
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2026-autumn",
+        "grade": 97
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2025-autumn",
+        "grade": 74
+      },
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2026-autumn",
+        "grade": 53
+      },
+      {
+        "course_id": 14,
+        "code": "LITR201",
+        "term": "2025-autumn",
+        "grade": 90
+      },
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2026-autumn",
+        "grade": 63
+      },
+      {
+        "course_id": 8,
+        "code": "BIOL201",
+        "term": "2026-spring",
+        "grade": 61
+      }
+    ]
+  },
+  {
+    "_id": 18,
+    "name": "Sven Dubois",
+    "email": "sven.dubois.18@example.com",
+    "year_group": 10,
+    "enrolled": "2024-08-10",
+    "enrollments": [
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2025-autumn",
+        "grade": 50
+      },
+      {
+        "course_id": 8,
+        "code": "BIOL201",
+        "term": "2025-autumn",
+        "grade": 80
+      },
+      {
+        "course_id": 6,
+        "code": "CHEM201",
+        "term": "2025-autumn",
+        "grade": 35
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2025-autumn",
+        "grade": 37
+      },
+      {
+        "course_id": 4,
+        "code": "PHYS201",
+        "term": "2025-autumn",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "_id": 19,
+    "name": "Zane Ivanova",
+    "email": "zane.ivanova.19@example.com",
+    "year_group": 13,
+    "enrolled": "2023-10-18",
+    "enrollments": [
+      {
+        "course_id": 16,
+        "code": "ARTS201",
+        "term": "2026-spring",
+        "grade": 53
+      },
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2026-spring",
+        "grade": 43
+      },
+      {
+        "course_id": 11,
+        "code": "GEOG101",
+        "term": "2026-autumn",
+        "grade": 92
+      },
+      {
+        "course_id": 17,
+        "code": "MUSC101",
+        "term": "2026-autumn",
+        "grade": 69
+      },
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2026-spring",
+        "grade": 60
+      },
+      {
+        "course_id": 1,
+        "code": "MATH101",
+        "term": "2026-autumn",
+        "grade": 59
+      }
+    ]
+  },
+  {
+    "_id": 20,
+    "name": "Tara Quiroga",
+    "email": "tara.quiroga.20@example.com",
+    "year_group": 10,
+    "enrolled": "2023-07-12",
+    "enrollments": [
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2025-autumn",
+        "grade": 67
+      },
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2025-autumn",
+        "grade": 99
+      },
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2026-spring",
+        "grade": 43
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2026-autumn",
+        "grade": 51
+      },
+      {
+        "course_id": 4,
+        "code": "PHYS201",
+        "term": "2025-autumn",
+        "grade": 72
+      }
+    ]
+  },
+  {
+    "_id": 21,
+    "name": "Rosa Moreau",
+    "email": "rosa.moreau.21@example.com",
+    "year_group": 12,
+    "enrolled": "2023-05-05",
+    "enrollments": [
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2026-autumn",
+        "grade": 42
+      },
+      {
+        "course_id": 8,
+        "code": "BIOL201",
+        "term": "2026-spring",
+        "grade": 53
+      }
+    ]
+  },
+  {
+    "_id": 22,
+    "name": "Sven Ivanova",
+    "email": "sven.ivanova.22@example.com",
+    "year_group": 10,
+    "enrolled": "2024-04-30",
+    "enrollments": [
+      {
+        "course_id": 17,
+        "code": "MUSC101",
+        "term": "2026-spring",
+        "grade": 68
+      },
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2026-spring",
+        "grade": 67
+      }
+    ]
+  },
+  {
+    "_id": 23,
+    "name": "Jonas Eze",
+    "email": "jonas.eze.23@example.com",
+    "year_group": 13,
+    "enrolled": "2025-06-21",
+    "enrollments": [
+      {
+        "course_id": 19,
+        "code": "COMP101",
+        "term": "2026-autumn",
+        "grade": 84
+      },
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2026-spring",
+        "grade": 35
+      },
+      {
+        "course_id": 15,
+        "code": "ARTS101",
+        "term": "2025-autumn",
+        "grade": 78
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2026-spring",
+        "grade": 73
+      }
+    ]
+  },
+  {
+    "_id": 24,
+    "name": "Tara Achebe",
+    "email": "tara.achebe.24@example.com",
+    "year_group": 11,
+    "enrolled": "2025-03-21",
+    "enrollments": [
+      {
+        "course_id": 17,
+        "code": "MUSC101",
+        "term": "2026-spring",
+        "grade": 45
+      },
+      {
+        "course_id": 1,
+        "code": "MATH101",
+        "term": "2026-spring",
+        "grade": 64
+      },
+      {
+        "course_id": 15,
+        "code": "ARTS101",
+        "term": "2026-spring",
+        "grade": 41
+      },
+      {
+        "course_id": 16,
+        "code": "ARTS201",
+        "term": "2025-autumn",
+        "grade": 78
+      },
+      {
+        "course_id": 10,
+        "code": "HIST201",
+        "term": "2026-autumn",
+        "grade": 45
+      }
+    ]
+  },
+  {
+    "_id": 25,
+    "name": "Omar Sato",
+    "email": "omar.sato.25@example.com",
+    "year_group": 12,
+    "enrolled": "2022-09-01",
+    "enrollments": [
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2026-autumn",
+        "grade": 56
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2026-spring",
+        "grade": 66
+      }
+    ]
+  },
+  {
+    "_id": 26,
+    "name": "Mei Moreau",
+    "email": "mei.moreau.26@example.com",
+    "year_group": 10,
+    "enrolled": "2025-02-01",
+    "enrollments": [
+      {
+        "course_id": 10,
+        "code": "HIST201",
+        "term": "2026-spring",
+        "grade": 96
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2026-spring",
+        "grade": 48
+      },
+      {
+        "course_id": 2,
+        "code": "MATH201",
+        "term": "2025-autumn",
+        "grade": 85
+      },
+      {
+        "course_id": 15,
+        "code": "ARTS101",
+        "term": "2026-autumn",
+        "grade": 73
+      },
+      {
+        "course_id": 11,
+        "code": "GEOG101",
+        "term": "2026-autumn",
+        "grade": 98
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2026-spring",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "_id": 27,
+    "name": "Bram Castillo",
+    "email": "bram.castillo.27@example.com",
+    "year_group": 13,
+    "enrolled": "2024-07-03",
+    "enrollments": [
+      {
+        "course_id": 2,
+        "code": "MATH201",
+        "term": "2025-autumn",
+        "grade": 44
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2025-autumn",
+        "grade": 79
+      },
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2026-spring",
+        "grade": 77
+      }
+    ]
+  },
+  {
+    "_id": 28,
+    "name": "Sven Varga",
+    "email": "sven.varga.28@example.com",
+    "year_group": 13,
+    "enrolled": "2025-08-12",
+    "enrollments": [
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2026-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 2,
+        "code": "MATH201",
+        "term": "2026-autumn",
+        "grade": 57
+      },
+      {
+        "course_id": 17,
+        "code": "MUSC101",
+        "term": "2026-autumn",
+        "grade": 84
+      },
+      {
+        "course_id": 4,
+        "code": "PHYS201",
+        "term": "2026-autumn",
+        "grade": 52
+      },
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2026-autumn",
+        "grade": 65
+      }
+    ]
+  },
+  {
+    "_id": 29,
+    "name": "Bram Eze",
+    "email": "bram.eze.29@example.com",
+    "year_group": 12,
+    "enrolled": "2023-11-07",
+    "enrollments": [
+      {
+        "course_id": 11,
+        "code": "GEOG101",
+        "term": "2026-autumn",
+        "grade": 98
+      },
+      {
+        "course_id": 19,
+        "code": "COMP101",
+        "term": "2025-autumn",
+        "grade": 100
+      },
+      {
+        "course_id": 4,
+        "code": "PHYS201",
+        "term": "2026-spring",
+        "grade": 54
+      },
+      {
+        "course_id": 1,
+        "code": "MATH101",
+        "term": "2026-autumn",
+        "grade": 97
+      },
+      {
+        "course_id": 14,
+        "code": "LITR201",
+        "term": "2025-autumn",
+        "grade": 40
+      }
+    ]
+  },
+  {
+    "_id": 30,
+    "name": "Kavya Nakamura",
+    "email": "kavya.nakamura.30@example.com",
+    "year_group": 10,
+    "enrolled": "2022-11-06",
+    "enrollments": [
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2026-autumn",
+        "grade": 84
+      },
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2026-spring",
+        "grade": 80
+      }
+    ]
+  },
+  {
+    "_id": 31,
+    "name": "Mei Haddad",
+    "email": "mei.haddad.31@example.com",
+    "year_group": 11,
+    "enrolled": "2024-11-04",
+    "enrollments": [
+      {
+        "course_id": 15,
+        "code": "ARTS101",
+        "term": "2025-autumn",
+        "grade": 42
+      },
+      {
+        "course_id": 6,
+        "code": "CHEM201",
+        "term": "2026-spring",
+        "grade": null
+      },
+      {
+        "course_id": 7,
+        "code": "BIOL101",
+        "term": "2026-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2025-autumn",
+        "grade": 68
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2026-spring",
+        "grade": null
+      },
+      {
+        "course_id": 16,
+        "code": "ARTS201",
+        "term": "2025-autumn",
+        "grade": 74
+      }
+    ]
+  },
+  {
+    "_id": 32,
+    "name": "Kavya Ivanova",
+    "email": "kavya.ivanova.32@example.com",
+    "year_group": 12,
+    "enrolled": "2023-10-14",
+    "enrollments": [
+      {
+        "course_id": 6,
+        "code": "CHEM201",
+        "term": "2026-spring",
+        "grade": 65
+      },
+      {
+        "course_id": 4,
+        "code": "PHYS201",
+        "term": "2026-autumn",
+        "grade": 76
+      },
+      {
+        "course_id": 2,
+        "code": "MATH201",
+        "term": "2026-autumn",
+        "grade": 37
+      },
+      {
+        "course_id": 15,
+        "code": "ARTS101",
+        "term": "2026-spring",
+        "grade": 49
+      },
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2026-spring",
+        "grade": 64
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2025-autumn",
+        "grade": 55
+      }
+    ]
+  },
+  {
+    "_id": 33,
+    "name": "Zane Haddad",
+    "email": "zane.haddad.33@example.com",
+    "year_group": 11,
+    "enrolled": "2023-05-27",
+    "enrollments": [
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2026-spring",
+        "grade": 78
+      },
+      {
+        "course_id": 16,
+        "code": "ARTS201",
+        "term": "2025-autumn",
+        "grade": 51
+      }
+    ]
+  },
+  {
+    "_id": 34,
+    "name": "Rosa Ivanova",
+    "email": "rosa.ivanova.34@example.com",
+    "year_group": 12,
+    "enrolled": "2024-08-06",
+    "enrollments": [
+      {
+        "course_id": 4,
+        "code": "PHYS201",
+        "term": "2025-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 2,
+        "code": "MATH201",
+        "term": "2025-autumn",
+        "grade": 100
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2025-autumn",
+        "grade": 90
+      },
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2026-autumn",
+        "grade": 87
+      }
+    ]
+  },
+  {
+    "_id": 35,
+    "name": "Ada Dubois",
+    "email": "ada.dubois.35@example.com",
+    "year_group": 10,
+    "enrolled": "2025-02-17",
+    "enrollments": [
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2026-autumn",
+        "grade": 36
+      },
+      {
+        "course_id": 16,
+        "code": "ARTS201",
+        "term": "2026-autumn",
+        "grade": 51
+      },
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2025-autumn",
+        "grade": 78
+      },
+      {
+        "course_id": 8,
+        "code": "BIOL201",
+        "term": "2025-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 7,
+        "code": "BIOL101",
+        "term": "2026-spring",
+        "grade": 55
+      }
+    ]
+  },
+  {
+    "_id": 36,
+    "name": "Dev Varga",
+    "email": "dev.varga.36@example.com",
+    "year_group": 10,
+    "enrolled": "2024-07-24",
+    "enrollments": [
+      {
+        "course_id": 19,
+        "code": "COMP101",
+        "term": "2026-spring",
+        "grade": 88
+      },
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2026-autumn",
+        "grade": 99
+      }
+    ]
+  },
+  {
+    "_id": 37,
+    "name": "Vera Tanaka",
+    "email": "vera.tanaka.37@example.com",
+    "year_group": 13,
+    "enrolled": "2022-12-19",
+    "enrollments": [
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2025-autumn",
+        "grade": 91
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2026-spring",
+        "grade": 72
+      }
+    ]
+  },
+  {
+    "_id": 38,
+    "name": "Chiara Tanaka",
+    "email": "chiara.tanaka.38@example.com",
+    "year_group": 10,
+    "enrolled": "2023-01-02",
+    "enrollments": [
+      {
+        "course_id": 7,
+        "code": "BIOL101",
+        "term": "2026-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2025-autumn",
+        "grade": 81
+      },
+      {
+        "course_id": 17,
+        "code": "MUSC101",
+        "term": "2025-autumn",
+        "grade": 74
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2026-autumn",
+        "grade": 63
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2026-autumn",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "_id": 39,
+    "name": "Ines Castillo",
+    "email": "ines.castillo.39@example.com",
+    "year_group": 13,
+    "enrolled": "2024-08-01",
+    "enrollments": [
+      {
+        "course_id": 19,
+        "code": "COMP101",
+        "term": "2026-spring",
+        "grade": 52
+      },
+      {
+        "course_id": 1,
+        "code": "MATH101",
+        "term": "2025-autumn",
+        "grade": 79
+      },
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2026-autumn",
+        "grade": 90
+      },
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2025-autumn",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "_id": 40,
+    "name": "Sven Petrov",
+    "email": "sven.petrov.40@example.com",
+    "year_group": 13,
+    "enrolled": "2024-10-14",
+    "enrollments": [
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2026-spring",
+        "grade": null
+      },
+      {
+        "course_id": 15,
+        "code": "ARTS101",
+        "term": "2026-autumn",
+        "grade": 72
+      }
+    ]
+  },
+  {
+    "_id": 41,
+    "name": "Jonas Tanaka",
+    "email": "jonas.tanaka.41@example.com",
+    "year_group": 10,
+    "enrolled": "2023-04-12",
+    "enrollments": [
+      {
+        "course_id": 18,
+        "code": "MUSC201",
+        "term": "2026-autumn",
+        "grade": 55
+      },
+      {
+        "course_id": 1,
+        "code": "MATH101",
+        "term": "2026-autumn",
+        "grade": 77
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2025-autumn",
+        "grade": 50
+      },
+      {
+        "course_id": 16,
+        "code": "ARTS201",
+        "term": "2026-autumn",
+        "grade": 42
+      },
+      {
+        "course_id": 8,
+        "code": "BIOL201",
+        "term": "2026-spring",
+        "grade": 79
+      },
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2026-autumn",
+        "grade": 95
+      }
+    ]
+  },
+  {
+    "_id": 42,
+    "name": "Dev Quiroga",
+    "email": "dev.quiroga.42@example.com",
+    "year_group": 10,
+    "enrolled": "2024-05-10",
+    "enrollments": [
+      {
+        "course_id": 18,
+        "code": "MUSC201",
+        "term": "2026-spring",
+        "grade": 74
+      },
+      {
+        "course_id": 19,
+        "code": "COMP101",
+        "term": "2026-spring",
+        "grade": 84
+      },
+      {
+        "course_id": 13,
+        "code": "LITR101",
+        "term": "2025-autumn",
+        "grade": 77
+      },
+      {
+        "course_id": 14,
+        "code": "LITR201",
+        "term": "2026-spring",
+        "grade": 90
+      }
+    ]
+  },
+  {
+    "_id": 43,
+    "name": "Zane Weber",
+    "email": "zane.weber.43@example.com",
+    "year_group": 12,
+    "enrolled": "2025-04-18",
+    "enrollments": [
+      {
+        "course_id": 17,
+        "code": "MUSC101",
+        "term": "2025-autumn",
+        "grade": 97
+      },
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2025-autumn",
+        "grade": 87
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2026-spring",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "_id": 44,
+    "name": "Bram Nakamura",
+    "email": "bram.nakamura.44@example.com",
+    "year_group": 13,
+    "enrolled": "2023-06-05",
+    "enrollments": [
+      {
+        "course_id": 11,
+        "code": "GEOG101",
+        "term": "2026-autumn",
+        "grade": 77
+      },
+      {
+        "course_id": 18,
+        "code": "MUSC201",
+        "term": "2026-spring",
+        "grade": 65
+      },
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2025-autumn",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "_id": 45,
+    "name": "Zane Dubois",
+    "email": "zane.dubois.45@example.com",
+    "year_group": 13,
+    "enrolled": "2024-01-31",
+    "enrollments": [
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2025-autumn",
+        "grade": 54
+      },
+      {
+        "course_id": 8,
+        "code": "BIOL201",
+        "term": "2026-autumn",
+        "grade": 66
+      },
+      {
+        "course_id": 18,
+        "code": "MUSC201",
+        "term": "2025-autumn",
+        "grade": 66
+      },
+      {
+        "course_id": 14,
+        "code": "LITR201",
+        "term": "2025-autumn",
+        "grade": 40
+      }
+    ]
+  },
+  {
+    "_id": 46,
+    "name": "Yara Zhou",
+    "email": "yara.zhou.46@example.com",
+    "year_group": 11,
+    "enrolled": "2024-01-21",
+    "enrollments": [
+      {
+        "course_id": 11,
+        "code": "GEOG101",
+        "term": "2025-autumn",
+        "grade": 62
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2026-autumn",
+        "grade": null
+      }
+    ]
+  },
+  {
+    "_id": 47,
+    "name": "Liam Castillo",
+    "email": "liam.castillo.47@example.com",
+    "year_group": 10,
+    "enrolled": "2022-12-13",
+    "enrollments": [
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2026-spring",
+        "grade": 91
+      },
+      {
+        "course_id": 15,
+        "code": "ARTS101",
+        "term": "2026-spring",
+        "grade": 67
+      },
+      {
+        "course_id": 19,
+        "code": "COMP101",
+        "term": "2026-spring",
+        "grade": 87
+      },
+      {
+        "course_id": 10,
+        "code": "HIST201",
+        "term": "2026-autumn",
+        "grade": 56
+      },
+      {
+        "course_id": 6,
+        "code": "CHEM201",
+        "term": "2026-spring",
+        "grade": 64
+      },
+      {
+        "course_id": 1,
+        "code": "MATH101",
+        "term": "2026-autumn",
+        "grade": 40
+      }
+    ]
+  },
+  {
+    "_id": 48,
+    "name": "Chiara Yilmaz",
+    "email": "chiara.yilmaz.48@example.com",
+    "year_group": 12,
+    "enrolled": "2024-05-19",
+    "enrollments": [
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2025-autumn",
+        "grade": 60
+      },
+      {
+        "course_id": 4,
+        "code": "PHYS201",
+        "term": "2025-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 3,
+        "code": "PHYS101",
+        "term": "2025-autumn",
+        "grade": 79
+      },
+      {
+        "course_id": 5,
+        "code": "CHEM101",
+        "term": "2025-autumn",
+        "grade": 93
+      }
+    ]
+  },
+  {
+    "_id": 49,
+    "name": "Greta Yilmaz",
+    "email": "greta.yilmaz.49@example.com",
+    "year_group": 10,
+    "enrolled": "2025-03-05",
+    "enrollments": [
+      {
+        "course_id": 12,
+        "code": "GEOG201",
+        "term": "2026-spring",
+        "grade": 95
+      },
+      {
+        "course_id": 11,
+        "code": "GEOG101",
+        "term": "2025-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 7,
+        "code": "BIOL101",
+        "term": "2026-autumn",
+        "grade": 38
+      }
+    ]
+  },
+  {
+    "_id": 50,
+    "name": "Hiro Bergstrom",
+    "email": "hiro.bergstrom.50@example.com",
+    "year_group": 11,
+    "enrolled": "2023-10-24",
+    "enrollments": [
+      {
+        "course_id": 1,
+        "code": "MATH101",
+        "term": "2026-spring",
+        "grade": null
+      },
+      {
+        "course_id": 2,
+        "code": "MATH201",
+        "term": "2025-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 18,
+        "code": "MUSC201",
+        "term": "2025-autumn",
+        "grade": 93
+      },
+      {
+        "course_id": 6,
+        "code": "CHEM201",
+        "term": "2025-autumn",
+        "grade": null
+      },
+      {
+        "course_id": 9,
+        "code": "HIST101",
+        "term": "2026-autumn",
+        "grade": 67
+      },
+      {
+        "course_id": 20,
+        "code": "COMP201",
+        "term": "2026-autumn",
+        "grade": 49
+      }
+    ]
+  }
+]

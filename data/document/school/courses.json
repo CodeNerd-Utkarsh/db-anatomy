@@ -1,0 +1,142 @@
+[
+  {
+    "_id": 1,
+    "code": "MATH101",
+    "title": "Mathematics I",
+    "credits": 10,
+    "teacher": "Nadia Nakamura"
+  },
+  {
+    "_id": 2,
+    "code": "MATH201",
+    "title": "Mathematics II",
+    "credits": 15,
+    "teacher": "Priya Petrov"
+  },
+  {
+    "_id": 3,
+    "code": "PHYS101",
+    "title": "Physics I",
+    "credits": 10,
+    "teacher": "Wren Nakamura"
+  },
+  {
+    "_id": 4,
+    "code": "PHYS201",
+    "title": "Physics II",
+    "credits": 15,
+    "teacher": "Chiara Nakamura"
+  },
+  {
+    "_id": 5,
+    "code": "CHEM101",
+    "title": "Chemistry I",
+    "credits": 10,
+    "teacher": "Priya Laurent"
+  },
+  {
+    "_id": 6,
+    "code": "CHEM201",
+    "title": "Chemistry II",
+    "credits": 15,
+    "teacher": "Mei Varga"
+  },
+  {
+    "_id": 7,
+    "code": "BIOL101",
+    "title": "Biology I",
+    "credits": 10,
+    "teacher": "Kavya Rossi"
+  },
+  {
+    "_id": 8,
+    "code": "BIOL201",
+    "title": "Biology II",
+    "credits": 15,
+    "teacher": "Rosa Eze"
+  },
+  {
+    "_id": 9,
+    "code": "HIST101",
+    "title": "History I",
+    "credits": 10,
+    "teacher": "Elif Haddad"
+  },
+  {
+    "_id": 10,
+    "code": "HIST201",
+    "title": "History II",
+    "credits": 15,
+    "teacher": "Kavya Jensen"
+  },
+  {
+    "_id": 11,
+    "code": "GEOG101",
+    "title": "Geography I",
+    "credits": 10,
+    "teacher": "Priya Dubois"
+  },
+  {
+    "_id": 12,
+    "code": "GEOG201",
+    "title": "Geography II",
+    "credits": 15,
+    "teacher": "Priya Okafor"
+  },
+  {
+    "_id": 13,
+    "code": "LITR101",
+    "title": "Literature I",
+    "credits": 10,
+    "teacher": "Kavya Varga"
+  },
+  {
+    "_id": 14,
+    "code": "LITR201",
+    "title": "Literature II",
+    "credits": 15,
+    "teacher": "Umar Tanaka"
+  },
+  {
+    "_id": 15,
+    "code": "ARTS101",
+    "title": "Art I",
+    "credits": 10,
+    "teacher": "Ines Quiroga"
+  },
+  {
+    "_id": 16,
+    "code": "ARTS201",
+    "title": "Art II",
+    "credits": 15,
+    "teacher": "Greta Bergstrom"
+  },
+  {
+    "_id": 17,
+    "code": "MUSC101",
+    "title": "Music I",
+    "credits": 10,
+    "teacher": "Tara Zhou"
+  },
+  {
+    "_id": 18,
+    "code": "MUSC201",
+    "title": "Music II",
+    "credits": 15,
+    "teacher": "Hiro Dubois"
+  },
+  {
+    "_id": 19,
+    "code": "COMP101",
+    "title": "Computing I",
+    "credits": 10,
+    "teacher": "Tara Jensen"
+  },
+  {
+    "_id": 20,
+    "code": "COMP201",
+    "title": "Computing II",
+    "credits": 15,
+    "teacher": "Omar Okafor"
+  }
+]

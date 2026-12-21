@@ -1,0 +1,26 @@
+{
+  "indexes": [
+    {
+      "collection": "books",
+      "fields": [
+        "year"
+      ],
+      "unique": false
+    },
+    {
+      "collection": "books",
+      "fields": [
+        "isbn"
+      ],
+      "unique": true
+    },
+    {
+      "collection": "loans",
+      "fields": [
+        "member_id"
+      ],
+      "unique": false
+    }
+  ],
+  "validators": {}
+}
