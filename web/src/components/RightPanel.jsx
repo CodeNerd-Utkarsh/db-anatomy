@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import Panel, { EmptyState } from './Panel.jsx';
 
-// Each tab: what it is called, and what it shows until real data arrives.
 const TABS = [
   { id: 'trace', label: 'Trace', empty: 'Step through what the engine did (issue #26).' },
-  { id: 'plan', label: 'Plan', empty: 'The operator tree for the last query (issue #25).' },
+  { id: 'plan', label: 'Plan', empty: 'Run a SELECT to see its operator tree.' },
   { id: 'index', label: 'Index', empty: 'How an index was used, or why not (issue #27).' },
 ];
 
-/** Right column: how the query ran. Tabs follow the WAI-ARIA tabs pattern. */
-export default function RightPanel() {
-  const [active, setActive] = useState('trace');
+/**
+ * Right column: how the query ran. Tabs follow the WAI-ARIA tabs pattern.
+ * @param {{ plan?: { id: string, op: string, detail: string, children: any[] } | null,
+ *           nodeStats?: Record<string, { rowsIn: number, rowsOut: number }> }} props
+ */
+export default function RightPanel({ plan = null, nodeStats = {} }) {
+  const [active, setActive] = useState(plan ? 'plan' : 'trace');
   const tab = TABS.find((t) => t.id === active);
 
   return (
@@ -32,8 +35,39 @@ export default function RightPanel() {
         ))}
       </div>
       <div role="tabpanel" id={`tabpanel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} className="tabpanel">
-        <EmptyState title={`No ${tab.label.toLowerCase()} yet`}>{tab.empty}</EmptyState>
+        {tab.id === 'plan' && plan ? (
+          <ol className="plan">
+            <PlanNode node={plan} stats={nodeStats} />
+          </ol>
+        ) : (
+          <EmptyState title={`No ${tab.label.toLowerCase()} yet`}>{tab.empty}</EmptyState>
+        )}
       </div>
     </Panel>
+  );
+}
+
+/** One operator and, nested under it, the operators that feed it. The full plan view is issue #25. */
+function PlanNode({ node, stats }) {
+  const s = stats[node.id];
+  return (
+    <li className="plan-node">
+      <div className="plan-op">
+        <span className="plan-name">{node.op}</span>
+        {s && (
+          <span className="plan-rows" title="rows in → rows out">
+            {s.rowsIn} → {s.rowsOut}
+          </span>
+        )}
+      </div>
+      <div className="plan-detail">{node.detail}</div>
+      {node.children.length > 0 && (
+        <ol className="plan">
+          {node.children.map((child) => (
+            <PlanNode key={child.id} node={child} stats={stats} />
+          ))}
+        </ol>
+      )}
+    </li>
   );
 }

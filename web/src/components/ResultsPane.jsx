@@ -2,18 +2,26 @@ import DataGrid from './DataGrid.jsx';
 import Panel, { EmptyState } from './Panel.jsx';
 
 /**
- * Messages from the last run, then the selected table.
+ * Messages from the last run, then either the SELECT result or the selected table.
  *
  * @param {object} props
- * @param {{ message?: string }[] | null} props.results
+ * @param {{ message?: string, columns?: { name: string, type?: string }[], rows?: unknown[][],
+ *           stats?: { examined: number, returned: number, ms: number } }[] | null} props.results
  * @param {{ message: string, line?: number, col?: number, hint?: string, constraint?: string } | null} props.error
  * @param {import('../../../engine/types.js').Table | null} props.table
  * @param {Set<number>} props.highlight
  * @param {string | null} props.database
  */
 export default function ResultsPane({ results, error, table, highlight, database }) {
+  const selected = results?.findLast((r) => r.rows) ?? null; // the last SELECT in the run
+  const messages = results?.filter((r) => r.message) ?? [];
+
+  let title = 'Results';
+  if (selected) title = 'Query result';
+  else if (table) title = `Table · ${table.name}`;
+
   return (
-    <Panel title={table ? `Table · ${table.name}` : 'Results'} className="results">
+    <Panel title={title} className="results">
       {error && (
         <div className="notice notice-error" role="alert">
           <p className="notice-title">
@@ -29,20 +37,33 @@ export default function ResultsPane({ results, error, table, highlight, database
           {error.hint && <p className="notice-hint">Hint: {error.hint}</p>}
         </div>
       )}
-      {results && !error && (
+      {!error && messages.length > 0 && (
         <div className="notice notice-ok" role="status">
-          {results.map((r, i) => (
-            <p key={i}>{r.message ?? 'Done'}</p>
+          {messages.map((r, i) => (
+            <p key={i}>{r.message}</p>
           ))}
         </div>
       )}
-      {table ? (
-        <DataGrid table={table} highlight={highlight} />
+      {!error && selected && (
+        <p className="stats" role="status">
+          <strong>{selected.stats.returned}</strong> row{selected.stats.returned === 1 ? '' : 's'} returned ·{' '}
+          <strong>{selected.stats.examined}</strong> examined · {selected.stats.ms} ms
+        </p>
+      )}
+      {!error && selected ? (
+        <DataGrid columns={selected.columns} rows={selected.rows} emptyText="No rows matched." />
+      ) : table ? (
+        <DataGrid
+          columns={table.columns}
+          rows={table.rows.map((row) => table.columns.map((c) => row[c.name]))}
+          highlight={highlight}
+          emptyText={`${table.name} has no rows yet.`}
+        />
       ) : (
         !error &&
         !results && (
-          <EmptyState title={database ? 'Pick a table in the Explorer' : 'Pick a database in the Explorer'}>
-            Its rows appear here. Writes you run are highlighted and saved to the file.
+          <EmptyState title={database ? 'Pick a table, or run a query' : 'Pick a database in the Explorer'}>
+            Rows appear here. Writes you run are highlighted and saved to the file.
           </EmptyState>
         )
       )}
