@@ -7,7 +7,7 @@ a **relational** engine whose tables live in **Excel workbooks**, and a **docume
 whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
 were filtered out, whether an index was used, and what a foreign key or a transaction rollback prevented.
 
-> **Status: planning.** Spec, delivery plan and stack ([JavaScript, Vite + React, Hono](docs/adr/0001-stack.md)) are decided. No code yet.
+> **Status: planning.** Spec, delivery plan and stack ([JavaScript, Vite + React, Hono](docs/adr/0001-stack.md)) are decided. Building M0 (foundations).
 
 ## Why
 
@@ -29,6 +29,24 @@ open yourself (a workbook in Excel, a JSON file in any editor) and makes each op
 | Indexes | Hidden `_indexes` sheet | `_meta.json` |
 
 Plain values only (text, numbers, booleans, dates, nested objects and arrays): no media, blobs or embeddings.
+
+## Getting started
+
+Needs Node 24 or later.
+
+```sh
+npm install
+npm run dev     # API on 127.0.0.1:3001 + web app on 127.0.0.1:5173 (opens the browser)
+npm test
+```
+
+| Folder | What lives there |
+| --- | --- |
+| `engine/` | The two database engines, in plain JavaScript with no file or network access |
+| `server/` | The [Hono](https://hono.dev) API that loads files and runs the engines |
+| `web/` | The [React](https://react.dev) app, built with [Vite](https://vite.dev) |
+| `data/` | Databases: `relational/*.xlsx` and `document/<name>/*.json` |
+| `test/` | [Vitest](https://vitest.dev) tests |
 
 ## Docs
 
