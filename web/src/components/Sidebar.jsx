@@ -9,7 +9,7 @@ import Panel, { EmptyState } from './Panel.jsx';
  * @param {{ name: string, count: number }[] | null} props.items  its tables or collections
  * @param {string | null} props.selectedItem
  * @param {(model: 'relational' | 'document', name: string) => void} props.onSelectDb
- * @param {(name: string) => void} props.onSelectItem
+ * @param {(name: string | null) => void} props.onSelectItem  null: the database's diagram
  */
 export default function Sidebar({ databases, selected, items, selectedItem, onSelectDb, onSelectItem }) {
   const groups = /** @type {const} */ ([
@@ -46,6 +46,16 @@ export default function Sidebar({ databases, selected, items, selectedItem, onSe
                     </button>
                     {open && items && (
                       <ul className="tree">
+                        <li>
+                          <button
+                            type="button"
+                            className="tree-item tree-leaf tree-diagram"
+                            aria-current={!selectedItem ? 'true' : undefined}
+                            onClick={() => onSelectItem(null)}
+                          >
+                            Diagram
+                          </button>
+                        </li>
                         {items.map((t) => (
                           <li key={t.name}>
                             <button

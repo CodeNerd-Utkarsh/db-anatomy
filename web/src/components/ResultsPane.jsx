@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import DataGrid from './DataGrid.jsx';
 import DocumentView from './DocumentView.jsx';
+import SchemaDiagram from './SchemaDiagram.jsx';
 import Panel, { EmptyState } from './Panel.jsx';
 
 /**
@@ -10,13 +11,22 @@ import Panel, { EmptyState } from './Panel.jsx';
  * @param {any[] | null} props.results  results of the last run, one per statement
  * @param {{ message: string, line?: number, col?: number, hint?: string, constraint?: string, completed?: any[] } | null} props.error
  * @param {{ kind: 'table', table: import('../../../engine/types.js').Table, highlight: Set<number> }
- *   | { kind: 'collection', name: string, documents: Record<string, any>[], highlight: Set<unknown> } | null} props.view
+ *   | { kind: 'collection', name: string, documents: Record<string, any>[], highlight: Set<unknown> }
+ *   | { kind: 'diagram', model: 'relational' | 'document', db: any, name: string } | null} props.view
+ * @param {(name: string) => void} [props.onOpenItem]  open a table or collection (from the diagram)
  * @param {{ kind: 'table', name: string, table: import('../../../engine/types.js').Table, marks: Map<number, string>, focus: number | null }
  *   | { kind: 'collection', name: string, documents: Record<string, any>[], marks: Map<unknown, string>, focus: unknown } | null} [props.source]
  *   the table or collection the step player is reading, with each row's state so far
  * @param {string | null} props.database
  */
-export default function ResultsPane({ results, error, view, source = null, database }) {
+export default function ResultsPane({
+  results,
+  error,
+  view,
+  source = null,
+  database,
+  onOpenItem = () => {},
+}) {
   // While the step player runs, show where it is reading (switchable back to the result).
   const [showResult, setShowResult] = useState(false);
   const watching = Boolean(source) && !showResult && !error;
@@ -30,6 +40,7 @@ export default function ResultsPane({ results, error, view, source = null, datab
   else if (shown) title = 'Query result';
   else if (view?.kind === 'table') title = `Table · ${view.table.name}`;
   else if (view?.kind === 'collection') title = `Collection · ${view.name}`;
+  else if (view?.kind === 'diagram') title = `Diagram · ${view.name}`;
 
   return (
     <Panel title={title} className="results">
@@ -129,6 +140,9 @@ export default function ResultsPane({ results, error, view, source = null, datab
       )}
       {!watching && !error && shown?.documents && (
         <DocumentView key="result" documents={shown.documents} label="Query result" />
+      )}
+      {!watching && !shown && view?.kind === 'diagram' && (
+        <SchemaDiagram model={view.model} db={view.db} onOpen={onOpenItem} />
       )}
       {!watching && !shown && view?.kind === 'table' && (
         <DataGrid
