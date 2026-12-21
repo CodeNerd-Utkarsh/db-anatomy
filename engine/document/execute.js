@@ -1,7 +1,8 @@
 // Run document queries: parse the text, then hand each operation to the module for its kind.
-// Reads (find, findOne, countDocuments) are in query.js, writes in writes.js; aggregation arrives in #20.
+// Reads (find, findOne, countDocuments) are in query.js, writes in writes.js, pipelines in aggregate.js.
 
 /** @import { DocumentDatabase } from '../types.js' */
+import { aggregate } from './aggregate.js';
 import { DocError } from './errors.js';
 import { parse } from './parser.js';
 import { read } from './query.js';
@@ -48,6 +49,8 @@ function runOne(db, operation, options) {
     case 'deleteOne':
     case 'deleteMany':
       return write(db, operation);
+    case 'aggregate':
+      return aggregate(db, operation, options);
     default:
       throw new DocError(`${operation.op}() is not supported yet`, {
         code: 'unsupported',
