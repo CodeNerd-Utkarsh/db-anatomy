@@ -12,40 +12,32 @@ import { SqlError } from './errors.js';
 import { BTree } from './btree.js';
 import { compare, evaluate } from './expressions.js';
 import { formatExpr } from './format.js';
+import { StepRecorder } from '../trace.js';
 import { planSelect, resolveColumn } from './planner.js';
 
-export const TRACE_LIMIT = 5000; // NFR-PERF: keep step-through watchable
-
 /**
+ * @import { NodeStats, PlanTree, Stats, TraceStep } from '../trace.js'
  * @typedef {{ rows: Record<string, Row>, refs: Record<string, { table: string, row: number }> }} Tuple
- * @typedef {{ table: string, row: number }} RowRef
- * @typedef {{ node: string, kind: 'read' | 'emit' | 'discard' | 'seek', ref?: RowRef, path?: string[], leaves?: string[], refs?: (RowRef | null)[], reason?: string }} TraceStep
- *   refs: for joins and groups, every row involved (null = the missing side of a LEFT JOIN)
- *   path, leaves: for an index seek, the B+ tree nodes walked down, then along
- * @typedef {{ id: string, op: string, detail: string, children: PlanTree[] }} PlanTree  the plan as plain data
- * @typedef {{ rowsIn: number, rowsOut: number, comparisons?: number, seek?: { path: string[], leaves: string[], height: number } }} NodeStats
- *   comparisons: work done by a join; seek: B+ tree nodes an index seek visited
- * @typedef {{ examined: number, returned: number, ms: number, nodes: Record<string, NodeStats> }} Stats
  * @typedef {object} SelectResult
  * @property {{ name: string, type?: string }[]} columns
  * @property {Value[][]} rows
  * @property {PlanTree} plan
  * @property {Stats} stats
- * @property {TraceStep[]} [trace]
- * @property {boolean} [traceTruncated]
+ * @property {TraceStep[]} [steps]   with { trace: true }
+ * @property {boolean} [truncated]   with { trace: true }: steps stopped at the limit
  */
 
 /**
  * Plan and run a SELECT.
  * @param {RelationalDatabase} db
  * @param {AST.Select} stmt
- * @param {import('./planner.js').PlanOptions & { trace?: boolean }} [options]
+ * @param {import('./planner.js').PlanOptions & { trace?: boolean, traceLimit?: number }} [options]
  * @returns {SelectResult}
  */
 export function select(db, stmt, options = {}) {
   const started = performance.now();
   const { plan, bindings, columns } = planSelect(db, stmt, options);
-  const ctx = createContext(bindings, options.trace);
+  const ctx = createContext(bindings, options.trace ? new StepRecorder(options.traceLimit) : null);
 
   const output = run(plan, ctx);
 
@@ -57,18 +49,20 @@ export function select(db, stmt, options = {}) {
     stats: {
       examined: ctx.examined,
       returned: output.length,
+      indexUsed: indexUsed(plan),
       ms: round(performance.now() - started),
       nodes: ctx.nodes,
     },
   };
-  if (ctx.trace) {
-    result.trace = ctx.trace;
-    if (ctx.truncated) result.traceTruncated = true;
+  if (ctx.recorder) {
+    result.steps = ctx.recorder.steps;
+    result.truncated = ctx.recorder.truncated;
   }
   return result;
 }
 
-function createContext(bindings, trace) {
+/** @param {Binding[]} bindings @param {StepRecorder | null} recorder */
+function createContext(bindings, recorder) {
   return {
     bindings,
     examined: 0,
@@ -77,14 +71,10 @@ function createContext(bindings, trace) {
     comparisons: 0,
     /** @type {Record<string, NodeStats['seek']>} */
     seeks: {},
-    /** @type {TraceStep[] | null} */
-    trace: trace ? [] : null,
-    truncated: false,
+    recorder,
     /** @param {TraceStep} step */
     step(step) {
-      if (!this.trace) return;
-      if (this.trace.length >= TRACE_LIMIT) this.truncated = true;
-      else this.trace.push(step);
+      recorder?.add(step);
     },
   };
 }
@@ -344,9 +334,16 @@ const operators = {
   },
 
   /** Skip OFFSET rows, then keep at most LIMIT. */
-  Limit(node, rows) {
+  Limit(node, rows, ctx) {
     const start = node.offset ?? 0;
-    return rows.slice(start, node.limit === null ? undefined : start + node.limit);
+    const end = node.limit === null ? rows.length : start + node.limit;
+    rows.forEach((row, i) => {
+      if (i < start)
+        ctx.step({ node: node.id, kind: 'discard', ref: refOf(row.tuple), reason: 'skipped by OFFSET' });
+      else if (i >= end)
+        ctx.step({ node: node.id, kind: 'discard', ref: refOf(row.tuple), reason: 'past LIMIT' });
+    });
+    return rows.slice(start, end);
   },
 };
 
@@ -412,6 +409,16 @@ function treeFor(table, columns) {
   if (!perTable) trees.set(table.rows, (perTable = new Map()));
   if (!perTable.has(key)) perTable.set(key, BTree.build(table.rows, columns));
   return perTable.get(key);
+}
+
+/** The first index the plan reads through, if any. */
+function indexUsed(node) {
+  if (node.op === 'IndexSeek') return node.index.name;
+  for (const child of node.children) {
+    const name = indexUsed(child);
+    if (name) return name;
+  }
+  return null;
 }
 
 const round = (ms) => Math.round(ms * 100) / 100;

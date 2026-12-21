@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "engine": "relational",
+  "query": "SELECT 1 + 1 AS two, UPPER('x') AS up",
+  "plan": {
+    "id": "n1",
+    "op": "Project",
+    "detail": "two, up",
+    "children": [
+      {
+        "id": "n2",
+        "op": "SingleRow",
+        "detail": "no FROM: one empty row",
+        "children": []
+      }
+    ]
+  },
+  "truncated": false,
+  "stats": {
+    "examined": 0,
+    "returned": 1,
+    "indexUsed": null,
+    "ms": 0,
+    "nodes": {
+      "n2": {
+        "rowsIn": 1,
+        "rowsOut": 1
+      },
+      "n1": {
+        "rowsIn": 1,
+        "rowsOut": 1
+      }
+    }
+  },
+  "steps": []
+}

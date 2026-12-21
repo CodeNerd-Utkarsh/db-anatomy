@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "engine": "relational",
+  "query": "SELECT title FROM books WHERE id = 42",
+  "plan": {
+    "id": "n1",
+    "op": "Project",
+    "detail": "title",
+    "children": [
+      {
+        "id": "n2",
+        "op": "Filter",
+        "detail": "id = 42",
+        "children": [
+          {
+            "id": "n3",
+            "op": "IndexSeek",
+            "detail": "books using books_pkey (id = 42)",
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "truncated": false,
+  "stats": {
+    "examined": 1,
+    "returned": 1,
+    "indexUsed": "books_pkey",
+    "ms": 0,
+    "nodes": {
+      "n3": {
+        "rowsIn": 1,
+        "rowsOut": 1,
+        "seek": {
+          "path": [
+            "b27",
+            "b26",
+            "b21",
+            "b19"
+          ],
+          "leaves": [
+            "b19",
+            "b20"
+          ],
+          "height": 4
+        }
+      },
+      "n2": {
+        "rowsIn": 1,
+        "rowsOut": 1
+      },
+      "n1": {
+        "rowsIn": 1,
+        "rowsOut": 1
+      }
+    }
+  },
+  "steps": [
+    {"node":"n3","kind":"seek","path":["b27","b26","b21","b19"],"leaves":["b19","b20"]},
+    {"node":"n3","kind":"read","ref":{"table":"books","row":41}},
+    {"node":"n2","kind":"emit","ref":{"table":"books","row":41}}
+  ]
+}

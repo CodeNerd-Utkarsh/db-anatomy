@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "engine": "relational",
+  "query": "SELECT id, title FROM books WHERE year BETWEEN 1990 AND 1995",
+  "plan": {
+    "id": "n1",
+    "op": "Project",
+    "detail": "id, title",
+    "children": [
+      {
+        "id": "n2",
+        "op": "Filter",
+        "detail": "year BETWEEN 1990 AND 1995",
+        "children": [
+          {
+            "id": "n3",
+            "op": "IndexSeek",
+            "detail": "books using idx_books_year (year >= 1990 and <= 1995)",
+            "children": []
+          }
+        ]
+      }
+    ]
+  },
+  "truncated": false,
+  "stats": {
+    "examined": 4,
+    "returned": 4,
+    "indexUsed": "idx_books_year",
+    "ms": 0,
+    "nodes": {
+      "n3": {
+        "rowsIn": 4,
+        "rowsOut": 4,
+        "seek": {
+          "path": [
+            "b9",
+            "b8",
+            "b6"
+          ],
+          "leaves": [
+            "b6",
+            "b4"
+          ],
+          "height": 3
+        }
+      },
+      "n2": {
+        "rowsIn": 4,
+        "rowsOut": 4
+      },
+      "n1": {
+        "rowsIn": 4,
+        "rowsOut": 4
+      }
+    }
+  },
+  "steps": [
+    {"node":"n3","kind":"seek","path":["b9","b8","b6"],"leaves":["b6","b4"]},
+    {"node":"n3","kind":"read","ref":{"table":"books","row":10}},
+    {"node":"n3","kind":"read","ref":{"table":"books","row":51}},
+    {"node":"n3","kind":"read","ref":{"table":"books","row":8}},
+    {"node":"n3","kind":"read","ref":{"table":"books","row":9}},
+    {"node":"n2","kind":"emit","ref":{"table":"books","row":10}},
+    {"node":"n2","kind":"emit","ref":{"table":"books","row":51}},
+    {"node":"n2","kind":"emit","ref":{"table":"books","row":8}},
+    {"node":"n2","kind":"emit","ref":{"table":"books","row":9}}
+  ]
+}

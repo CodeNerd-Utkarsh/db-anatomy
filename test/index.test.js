@@ -89,7 +89,7 @@ describe('the planner uses an index when WHERE matches its leading column', () =
     const seek = r.stats.nodes[access(r.plan).id].seek;
     expect(seek.path).toHaveLength(seek.height);
     expect(seek.leaves.length).toBeGreaterThanOrEqual(1);
-    const trace = q('SELECT id FROM books WHERE year = 1999', { trace: true }).trace;
+    const trace = q('SELECT id FROM books WHERE year = 1999', { trace: true }).trace.steps;
     expect(trace[0]).toMatchObject({ kind: 'seek', path: seek.path });
   });
 

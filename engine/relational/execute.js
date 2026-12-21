@@ -8,6 +8,7 @@ import { SqlError } from './errors.js';
 import { explain } from './explain.js';
 import { parse } from './parser.js';
 import { select } from './query.js';
+import { TRACE_VERSION } from '../trace.js';
 import { insert, remove, update } from './writes.js';
 
 /**
@@ -18,24 +19,41 @@ import { insert, remove, update } from './writes.js';
  * @property {import('./writes.js').Change[]} [changes]  before/after of each written row (for the diff view)
  * @property {{ name: string, type?: string }[]} [columns]  SELECT: output columns
  * @property {import('../types.js').Value[][]} [rows]       SELECT: output rows
- * @property {import('./query.js').PlanTree} [plan]   SELECT: the plan tree
- * @property {import('./query.js').Stats} [stats]      SELECT: rows examined and returned, time
- * @property {import('./query.js').TraceStep[]} [trace]  SELECT with { trace: true }: step-by-step events
- * @property {boolean} [traceTruncated]  the trace hit its size limit
+ * @property {import('../trace.js').PlanTree} [plan]   SELECT: the plan tree
+ * @property {import('../trace.js').Stats} [stats]      SELECT: rows examined and returned, time
+ * @property {import('../trace.js').Trace} [trace]      SELECT with { trace: true }: the step-by-step record
  * @property {boolean} [explain]  EXPLAIN: the plan only, nothing ran (rows are the plan as text)
+ */
+
+/**
+ * @typedef {import('./planner.js').PlanOptions & { trace?: boolean, traceLimit?: number, query?: string }} Options
+ *   trace: record a trace for SELECTs; traceLimit: most steps to keep; query: the statement's SQL, for the trace
  */
 
 /**
  * Execute one statement. Changes `db` in place.
  * @param {RelationalDatabase} db
  * @param {AST.Statement} stmt
- * @param {import('./planner.js').PlanOptions & { trace?: boolean }} [options]
+ * @param {Options} [options]
  * @returns {Result}
  */
 export function execute(db, stmt, options = {}) {
   switch (stmt.type) {
-    case 'select':
-      return { ...select(db, stmt, options), changed: false };
+    case 'select': {
+      const { steps, truncated, ...result } = select(db, stmt, options);
+      if (!steps) return { ...result, changed: false };
+      /** @type {import('../trace.js').Trace} */
+      const trace = {
+        version: TRACE_VERSION,
+        engine: 'relational',
+        query: options.query ?? '',
+        plan: result.plan,
+        steps,
+        truncated,
+        stats: result.stats,
+      };
+      return { ...result, trace, changed: false };
+    }
     case 'explain':
       return { ...explain(db, stmt, options), changed: false };
     case 'createTable':
@@ -68,11 +86,17 @@ export function execute(db, stmt, options = {}) {
  * Parse and run SQL text (one or more statements). Stops at the first error.
  * @param {RelationalDatabase} db
  * @param {string} sql
- * @param {import('./planner.js').PlanOptions & { trace?: boolean }} [options]
+ * @param {Options} [options]
  * @returns {Result[]}
  */
 export function run(db, sql, options = {}) {
-  return parse(sql).map((stmt) => execute(db, stmt, options));
+  const statements = parse(sql);
+  return statements.map((stmt, i) => {
+    // Each statement's own text, for its trace: from where it starts to where the next one does.
+    const end = statements[i + 1]?.pos.offset ?? sql.length;
+    const query = sql.slice(stmt.pos.offset, end).trim().replace(/;$/, '').trim();
+    return execute(db, stmt, { ...options, query });
+  });
 }
 
 /** For IF EXISTS statements, which may change nothing. */

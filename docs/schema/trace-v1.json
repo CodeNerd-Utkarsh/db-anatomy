@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/CodeNerd-Utkarsh/db-anatomy/docs/schema/trace-v1.json",
+  "title": "DB Anatomy trace, version 1",
+  "description": "What an engine did for one query: the plan, an ordered list of step events to replay, and stats. Shared by the relational and document engines (spec §6). See engine/trace.js.",
+  "type": "object",
+  "required": ["version", "engine", "query", "plan", "steps", "truncated", "stats"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "engine": { "enum": ["relational", "document"] },
+    "query": { "type": "string", "description": "The statement's source text." },
+    "plan": { "$ref": "#/$defs/planNode" },
+    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+    "truncated": {
+      "type": "boolean",
+      "description": "True when steps stopped at the limit. The query itself still ran to the end, and stats are complete."
+    },
+    "stats": { "$ref": "#/$defs/stats" }
+  },
+  "$defs": {
+    "nodeId": {
+      "type": "string",
+      "pattern": "^n[1-9][0-9]*$",
+      "description": "n1 is the root; ids count down the tree."
+    },
+    "planNode": {
+      "type": "object",
+      "required": ["id", "op", "detail", "children"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/nodeId" },
+        "op": {
+          "type": "string",
+          "description": "Operator name, e.g. TableScan, IndexSeek, Filter, NestedLoopJoin, HashJoin, Aggregate, Sort, Project, Distinct, Limit, SingleRow."
+        },
+        "detail": { "type": "string", "description": "One line for display." },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/planNode" } }
+      }
+    },
+    "rowRef": {
+      "type": "object",
+      "required": ["table", "row"],
+      "additionalProperties": false,
+      "properties": {
+        "table": { "type": "string" },
+        "row": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based position in the table (Excel row = row + 2)."
+        }
+      }
+    },
+    "docRef": {
+      "type": "object",
+      "required": ["collection", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "collection": { "type": "string" },
+        "id": { "description": "The document's _id." }
+      }
+    },
+    "ref": { "oneOf": [{ "$ref": "#/$defs/rowRef" }, { "$ref": "#/$defs/docRef" }] },
+    "step": {
+      "type": "object",
+      "required": ["node", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "node": { "$ref": "#/$defs/nodeId" },
+        "kind": {
+          "enum": ["read", "emit", "discard", "seek"],
+          "description": "read: taken from storage. emit: passed up to the parent. discard: dropped (see reason). seek: an index lookup walked its tree."
+        },
+        "ref": { "$ref": "#/$defs/ref" },
+        "refs": {
+          "type": "array",
+          "items": { "oneOf": [{ "$ref": "#/$defs/ref" }, { "type": "null" }] },
+          "description": "Several rows at once: a joined pair, or a group. null is the missing side of a LEFT JOIN."
+        },
+        "reason": { "type": "string" },
+        "path": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "seek: index nodes from the root down."
+        },
+        "leaves": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "seek: leaves walked along."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "seek" } } },
+          "then": { "required": ["path", "leaves"] }
+        },
+        { "if": { "properties": { "kind": { "const": "read" } } }, "then": { "required": ["ref"] } },
+        { "if": { "properties": { "kind": { "const": "discard" } } }, "then": { "required": ["reason"] } }
+      ]
+    },
+    "stats": {
+      "type": "object",
+      "required": ["examined", "returned", "indexUsed", "ms", "nodes"],
+      "additionalProperties": false,
+      "properties": {
+        "examined": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rows or documents read from storage."
+        },
+        "returned": { "type": "integer", "minimum": 0 },
+        "indexUsed": { "type": ["string", "null"] },
+        "ms": { "type": "number", "minimum": 0 },
+        "nodes": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/nodeId" },
+          "additionalProperties": {
+            "type": "object",
+            "required": ["rowsIn", "rowsOut"],
+            "additionalProperties": false,
+            "properties": {
+              "rowsIn": { "type": "integer", "minimum": 0 },
+              "rowsOut": { "type": "integer", "minimum": 0 },
+              "comparisons": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Joins: pairs compared, or hash inserts plus probes."
+              },
+              "seek": {
+                "type": "object",
+                "required": ["path", "leaves", "height"],
+                "additionalProperties": false,
+                "properties": {
+                  "path": { "type": "array", "items": { "type": "string" } },
+                  "leaves": { "type": "array", "items": { "type": "string" } },
+                  "height": { "type": "integer", "minimum": 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

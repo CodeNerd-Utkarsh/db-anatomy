@@ -7,7 +7,7 @@
 
 /** @import * as AST from './ast.js' */
 /** @import { RelationalDatabase } from '../types.js' */
-/** @import { PlanTree } from './query.js' */
+/** @import { PlanTree } from '../trace.js' */
 import { accessPath } from './access.js';
 import { formatExpr } from './format.js';
 import { bindingFor, numberNodes, planSelect } from './planner.js';
