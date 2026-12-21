@@ -26,7 +26,7 @@ export class SqlError extends Error {
    * `row` is the index into table.rows (0-based) of the offending row.
    * @param {string} message
    * @param {{
-   *   code: 'no-table' | 'no-column' | 'exists' | 'constraint' | 'type' | 'invalid' | 'unsupported',
+   *   code: 'no-table' | 'no-column' | 'exists' | 'constraint' | 'type' | 'invalid' | 'unsupported' | 'transaction' | 'aborted',
    *   pos?: { line: number, col: number, offset: number },
    *   table?: string,
    *   column?: string,
