@@ -151,7 +151,7 @@ export default function App() {
           ? await runDocumentQuery(selected.name, query)
           : await runQuery(selected.name, query);
       setResults(response.results);
-      if (model === 'relational') setTransaction(response.transaction ?? null);
+      setTransaction(response.transaction ?? null);
       const written = response.results.flatMap((r) => r.changes ?? []);
       setChanges(written);
       const fresh = await load(model, selected.name); // re-read the saved files
@@ -163,7 +163,7 @@ export default function App() {
     } catch (e) {
       setResults(null);
       setError(e.details?.message ? e.details : { message: e.message });
-      if (model === 'relational') setTransaction(e.body?.transaction ?? null);
+      setTransaction(e.body?.transaction ?? null);
       setChanges(e.details?.completed ?? []);
       // A failed multi-document write may still have saved its first documents: reload to show them.
       if (e.details?.completed?.length) setDb(await load(model, selected.name));
@@ -314,7 +314,8 @@ export default function App() {
             source={source}
             database={selected?.name ?? null}
             changedOnDisk={changedOnDisk}
-            transaction={model === 'relational' ? transaction : null}
+            transaction={transaction}
+            model={model}
             onRunSql={runText}
             onReload={reload}
           />

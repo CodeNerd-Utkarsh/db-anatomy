@@ -1,4 +1,4 @@
-import { undoText } from '../txn/undo.js';
+import { TXN_COMMANDS, undoText } from '../txn/undo.js';
 import { EmptyState } from './Panel.jsx';
 
 const KIND_LABEL = {
@@ -13,8 +13,8 @@ const KIND_LABEL = {
 };
 
 const STATUS = {
-  active: 'Open: nothing is saved until COMMIT',
-  aborted: 'Aborted: an error stopped it. ROLLBACK to end it',
+  active: 'Open: nothing is saved until it commits',
+  aborted: 'Aborted: an error stopped it. Roll it back to end it',
   committed: 'Committed: its changes are in the file',
   'rolled back': 'Rolled back: the file was never touched',
 };
@@ -27,8 +27,23 @@ const STATUS = {
  * @param {import('../../../engine/relational/transaction.js').TransactionView | null} props.transaction
  * @param {(sql: string) => void} [props.onRun]  run COMMIT or ROLLBACK
  * @param {boolean} [props.busy]
+ * @param {'relational' | 'document' | null} [props.model]
  */
-export default function TransactionView({ transaction, onRun = () => {}, busy = false }) {
+export default function TransactionView({
+  transaction,
+  onRun = () => {},
+  busy = false,
+  model = 'relational',
+}) {
+  const commands = TXN_COMMANDS[model ?? 'relational'];
+  if (!transaction && model === 'document')
+    return (
+      <EmptyState title="No transaction yet">
+        One document's write is atomic; a write over many documents is not. Run{' '}
+        <code>session.startTransaction()</code> to make several writes all or nothing, then{' '}
+        <code>session.commitTransaction()</code> or <code>session.abortTransaction()</code>.
+      </EmptyState>
+    );
   if (!transaction)
     return (
       <EmptyState title="No transaction yet">
@@ -48,12 +63,12 @@ export default function TransactionView({ transaction, onRun = () => {}, busy = 
             type="button"
             className="button button-primary"
             disabled={busy || transaction.status === 'aborted'}
-            onClick={() => onRun('COMMIT')}
+            onClick={() => onRun(commands.commit)}
           >
-            COMMIT
+            Commit
           </button>
-          <button type="button" className="button" disabled={busy} onClick={() => onRun('ROLLBACK')}>
-            ROLLBACK
+          <button type="button" className="button" disabled={busy} onClick={() => onRun(commands.abort)}>
+            {model === 'document' ? 'Abort' : 'Rollback'}
           </button>
         </div>
       )}

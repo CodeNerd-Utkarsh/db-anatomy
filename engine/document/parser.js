@@ -125,6 +125,9 @@ export const STAGES = [
   '$count',
 ];
 
+/** Transaction control on the (simulated) session. */
+export const SESSION_METHODS = ['startTransaction', 'commitTransaction', 'abortTransaction'];
+
 /** Methods on a collection, and the calls that may follow them (cursor methods). */
 export const METHODS = {
   find: ['sort', 'limit', 'skip', 'explain'],
@@ -198,9 +201,10 @@ class Parser {
     return this.next();
   }
 
-  /** db.<collection>.<method>(args)[.<cursor method>(args)…] */
+  /** db.<collection>.<method>(args)[.<cursor method>(args)…], or session.<method>() */
   statement() {
     const start = this.peek();
+    if (start.type === 'word' && start.value === 'session') return this.sessionCall();
     if (start.type !== 'word' || start.value !== 'db') {
       throw new QuerySyntaxError(
         `Expected db but found ${describe(start)}`,
@@ -232,6 +236,22 @@ class Parser {
     const end = this.peek().pos.offset;
     const source = this.text.slice(start.pos.offset, end).trim();
     return this.build(method, collection.value, args, chain, start.pos, source);
+  }
+
+  /**
+   * session.startTransaction() / commitTransaction() / abortTransaction() (FR-TXN-3), as in
+   * mongosh, simplified: there is one session per database, and db.… writes use it while a
+   * transaction is open (no session.getDatabase() needed).
+   */
+  sessionCall() {
+    const start = this.next();
+    this.expect('.', '"." after session');
+    const method = this.word('a session method');
+    if (!SESSION_METHODS.includes(method.value)) throw unknown('session method', method, SESSION_METHODS);
+    this.expect('(', `"(" after ${method.value}`);
+    this.expect(')', '")"', `${method.value}() takes no arguments here`);
+    const source = this.text.slice(start.pos.offset, this.peek().pos.offset).trim();
+    return { op: method.value, collection: '', args: {}, pos: start.pos, source };
   }
 
   /** A collection name: books, or db['order items'] style is not supported; names follow file rules. */

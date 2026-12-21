@@ -2,6 +2,7 @@ import { useState } from 'react';
 import CostBar from './CostBar.jsx';
 import DataGrid from './DataGrid.jsx';
 import DiffView from './DiffView.jsx';
+import { TXN_COMMANDS } from '../txn/undo.js';
 import DocumentView from './DocumentView.jsx';
 import SchemaDiagram from './SchemaDiagram.jsx';
 import Panel, { EmptyState } from './Panel.jsx';
@@ -23,7 +24,8 @@ import Panel, { EmptyState } from './Panel.jsx';
  * @param {string | null} props.database
  * @param {boolean} [props.changedOnDisk]  its files were saved outside DB Anatomy since they were loaded
  * @param {() => void} [props.onReload]
- * @param {any} [props.transaction]  the relational transaction, open or just ended
+ * @param {any} [props.transaction]  the transaction, open or just ended
+ * @param {'relational' | 'document' | null} [props.model]
  * @param {(sql: string) => void} [props.onRunSql]
  */
 export default function ResultsPane({
@@ -37,7 +39,9 @@ export default function ResultsPane({
   onReload = () => {},
   transaction = null,
   onRunSql = () => {},
+  model = null,
 }) {
+  const commands = TXN_COMMANDS[model ?? 'relational'];
   const txnOpen = transaction?.status === 'active' || transaction?.status === 'aborted';
   // Choices that belong to one run; a new run starts from the defaults.
   const [choice, setChoice] = useState({ results: null, showResult: false, tab: 'changes' });
@@ -87,12 +91,12 @@ export default function ResultsPane({
               type="button"
               className="button button-primary"
               disabled={transaction.status === 'aborted'}
-              onClick={() => onRunSql('COMMIT')}
+              onClick={() => onRunSql(commands.commit)}
             >
-              COMMIT
+              Commit
             </button>
-            <button type="button" className="button" onClick={() => onRunSql('ROLLBACK')}>
-              ROLLBACK
+            <button type="button" className="button" onClick={() => onRunSql(commands.abort)}>
+              {model === 'document' ? 'Abort' : 'Rollback'}
             </button>
           </span>
         </div>

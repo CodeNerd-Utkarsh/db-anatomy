@@ -3,7 +3,7 @@
 import { join } from 'node:path';
 import { Hono } from 'hono';
 import { DocError, QuerySyntaxError } from '../engine/document/errors.js';
-import { run as runDocument } from '../engine/document/execute.js';
+import { createDocSession, docTransactionOf, runDocuments } from '../engine/document/session.js';
 import { shapeOf } from '../engine/document/shape.js';
 import { ENGINES } from '../engine/index.js';
 import { SqlError, SqlSyntaxError } from '../engine/relational/errors.js';
@@ -30,6 +30,13 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   // Kept in memory only: restarting the server rolls open transactions back.
   /** @type {Map<string, import('../engine/relational/transaction.js').Session>} */
   const sessions = new Map();
+  /** @type {Map<string, import('../engine/document/session.js').DocSession>} */
+  const docSessions = new Map();
+  const docSessionOf = (/** @type {string} */ name) => {
+    const key = name.toLowerCase();
+    if (!docSessions.has(key)) docSessions.set(key, createDocSession());
+    return /** @type {import('../engine/document/session.js').DocSession} */ (docSessions.get(key));
+  };
   const sessionOf = (/** @type {string} */ name) => {
     const key = name.toLowerCase();
     if (!sessions.has(key)) sessions.set(key, createSession());
@@ -121,24 +128,27 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     const { db, diagnostics, generatedIds } = await store.loadDocument(c.req.param('name'));
     let { version } = await store.status('document', db.name);
     if (generatedIds > 0) version = await store.saveDocument(db);
-    return c.json({ ...db, diagnostics, version });
+    // While a transaction is open, its working copy is shown (FR-TXN-3).
+    const session = docSessionOf(db.name);
+    const shown = session.txn ? { ...session.txn.working, name: db.name } : db;
+    return c.json({ ...shown, diagnostics, version, transaction: docTransactionOf(session) });
   });
 
   // Run a document query. Unlike SQL, a failing multi-document write keeps the documents it already
-  // changed (MongoDB has no statement-level rollback), so those are saved before the error is returned.
+  // changed (MongoDB has no statement-level rollback), so those are saved before the error is
+  // returned, unless a transaction is open (FR-TXN-3): then nothing is saved until it commits.
   api.post('/document/:name/query', async (c) => {
     const { query, trace, index } = await documentBody(c);
-    const { db } = await store.loadDocument(c.req.param('name'));
-    let results;
+    const name = c.req.param('name');
+    const { db } = await store.loadDocument(name);
     try {
-      results = runDocument(db, query, { trace, index });
+      const { results, save, transaction } = runDocuments(db, docSessionOf(name), query, { trace, index });
+      const version = save ? await store.saveDocument(save) : undefined;
+      return c.json({ results, version, transaction });
     } catch (error) {
-      if (error instanceof DocError && error.changed) error.version = await store.saveDocument(db);
+      if (error.save) error.version = await store.saveDocument(error.save);
       throw error;
     }
-    let version;
-    if (results.some((r) => r.changed)) version = await store.saveDocument(db);
-    return c.json({ results, version });
   });
 
   // FR-DOC-7: the inferred shape of every collection: field paths, their types, and how common they are.
@@ -238,9 +248,8 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
       );
     }
     if (error instanceof DocError) {
-      const { message, code, pos, hint, collection, completed, results, version } = /** @type {any} */ (
-        error
-      );
+      const { message, code, pos, hint, collection, completed, results, version, transaction } =
+        /** @type {any} */ (error);
       return c.json(
         {
           error: {
@@ -256,6 +265,7 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
           },
           results,
           version,
+          transaction,
         },
         400,
       );
