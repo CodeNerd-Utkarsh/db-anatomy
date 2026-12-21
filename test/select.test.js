@@ -176,7 +176,6 @@ describe('errors', () => {
     ['SELECT id FROM books ORDER BY 9', 'ORDER BY 9: there are 1 columns'],
     ['SELECT *', 'SELECT * needs a FROM clause'],
     ['SELECT id FROM books WHERE COUNT(*) > 1', 'COUNT() can only be used in SELECT or HAVING'],
-    ['SELECT COUNT(*) FROM books', 'Joins, GROUP BY and aggregates are not supported yet'],
   ])('%s → %s', (sql, message) => {
     expect(sqlError(db, sql).message).toBe(message);
   });

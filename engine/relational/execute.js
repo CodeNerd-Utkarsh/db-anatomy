@@ -27,7 +27,7 @@ import { insert, remove, update } from './writes.js';
  * Execute one statement. Changes `db` in place.
  * @param {RelationalDatabase} db
  * @param {AST.Statement} stmt
- * @param {{ trace?: boolean }} [options]
+ * @param {{ trace?: boolean, join?: 'auto' | 'nested' | 'hash' }} [options]
  * @returns {Result}
  */
 export function execute(db, stmt, options = {}) {
@@ -64,7 +64,7 @@ export function execute(db, stmt, options = {}) {
  * Parse and run SQL text (one or more statements). Stops at the first error.
  * @param {RelationalDatabase} db
  * @param {string} sql
- * @param {{ trace?: boolean }} [options]
+ * @param {{ trace?: boolean, join?: 'auto' | 'nested' | 'hash' }} [options]
  * @returns {Result[]}
  */
 export function run(db, sql, options = {}) {
