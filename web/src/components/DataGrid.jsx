@@ -13,10 +13,20 @@ const OVERSCAN = 12; // extra rows above and below the visible ones, so fast scr
  * @param {{ name: string, type?: string, pk?: boolean, fk?: { table: string, column: string } }[]} props.columns
  * @param {unknown[][]} props.rows  one array of values per row, in column order
  * @param {Set<number>} [props.highlight]  indexes of rows to highlight (just written)
+ * @param {Map<number, string>} [props.marks]  extra class per row index (the step player's row states)
+ * @param {number | null} [props.focus]  a row to keep scrolled into view (the player's current row)
  * @param {string} [props.emptyText]
  * @param {string} [props.label]  accessible name for the table
  */
-export default function DataGrid({ columns, rows, highlight = new Set(), emptyText = 'No rows.', label }) {
+export default function DataGrid({
+  columns,
+  rows,
+  highlight = new Set(),
+  marks = null,
+  focus = null,
+  emptyText = 'No rows.',
+  label,
+}) {
   const wrapRef = useRef(/** @type {HTMLDivElement | null} */ (null));
   const firstRowRef = useRef(/** @type {HTMLTableRowElement | null} */ (null));
   const [view, setView] = useState({ top: 0, height: 800 });
@@ -47,6 +57,17 @@ export default function DataGrid({ columns, rows, highlight = new Set(), emptyTe
     const h = firstRowRef.current?.getBoundingClientRect().height;
     if (h && Math.abs(h - rowHeight) > 0.5) setRowHeight(h);
   }, [rows, rowHeight]);
+
+  // Bring the focused row into view (instantly: no smooth scrolling, which also suits reduced motion).
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || focus === null) return;
+    const header = el.querySelector('thead')?.getBoundingClientRect().height ?? 0;
+    const top = focus * rowHeight;
+    if (top < el.scrollTop || top + rowHeight > el.scrollTop + el.clientHeight - header) {
+      el.scrollTop = Math.max(0, top - el.clientHeight / 3);
+    }
+  }, [focus, rowHeight]);
 
   const start = Math.max(0, Math.floor(view.top / rowHeight) - OVERSCAN);
   const end = Math.min(rows.length, Math.ceil((view.top + view.height) / rowHeight) + OVERSCAN);
@@ -90,7 +111,12 @@ export default function DataGrid({ columns, rows, highlight = new Set(), emptyTe
                 key={i}
                 ref={k === 0 ? firstRowRef : undefined}
                 aria-rowindex={i + 2}
-                className={highlight.has(i) ? 'grid-row-changed' : undefined}
+                className={
+                  [highlight.has(i) && 'grid-row-changed', marks?.get(i), focus === i && 'row-current']
+                    .filter(Boolean)
+                    .join(' ') || undefined
+                }
+                aria-current={focus === i ? 'true' : undefined}
               >
                 <td className="grid-rownum">{i + 1}</td>
                 {row.map((value, j) => (

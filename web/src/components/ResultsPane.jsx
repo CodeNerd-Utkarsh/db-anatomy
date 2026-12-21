@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import DataGrid from './DataGrid.jsx';
 import DocumentView from './DocumentView.jsx';
 import Panel, { EmptyState } from './Panel.jsx';
@@ -10,15 +11,22 @@ import Panel, { EmptyState } from './Panel.jsx';
  * @param {{ message: string, line?: number, col?: number, hint?: string, constraint?: string, completed?: any[] } | null} props.error
  * @param {{ kind: 'table', table: import('../../../engine/types.js').Table, highlight: Set<number> }
  *   | { kind: 'collection', name: string, documents: Record<string, any>[], highlight: Set<unknown> } | null} props.view
+ * @param {{ kind: 'table', name: string, table: import('../../../engine/types.js').Table, marks: Map<number, string>, focus: number | null }
+ *   | { kind: 'collection', name: string, documents: Record<string, any>[], marks: Map<unknown, string>, focus: unknown } | null} [props.source]
+ *   the table or collection the step player is reading, with each row's state so far
  * @param {string | null} props.database
  */
-export default function ResultsPane({ results, error, view, database }) {
+export default function ResultsPane({ results, error, view, source = null, database }) {
+  // While the step player runs, show where it is reading (switchable back to the result).
+  const [showResult, setShowResult] = useState(false);
+  const watching = Boolean(source) && !showResult && !error;
   // The last statement that returned rows, documents or a plan is the one shown.
   const shown = results?.findLast((r) => r.rows || r.documents || r.explain) ?? null;
   const messages = results?.filter((r) => r.message || r.count !== undefined) ?? [];
 
   let title = 'Results';
-  if (shown?.explain) title = 'Explain';
+  if (watching) title = `Step player · ${source.name}`;
+  else if (shown?.explain) title = 'Explain';
   else if (shown) title = 'Query result';
   else if (view?.kind === 'table') title = `Table · ${view.table.name}`;
   else if (view?.kind === 'collection') title = `Collection · ${view.name}`;
@@ -64,7 +72,53 @@ export default function ResultsPane({ results, error, view, database }) {
           <Stats stats={shown.stats} />
         </p>
       )}
-      {!error && shown?.rows && (
+      {source && !error && (
+        <div className="source-bar">
+          <div className="segmented" role="tablist" aria-label="Show">
+            <button
+              type="button"
+              role="tab"
+              className="segment"
+              aria-selected={watching}
+              onClick={() => setShowResult(false)}
+            >
+              Source: {source.name}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              className="segment"
+              aria-selected={!watching}
+              onClick={() => setShowResult(true)}
+            >
+              Result
+            </button>
+          </div>
+          <span className="docs-count">
+            Rows the step player has reached are coloured: see the legend in Trace.
+          </span>
+        </div>
+      )}
+      {watching && source.kind === 'table' && (
+        <DataGrid
+          key={`source-${source.name}`}
+          columns={source.table.columns}
+          rows={source.table.rows.map((row) => source.table.columns.map((c) => row[c.name]))}
+          marks={source.marks}
+          focus={source.focus}
+          label={`Source table ${source.name}`}
+        />
+      )}
+      {watching && source.kind === 'collection' && (
+        <DocumentView
+          key={`source-${source.name}`}
+          documents={source.documents}
+          label={source.name}
+          marks={source.marks}
+          focus={source.focus}
+        />
+      )}
+      {!watching && !error && shown?.rows && (
         <DataGrid
           key="result"
           columns={shown.columns}
@@ -73,10 +127,10 @@ export default function ResultsPane({ results, error, view, database }) {
           label="Query result"
         />
       )}
-      {!error && shown?.documents && (
+      {!watching && !error && shown?.documents && (
         <DocumentView key="result" documents={shown.documents} label="Query result" />
       )}
-      {!shown && view?.kind === 'table' && (
+      {!watching && !shown && view?.kind === 'table' && (
         <DataGrid
           key={view.table.name}
           columns={view.table.columns}
@@ -86,7 +140,7 @@ export default function ResultsPane({ results, error, view, database }) {
           label={`Table ${view.table.name}`}
         />
       )}
-      {!shown && view?.kind === 'collection' && (
+      {!watching && !shown && view?.kind === 'collection' && (
         <DocumentView
           key={view.name}
           documents={view.documents}

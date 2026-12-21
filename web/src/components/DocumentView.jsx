@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { shapeOf } from '../../../engine/document/shape.js';
 import { EmptyState } from './Panel.jsx';
 
@@ -12,13 +12,27 @@ const PAGE = 50; // documents shown at a time; "Show more" adds another page
  * @param {Record<string, any>[]} props.documents
  * @param {string} props.label  e.g. "books" or "Query result"
  * @param {Set<unknown>} [props.highlight]  _ids of documents just written
+ * @param {Map<unknown, string>} [props.marks]  extra class per _id (the step player's states)
+ * @param {unknown} [props.focus]  _id of a document to keep in view (the player's current one)
  */
-export default function DocumentView({ documents, label, highlight = new Set() }) {
+export default function DocumentView({
+  documents,
+  label,
+  highlight = new Set(),
+  marks = null,
+  focus = undefined,
+}) {
   const [mode, setMode] = useState(/** @type {'tree' | 'json' | 'shape'} */ ('tree'));
   const [limit, setLimit] = useState(PAGE);
   const shape = useMemo(() => shapeOf(documents), [documents]);
   const byPath = useMemo(() => new Map(shape.fields.map((f) => [f.path, f])), [shape]);
-  const shown = documents.slice(0, limit);
+  // Show enough pages to include the focused document, and scroll to it.
+  const focusIndex = focus === undefined ? -1 : documents.findIndex((d) => d._id === focus);
+  const pages = Math.max(limit, Math.ceil((focusIndex + 1) / PAGE) * PAGE);
+  const shown = documents.slice(0, pages);
+  useEffect(() => {
+    if (focusIndex >= 0) document.getElementById(`doc-${focusIndex}`)?.scrollIntoView({ block: 'nearest' });
+  }, [focusIndex, mode]);
 
   return (
     <div className="docs">
@@ -51,7 +65,19 @@ export default function DocumentView({ documents, label, highlight = new Set() }
         {mode === 'tree' && (
           <ol className="doc-list">
             {shown.map((doc, i) => (
-              <li key={i} className={highlight.has(doc._id) ? 'doc doc-changed' : 'doc'}>
+              <li
+                key={i}
+                id={`doc-${i}`}
+                aria-current={i === focusIndex ? 'true' : undefined}
+                className={[
+                  'doc',
+                  highlight.has(doc._id) && 'doc-changed',
+                  marks?.get(doc._id),
+                  i === focusIndex && 'row-current',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
                 <Node name={null} value={doc} path="" byPath={byPath} depth={0} />
               </li>
             ))}
@@ -59,9 +85,9 @@ export default function DocumentView({ documents, label, highlight = new Set() }
         )}
         {mode === 'json' && <pre className="doc-json">{JSON.stringify(shown, null, 2)}</pre>}
         {mode === 'shape' && <ShapeTable shape={shape} />}
-        {mode !== 'shape' && documents.length > limit && (
-          <button type="button" className="button docs-more" onClick={() => setLimit(limit + PAGE)}>
-            Show {Math.min(PAGE, documents.length - limit)} more of {documents.length - limit}
+        {mode !== 'shape' && documents.length > pages && (
+          <button type="button" className="button docs-more" onClick={() => setLimit(pages + PAGE)}>
+            Show {Math.min(PAGE, documents.length - pages)} more of {documents.length - pages}
           </button>
         )}
       </div>

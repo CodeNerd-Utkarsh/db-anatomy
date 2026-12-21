@@ -1,9 +1,14 @@
 import { useState } from 'react';
 import Panel, { EmptyState } from './Panel.jsx';
 import PlanTree from './PlanTree.jsx';
+import TracePlayer from './TracePlayer.jsx';
 
 const TABS = [
-  { id: 'trace', label: 'Trace', empty: 'Step through what the engine did (issue #26).' },
+  {
+    id: 'trace',
+    label: 'Trace',
+    empty: 'Run a query that reads data, then step through what the engine did.',
+  },
   { id: 'plan', label: 'Plan', empty: 'Run a query that reads data to see its operator tree.' },
   { id: 'index', label: 'Index', empty: 'How an index was used, or why not (issue #27).' },
 ];
@@ -12,9 +17,16 @@ const TABS = [
  * Right column: how the query ran. Tabs follow the WAI-ARIA tabs pattern.
  * @param {{ plan?: import('../plan/layout.js').PlanNode | null,
  *           nodeStats?: Record<string, import('./PlanTree.jsx').NodeStats>,
- *           activeNode?: string | null }} props
+ *           activeNode?: string | null, trace?: any, player?: any, reducedMotion?: boolean }} props
  */
-export default function RightPanel({ plan = null, nodeStats = {}, activeNode = null }) {
+export default function RightPanel({
+  plan = null,
+  nodeStats = {},
+  activeNode = null,
+  trace = null,
+  player = null,
+  reducedMotion = false,
+}) {
   const [active, setActive] = useState(plan ? 'plan' : 'trace');
   // The selected node belongs to the plan it was picked in; a new query starts with none.
   const [pick, setPick] = useState({ plan: null, id: /** @type {string | null} */ (null) });
@@ -40,7 +52,13 @@ export default function RightPanel({ plan = null, nodeStats = {}, activeNode = n
         ))}
       </div>
       <div role="tabpanel" id={`tabpanel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} className="tabpanel">
-        {tab.id === 'plan' && plan ? (
+        {tab.id === 'trace' && trace && player ? (
+          <>
+            <TracePlayer trace={trace} player={player} reducedMotion={reducedMotion} />
+            {/* The plan follows along under the controls, so both can be watched at once. */}
+            <PlanTree plan={trace.plan} stats={trace.stats.nodes} activeNode={activeNode} />
+          </>
+        ) : tab.id === 'plan' && plan ? (
           <PlanTree
             plan={plan}
             stats={nodeStats}
