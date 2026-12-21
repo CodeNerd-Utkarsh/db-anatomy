@@ -6,11 +6,14 @@
 import { createIndex, createTable, dropIndex, dropTable } from './ddl.js';
 import { SqlError } from './errors.js';
 import { parse } from './parser.js';
+import { insert, remove, update } from './writes.js';
 
 /**
  * @typedef {object} Result
  * @property {string} [message]  for statements that don't return rows
  * @property {boolean} changed   true when the database was modified (so it needs saving)
+ * @property {number} [affected] rows inserted, updated or deleted
+ * @property {import('./writes.js').Change[]} [changes]  before/after of each written row (for the diff view)
  */
 
 /**
@@ -29,6 +32,16 @@ export function execute(db, stmt) {
       return { ...createIndex(db, stmt), changed: true };
     case 'dropIndex':
       return withChanged(db, () => dropIndex(db, stmt));
+    case 'insert':
+      return { ...insert(db, stmt), changed: true };
+    case 'update': {
+      const result = update(db, stmt);
+      return { ...result, changed: result.affected > 0 };
+    }
+    case 'delete': {
+      const result = remove(db, stmt);
+      return { ...result, changed: result.changes.length > 0 };
+    }
     default:
       throw new SqlError(`${stmt.type.toUpperCase()} is not supported yet`, {
         code: 'unsupported',
