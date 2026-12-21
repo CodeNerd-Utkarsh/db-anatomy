@@ -1,8 +1,8 @@
-# DB Simulator
+# DB Anatomy
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**See how databases actually work.** A local, visual playground with two small engines built for teaching:
+**Dissect a database, one query at a time.** A local, visual playground with two small engines built for teaching:
 a **relational** engine whose tables live in **Excel workbooks**, and a **document (non-relational)** engine
 whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
 were filtered out, whether an index was used, and what a foreign key or a transaction rollback prevented.
@@ -11,7 +11,7 @@ were filtered out, whether an index was used, and what a foreign key or a transa
 
 ## Why
 
-Real databases hide their internals, and slides freeze them. DB Simulator keeps the data in files you can
+Real databases hide their internals, and slides freeze them. DB Anatomy keeps the data in files you can
 open yourself (a workbook in Excel, a JSON file in any editor) and makes each operation visible:
 
 - **Relational:** tables, primary and foreign keys, joins, indexes (B-tree), query plans, transactions.

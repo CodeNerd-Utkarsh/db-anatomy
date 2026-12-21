@@ -1,4 +1,4 @@
-# DB Simulator: Delivery Plan
+# DB Anatomy: Delivery Plan
 
 | | |
 | --- | --- |
