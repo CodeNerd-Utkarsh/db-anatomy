@@ -91,12 +91,14 @@ describe('list and load (FR-STO-1, FR-STO-3)', () => {
     expect(db.meta.indexes.length).toBeGreaterThan(0);
   });
 
-  it('reports a broken JSON file as a clear error, not a crash', async () => {
-    await writeFile(join(dir, 'document', 'library', 'books.json'), '[{ "oops": ');
-    await expect(store.loadDocument('library')).rejects.toMatchObject({
-      code: 'bad-file',
-      message: expect.stringContaining('books.json'),
-    });
+  it('reports a broken JSON file as a diagnostic, and saving leaves it alone', async () => {
+    const broken = '[{ "oops": ';
+    await writeFile(join(dir, 'document', 'library', 'books.json'), broken);
+    const { db, diagnostics } = await store.loadDocument('library');
+    expect(diagnostics[0]).toMatchObject({ severity: 'error', file: 'books.json', line: 1 });
+    expect(db.collections.books).toBeUndefined();
+    await store.saveDocument(db);
+    expect(await readFile(join(dir, 'document', 'library', 'books.json'), 'utf8')).toBe(broken);
   });
 
   it('reports a missing database as not-found', async () => {

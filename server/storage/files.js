@@ -12,14 +12,13 @@
 import { randomBytes } from 'node:crypto';
 import { mkdir, open, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { loadFolder, META_FILE } from '../../engine/document/loader.js';
 import { SAMPLES } from '../../samples/index.js';
 import { assertSafeName, resolveInside, StorageError } from './paths.js';
 import { readWorkbook, workbookToBuffer } from './xlsx.js';
 
 /** @typedef {'relational' | 'document'} Model */
 /** @typedef {{ name: string, model: Model, version: number }} DatabaseInfo */
-
-const META_FILE = '_meta.json';
 
 /**
  * Write a file atomically: write + flush a temp file in the same folder, then rename it.
@@ -138,24 +137,25 @@ export function createStore(dataDir) {
       }
     },
 
-    /** FR-STO-3: read every collection file in a folder. @param {string} name */
-    async loadDocument(name) {
+    /** The text of every .json file in a folder, unparsed (engine/document/loader.js reads it). @param {string} name */
+    async readDocument(name) {
       const version = await versionOf('document', name);
       const folder = folderPath(name);
-      /** @type {DocumentDatabase} */
-      const db = { name, collections: {}, meta: { indexes: [], validators: {} } };
+      const files = [];
       for (const file of (await readdir(folder)).filter((f) => f.endsWith('.json')).sort()) {
-        let parsed;
-        try {
-          parsed = JSON.parse(await readFile(join(folder, file), 'utf8'));
-        } catch (error) {
-          throw new StorageError(`${name}/${file} is not valid JSON: ${error.message}`, 'bad-file');
-        }
-        if (file === META_FILE) db.meta = { indexes: [], validators: {}, ...parsed };
-        else if (Array.isArray(parsed)) db.collections[file.replace(/\.json$/, '')] = parsed;
-        else throw new StorageError(`${name}/${file} must hold an array of documents`, 'bad-file');
+        files.push({ file, text: await readFile(join(folder, file), 'utf8') });
       }
-      return { db, version };
+      return { raw: { name, files }, version };
+    },
+
+    /**
+     * FR-STO-3: read a document folder into a database. Never throws for bad file contents:
+     * those become diagnostics, and the files are left out (and left alone when saving).
+     * @param {string} name
+     */
+    async loadDocument(name) {
+      const { raw, version } = await this.readDocument(name);
+      return { ...loadFolder(raw), version };
     },
 
     /** FR-STO-4: save a workbook atomically. @param {RelationalDatabase} db */
@@ -177,6 +177,7 @@ export function createStore(dataDir) {
       const folder = folderPath(db.name);
       return serialized(folder, async () => {
         await mkdir(folder, { recursive: true });
+        const unreadable = new Set(db.unreadable ?? []); // broken files the user still has to fix: hands off
         for (const [collection, docs] of Object.entries(db.collections)) {
           assertSafeName(collection, 'collection name');
           await writeFileAtomic(
@@ -184,10 +185,17 @@ export function createStore(dataDir) {
             JSON.stringify(docs, null, 2) + '\n',
           );
         }
-        await writeFileAtomic(join(folder, META_FILE), JSON.stringify(db.meta, null, 2) + '\n');
+        if (!unreadable.has(META_FILE)) {
+          await writeFileAtomic(join(folder, META_FILE), JSON.stringify(db.meta, null, 2) + '\n');
+        }
         for (const file of await readdir(folder)) {
           const collection = file.replace(/\.json$/, '');
-          if (file.endsWith('.json') && file !== META_FILE && !(collection in db.collections)) {
+          if (
+            file.endsWith('.json') &&
+            file !== META_FILE &&
+            !unreadable.has(file) &&
+            !(collection in db.collections)
+          ) {
             await rm(join(folder, file));
           }
         }
@@ -197,7 +205,7 @@ export function createStore(dataDir) {
 
     /**
      * FR-STO-5: has the database changed on disk since `knownVersion`?
-     * @param {Model} model @param {string} name @param {number} knownVersion
+     * @param {Model} model @param {string} name @param {number} [knownVersion]
      */
     async status(model, name, knownVersion) {
       const version = await versionOf(model, name);

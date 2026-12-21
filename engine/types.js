@@ -45,6 +45,7 @@
  * @property {string} name
  * @property {Record<string, Doc[]>} collections
  * @property {{ indexes: DocIndexDef[], validators?: Record<string, object> }} meta
+ * @property {string[]} [unreadable]  files the loader couldn't use; saving leaves them as they are
  */
 
 export {};

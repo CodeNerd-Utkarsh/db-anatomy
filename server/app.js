@@ -71,10 +71,13 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     return c.json({ results });
   });
 
-  // Load a document database: its collections and _meta.json, as stored (the engine arrives in M2).
+  // Load a document database: its collections, _meta.json, and any problems found in the files.
+  // Documents without an _id get one, and the folder is saved right away so those ids stay put.
   api.get('/document/:name', async (c) => {
-    const { db, version } = await store.loadDocument(c.req.param('name'));
-    return c.json({ ...db, version });
+    const { db, diagnostics, generatedIds } = await store.loadDocument(c.req.param('name'));
+    let { version } = await store.status('document', db.name);
+    if (generatedIds > 0) version = await store.saveDocument(db);
+    return c.json({ ...db, diagnostics, version });
   });
 
   // FR-STO-6: has the file changed since the version the client last saw? (e.g. edited in Excel)
