@@ -12,6 +12,7 @@ import { loadWorkbook } from '../engine/relational/loader.js';
 import { indexTree, listIndexes } from '../engine/index-view.js';
 import { parse } from '../engine/relational/parser.js';
 import { createSession, runSql, transactionOf } from '../engine/relational/transaction.js';
+import { runScenario, scenarioList } from '../engine/compare.js';
 import { openapi } from './openapi.js';
 import { browse } from './storage/browse.js';
 import { createStore } from './storage/files.js';
@@ -185,6 +186,15 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     const known = Number(c.req.query('version'));
     const model = /** @type {'relational' | 'document'} */ (c.req.param('model'));
     return c.json(await store.status(model, c.req.param('name'), Number.isFinite(known) ? known : undefined));
+  });
+
+  // FR-CMP-2: compare mode. A scenario runs both ways on fresh copies of the library sample:
+  // nothing is saved, so it is a GET.
+  api.get('/compare', (c) => c.json(scenarioList()));
+  api.get('/compare/:id', (c) => {
+    const outcome = runScenario(c.req.param('id'));
+    if (!outcome) throw new StorageError(`No compare scenario named ${c.req.param('id')}`, 'not-found');
+    return c.json(outcome);
   });
 
   // FR-STO-7: the Open file dialog browses folders here (names only), then opens a path.

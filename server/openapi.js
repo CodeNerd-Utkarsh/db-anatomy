@@ -108,6 +108,24 @@ export const openapi = {
         responses: { 200: ok('Databases, relational first', { type: 'array', items: ref('DatabaseInfo') }) },
       },
     },
+    '/api/compare': {
+      get: {
+        summary: 'Compare mode: the scenarios (id, title, task)',
+        responses: { 200: ok('Scenarios', { type: 'array', items: { type: 'object' } }) },
+      },
+    },
+    '/api/compare/{id}': {
+      get: {
+        summary: 'Run a compare scenario both ways on fresh copies of the library sample (nothing is saved)',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: ok('The scenario, and each side: its steps with results (or an error), and totals', {
+            type: 'object',
+          }),
+          ...errors,
+        },
+      },
+    },
     '/api/files': {
       get: {
         summary:

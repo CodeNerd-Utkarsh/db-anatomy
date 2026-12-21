@@ -1,4 +1,5 @@
-// DDL (issue #9, FR-REL-1): CREATE TABLE, DROP TABLE, CREATE INDEX, DROP INDEX.
+// DDL (issue #9, FR-REL-1): CREATE TABLE, DROP TABLE, CREATE INDEX, DROP INDEX, and
+// ALTER TABLE … ADD COLUMN (compare mode, FR-CMP-2 scenario 3).
 // Each function changes the in-memory database and returns a short message.
 // Saving to the workbook (sheets, _schema, _indexes) is the storage layer's job.
 
@@ -226,4 +227,68 @@ export function dropIndex(db, stmt) {
   }
   db.indexes.splice(db.indexes.indexOf(index), 1);
   return { message: `Dropped index ${index.name}` };
+}
+
+/**
+ * ALTER TABLE t ADD [COLUMN] c TYPE [constraints]. The schema changes for every row at once:
+ * existing rows get the DEFAULT, or NULL. That is the point compare mode makes: in a table,
+ * a new attribute is a schema change; in a document store you just write it.
+ * @param {RelationalDatabase} db
+ * @param {AST.AlterTable} stmt
+ */
+export function alterTable(db, stmt) {
+  const table = getTable(db, stmt.table, stmt.pos);
+  const def = stmt.column;
+  const fail = (message, hint) => {
+    throw new SqlError(message, { code: 'invalid', pos: def.pos ?? stmt.pos, table: table.name, hint });
+  };
+  if (!COLUMN_NAME.test(def.name))
+    fail(`Invalid column name ${def.name}`, 'Start with a letter; use letters, digits and _');
+  if (table.columns.some((c) => c.name.toLowerCase() === def.name.toLowerCase()))
+    throw new SqlError(`Column ${def.name} already exists in ${table.name}`, {
+      code: 'exists',
+      pos: stmt.pos,
+      table: table.name,
+      column: def.name,
+    });
+  if (def.pk) fail('ADD COLUMN can’t add a primary key', 'A table’s primary key is set when it is created');
+
+  /** @type {Column} */
+  const column = { name: def.name, type: def.dataType };
+  const fill = def.default ? defaultValue(def, fail) : null;
+  if (def.default) column.default = fill;
+  const rows = table.rows.length;
+  if (def.notNull) {
+    if (fill === null && rows > 0)
+      fail(
+        `${def.name} is NOT NULL but ${table.name} already has ${rows} row${rows === 1 ? '' : 's'}`,
+        'Give it a DEFAULT, so existing rows have a value',
+      );
+    column.notNull = true;
+  }
+  if (def.unique) {
+    if (fill !== null && rows > 1)
+      fail(`${def.name} is UNIQUE, but its DEFAULT would give ${rows} rows the same value`);
+    column.unique = true;
+  }
+  if (def.references) {
+    const target = getTable(db, def.references.table, stmt.pos);
+    const targetColumn = getColumn(target, def.references.column, stmt.pos);
+    if (targetColumn.type !== column.type)
+      fail(
+        `${def.name} is ${column.type} but ${target.name}.${targetColumn.name} is ${targetColumn.type}`,
+        'Give both columns the same type',
+      );
+    if (fill !== null) fail('A new foreign key column must start empty (no DEFAULT)');
+    column.fk = { table: target.name, column: targetColumn.name };
+    if (def.references.onDelete === 'CASCADE') column.fk.onDelete = 'CASCADE';
+  }
+
+  table.columns.push(column);
+  for (const row of table.rows) row[column.name] = fill;
+  const value = fill === null ? 'NULL' : JSON.stringify(fill);
+  return {
+    message: `Added column ${column.name} ${column.type} to ${table.name}: ${rows} existing row${rows === 1 ? '' : 's'} now ${rows === 1 ? 'has' : 'have'} ${column.name} = ${value}`,
+    affected: rows,
+  };
 }

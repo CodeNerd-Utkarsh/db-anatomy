@@ -52,6 +52,7 @@
  *   type: 'createTable', name: string, columns: ColumnDef[], primaryKey: string[] | null,
  *   foreignKeys: ForeignKeyDef[], uniques: string[][], pos: Pos }} CreateTable
  * @typedef {{ type: 'dropTable', name: string, ifExists: boolean, pos: Pos }} DropTable
+ * @typedef {{ type: 'alterTable', table: string, column: ColumnDef, pos: Pos }} AlterTable
  * @typedef {{ type: 'createIndex', name: string, table: string, columns: string[], unique: boolean, pos: Pos }} CreateIndex
  * @typedef {{ type: 'dropIndex', name: string, ifExists: boolean, pos: Pos }} DropIndex
  *
@@ -59,7 +60,7 @@
  * @typedef {{ type: 'explain', statement: Select | Insert | Update | Delete, pos: Pos }} Explain
  * @typedef {{ type: 'begin' | 'commit' | 'rollback', pos: Pos }} TransactionControl
  *
- * @typedef {Select | Insert | Update | Delete | CreateTable | DropTable | CreateIndex | DropIndex | Explain | TransactionControl} Statement
+ * @typedef {Select | Insert | Update | Delete | CreateTable | DropTable | CreateIndex | DropIndex | AlterTable | Explain | TransactionControl} Statement
  */
 
 export {};

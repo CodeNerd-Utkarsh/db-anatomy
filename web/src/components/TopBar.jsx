@@ -5,8 +5,10 @@
  * @param {'checking' | 'ok' | 'down'} props.apiStatus
  * @param {'light' | 'dark'} props.theme
  * @param {() => void} props.onToggleTheme
+ * @param {'explore' | 'compare'} [props.mode]
+ * @param {(mode: 'explore' | 'compare') => void} [props.onMode]
  */
-export default function TopBar({ apiStatus, theme, onToggleTheme }) {
+export default function TopBar({ apiStatus, theme, onToggleTheme, mode = 'explore', onMode = () => {} }) {
   const statusText = { checking: 'Connecting…', ok: 'Server connected', down: 'Server offline' };
 
   return (
@@ -14,6 +16,23 @@ export default function TopBar({ apiStatus, theme, onToggleTheme }) {
       <h1 className="topbar-title">
         DB Anatomy <span className="topbar-tagline">Dissect a database, one query at a time</span>
       </h1>
+      <div className="segmented topbar-mode" role="tablist" aria-label="Mode">
+        {[
+          ['explore', 'Explore'],
+          ['compare', 'Compare'],
+        ].map(([id, text]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            className="segment"
+            aria-selected={mode === id}
+            onClick={() => onMode(/** @type {'explore' | 'compare'} */ (id))}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
       <div className="topbar-actions">
         {/* role="status" makes screen readers announce changes */}
         <span className={`api-status api-status-${apiStatus}`} role="status">

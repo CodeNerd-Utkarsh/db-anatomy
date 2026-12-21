@@ -3,7 +3,7 @@
 
 /** @import * as AST from './ast.js' */
 /** @import { RelationalDatabase } from '../types.js' */
-import { createIndex, createTable, dropIndex, dropTable } from './ddl.js';
+import { alterTable, createIndex, createTable, dropIndex, dropTable } from './ddl.js';
 import { SqlError } from './errors.js';
 import { explain } from './explain.js';
 import { parse } from './parser.js';
@@ -62,6 +62,8 @@ export function execute(db, stmt, options = {}) {
       return withChanged(db, () => dropTable(db, stmt));
     case 'createIndex':
       return { ...createIndex(db, stmt), changed: true };
+    case 'alterTable':
+      return { ...alterTable(db, stmt), changed: true };
     case 'dropIndex':
       return withChanged(db, () => dropIndex(db, stmt));
     case 'insert':

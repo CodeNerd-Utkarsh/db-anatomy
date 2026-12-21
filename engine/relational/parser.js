@@ -22,7 +22,7 @@ const RESERVED = new Set(
   (
     'SELECT FROM WHERE GROUP BY HAVING ORDER LIMIT OFFSET JOIN INNER LEFT RIGHT FULL CROSS OUTER ON AS AND OR NOT IN LIKE ' +
     'BETWEEN IS NULL TRUE FALSE INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE DROP INDEX UNIQUE PRIMARY ' +
-    'KEY FOREIGN REFERENCES DEFAULT DISTINCT ASC DESC EXPLAIN BEGIN COMMIT ROLLBACK IF EXISTS'
+    'KEY FOREIGN REFERENCES DEFAULT DISTINCT ASC DESC EXPLAIN BEGIN COMMIT ROLLBACK IF EXISTS ALTER'
   ).split(' '),
 );
 
@@ -59,6 +59,7 @@ const STATEMENT_STARTS = [
   'DELETE',
   'CREATE',
   'DROP',
+  'ALTER',
   'EXPLAIN',
   'BEGIN',
   'COMMIT',
@@ -232,6 +233,8 @@ class Parser {
         return this.isKeyword('TABLE', 1) ? this.parseCreateTable() : this.parseCreateIndex();
       case 'DROP':
         return this.parseDrop();
+      case 'ALTER':
+        return this.parseAlter();
       case 'EXPLAIN':
         return this.parseExplain();
       case 'BEGIN':
@@ -535,6 +538,18 @@ class Parser {
     const table = this.identifier('a table name');
     const columns = this.identifierList('a column name');
     return { type: 'createIndex', name, table, columns, unique, pos };
+  }
+
+  /** ALTER TABLE name ADD [COLUMN] column-definition  @returns {AST.AlterTable} */
+  parseAlter() {
+    const pos = this.next().pos; // ALTER
+    this.expectKeyword('TABLE', 'Write ALTER TABLE name ADD COLUMN …');
+    const table = this.identifier('a table name');
+    if (!this.peek() || this.peek().type !== 'word' || this.peek().value.toUpperCase() !== 'ADD')
+      this.fail('Expected ADD', 'Only ALTER TABLE … ADD COLUMN is supported');
+    this.next();
+    if (this.peek().type === 'word' && this.peek().value.toUpperCase() === 'COLUMN') this.next();
+    return { type: 'alterTable', table, column: this.parseColumnDef(), pos };
   }
 
   /** @returns {AST.DropTable | AST.DropIndex} */
