@@ -53,6 +53,8 @@ export default function App() {
   );
 
   const [openingFile, setOpeningFile] = useState(false); // the Open file dialog
+  // The relational transaction (FR-TXN-1): open, or the one the last run ended.
+  const [transaction, setTransaction] = useState(/** @type {any} */ (null));
   // The open database changed on disk (saved in Excel or an editor): which one, and the
   // version we had. Shown only while that is still the version loaded.
   const [outside, setOutside] = useState(/** @type {{ key: string, known: number } | null} */ (null));
@@ -84,7 +86,10 @@ export default function App() {
     setError(null);
     setChanges([]);
     setDb(null);
-    setDb(await load(m, name));
+    setTransaction(null);
+    const loaded = await load(m, name);
+    setDb(loaded);
+    setTransaction(loaded.transaction ?? null); // one left open earlier (before a page reload)
   }, []);
 
   const historyKey = selected ? `${selected.model}:${selected.name}` : null;
@@ -129,8 +134,11 @@ export default function App() {
     }
   }
 
-  async function run() {
-    const query = text.trim();
+  const run = () => runText(text);
+
+  /** Run SQL or a document query; `query` may come from the editor or a button (COMMIT). */
+  async function runText(source) {
+    const query = source.trim();
     setHistory({
       ...history,
       [historyKey]: [query, ...(history[historyKey] ?? []).filter((q) => q !== query)].slice(0, HISTORY_SIZE),
@@ -140,9 +148,10 @@ export default function App() {
     try {
       const response =
         model === 'document'
-          ? await runDocumentQuery(selected.name, docQuery)
-          : await runQuery(selected.name, sql);
+          ? await runDocumentQuery(selected.name, query)
+          : await runQuery(selected.name, query);
       setResults(response.results);
+      if (model === 'relational') setTransaction(response.transaction ?? null);
       const written = response.results.flatMap((r) => r.changes ?? []);
       setChanges(written);
       const fresh = await load(model, selected.name); // re-read the saved files
@@ -154,6 +163,7 @@ export default function App() {
     } catch (e) {
       setResults(null);
       setError(e.details?.message ? e.details : { message: e.message });
+      if (model === 'relational') setTransaction(e.body?.transaction ?? null);
       setChanges(e.details?.completed ?? []);
       // A failed multi-document write may still have saved its first documents: reload to show them.
       if (e.details?.completed?.length) setDb(await load(model, selected.name));
@@ -304,12 +314,14 @@ export default function App() {
             source={source}
             database={selected?.name ?? null}
             changedOnDisk={changedOnDisk}
+            transaction={model === 'relational' ? transaction : null}
+            onRunSql={runText}
             onReload={reload}
           />
         }
         panel={
           <RightPanel
-            key={withPlan ? 'plan' : 'none'}
+            key={withPlan ? 'plan' : transaction ? `txn-${transaction.status}` : 'none'}
             plan={withPlan?.plan ?? null}
             nodeStats={withPlan?.stats?.nodes}
             activeNode={step?.node ?? null}
@@ -319,6 +331,9 @@ export default function App() {
             model={model}
             database={selected?.name ?? null}
             result={withPlan}
+            transaction={transaction}
+            onRunSql={runText}
+            running={running}
           />
         }
       />

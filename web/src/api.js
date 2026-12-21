@@ -7,6 +7,7 @@ async function request(path, options) {
   if (!res.ok) {
     throw Object.assign(new Error(body.error?.message ?? `Request failed (${res.status})`), {
       details: body.error ?? {},
+      body, // e.g. the transaction an error aborted
     });
   }
   return body;

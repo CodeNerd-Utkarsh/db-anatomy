@@ -23,6 +23,8 @@ import Panel, { EmptyState } from './Panel.jsx';
  * @param {string | null} props.database
  * @param {boolean} [props.changedOnDisk]  its files were saved outside DB Anatomy since they were loaded
  * @param {() => void} [props.onReload]
+ * @param {any} [props.transaction]  the relational transaction, open or just ended
+ * @param {(sql: string) => void} [props.onRunSql]
  */
 export default function ResultsPane({
   results,
@@ -33,7 +35,10 @@ export default function ResultsPane({
   onOpenItem = () => {},
   changedOnDisk = false,
   onReload = () => {},
+  transaction = null,
+  onRunSql = () => {},
 }) {
+  const txnOpen = transaction?.status === 'active' || transaction?.status === 'aborted';
   // Choices that belong to one run; a new run starts from the defaults.
   const [choice, setChoice] = useState({ results: null, showResult: false, tab: 'changes' });
   const current = choice.results === results ? choice : { results, showResult: false, tab: 'changes' };
@@ -59,6 +64,39 @@ export default function ResultsPane({
 
   return (
     <Panel title={title} className="results">
+      {txnOpen && (
+        <div
+          className={`notice txn-bar ${transaction.status === 'aborted' ? 'notice-error' : 'notice-warning'}`}
+          role="status"
+        >
+          <p>
+            {transaction.status === 'aborted' ? (
+              <>
+                <strong>Transaction aborted</strong>: {transaction.aborted}. Nothing more runs until you end
+                it.
+              </>
+            ) : (
+              <>
+                <strong>Transaction open</strong>: {transaction.undo.length} uncommitted change
+                {transaction.undo.length === 1 ? '' : 's'}, shown here but not in the file yet.
+              </>
+            )}
+          </p>
+          <span className="txn-actions">
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={transaction.status === 'aborted'}
+              onClick={() => onRunSql('COMMIT')}
+            >
+              COMMIT
+            </button>
+            <button type="button" className="button" onClick={() => onRunSql('ROLLBACK')}>
+              ROLLBACK
+            </button>
+          </span>
+        </div>
+      )}
       {changedOnDisk && (
         <div className="notice notice-warning disk-changed" role="status">
           <p>

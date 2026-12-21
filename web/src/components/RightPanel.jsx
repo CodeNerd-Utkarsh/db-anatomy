@@ -3,6 +3,7 @@ import Panel, { EmptyState } from './Panel.jsx';
 import PlanTree from './PlanTree.jsx';
 import IndexView from './IndexView.jsx';
 import TracePlayer from './TracePlayer.jsx';
+import TransactionView from './TransactionView.jsx';
 
 const TABS = [
   {
@@ -12,6 +13,7 @@ const TABS = [
   },
   { id: 'plan', label: 'Plan', empty: 'Run a query that reads data to see its operator tree.' },
   { id: 'index', label: 'Index', empty: 'How an index was used, or why not (issue #27).' },
+  { id: 'txn', label: 'Transaction', empty: '' },
 ];
 
 /**
@@ -19,7 +21,8 @@ const TABS = [
  * @param {{ plan?: import('../plan/layout.js').PlanNode | null,
  *           nodeStats?: Record<string, import('./PlanTree.jsx').NodeStats>,
  *           activeNode?: string | null, trace?: any, player?: any, reducedMotion?: boolean,
- *           model?: 'relational' | 'document' | null, database?: string | null, result?: any }} props
+ *           model?: 'relational' | 'document' | null, database?: string | null, result?: any,
+ *           transaction?: any, onRunSql?: (sql: string) => void, running?: boolean }} props
  */
 export default function RightPanel({
   plan = null,
@@ -31,8 +34,11 @@ export default function RightPanel({
   model = null,
   database = null,
   result = null,
+  transaction = null,
+  onRunSql = () => {},
+  running = false,
 }) {
-  const [active, setActive] = useState(plan ? 'plan' : 'trace');
+  const [active, setActive] = useState(plan ? 'plan' : transaction ? 'txn' : 'trace');
   // The selected node belongs to the plan it was picked in; a new query starts with none.
   const [pick, setPick] = useState({ plan: null, id: /** @type {string | null} */ (null) });
   const selected = pick.plan === plan ? pick.id : null;
@@ -41,7 +47,7 @@ export default function RightPanel({
   return (
     <Panel title="Anatomy" className="right-panel">
       <div className="tabs" role="tablist" aria-label="Anatomy views">
-        {TABS.map((t) => (
+        {TABS.filter((t) => t.id !== 'txn' || model !== 'document').map((t) => (
           <button
             key={t.id}
             type="button"
@@ -57,7 +63,9 @@ export default function RightPanel({
         ))}
       </div>
       <div role="tabpanel" id={`tabpanel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} className="tabpanel">
-        {tab.id === 'index' ? (
+        {tab.id === 'txn' ? (
+          <TransactionView transaction={transaction} onRun={onRunSql} busy={running} />
+        ) : tab.id === 'index' ? (
           <IndexView model={model} database={database} result={result} reducedMotion={reducedMotion} />
         ) : tab.id === 'trace' && trace && player ? (
           <>

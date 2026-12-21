@@ -7,10 +7,11 @@ import { run as runDocument } from '../engine/document/execute.js';
 import { shapeOf } from '../engine/document/shape.js';
 import { ENGINES } from '../engine/index.js';
 import { SqlError, SqlSyntaxError } from '../engine/relational/errors.js';
-import { execute, run } from '../engine/relational/execute.js';
+import { execute } from '../engine/relational/execute.js';
 import { loadWorkbook } from '../engine/relational/loader.js';
 import { indexTree, listIndexes } from '../engine/index-view.js';
 import { parse } from '../engine/relational/parser.js';
+import { createSession, runSql, transactionOf } from '../engine/relational/transaction.js';
 import { openapi } from './openapi.js';
 import { browse } from './storage/browse.js';
 import { createStore } from './storage/files.js';
@@ -25,6 +26,15 @@ export const DEFAULT_DATA_DIR = join(import.meta.dirname, '..', 'data');
 export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   const store = createStore(dataDir);
   const app = new Hono();
+  // FR-TXN-1: one session per workbook, holding its open transaction (if any) between requests.
+  // Kept in memory only: restarting the server rolls open transactions back.
+  /** @type {Map<string, import('../engine/relational/transaction.js').Session>} */
+  const sessions = new Map();
+  const sessionOf = (/** @type {string} */ name) => {
+    const key = name.toLowerCase();
+    if (!sessions.has(key)) sessions.set(key, createSession());
+    return /** @type {import('../engine/relational/transaction.js').Session} */ (sessions.get(key));
+  };
 
   // Every API route lives under /api, so the Vite dev server can proxy just that prefix.
   const api = new Hono();
@@ -53,23 +63,34 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   api.get('/databases', async (c) => c.json(await store.list()));
 
   // Load a workbook: tables, indexes, and any problems found in the file (FR-STO-3).
+  // While a transaction is open, its working copy is shown (uncommitted changes included).
   api.get('/relational/:name', async (c) => {
-    const { db: raw, version } = await store.loadRelational(c.req.param('name'));
+    const name = c.req.param('name');
+    const { db: raw, version } = await store.loadRelational(name);
     const { db, diagnostics } = loadWorkbook(raw);
-    return c.json({ ...db, diagnostics, version });
+    const session = sessionOf(name);
+    const shown = session.txn ? { ...session.txn.working, name: db.name } : db;
+    return c.json({ ...shown, diagnostics, version, transaction: transactionOf(session) });
   });
 
-  // Run SQL against a workbook. Statements run in order; if any changed data, the workbook is saved.
-  // On an error, nothing is saved: statements before it are lost too (transactions come in M4).
+  // Run SQL against a workbook. Statements run in order. Outside a transaction, if any changed
+  // data the workbook is saved, and on an error nothing is (statements before it are lost too).
+  // Inside BEGIN … COMMIT, writes stay in the session until COMMIT (FR-TXN-1).
   // With "trace": true each SELECT also returns its step-by-step trace (spec §6).
   api.post('/relational/:name/query', async (c) => {
     const { sql, options } = await queryBody(c);
-    const { db: raw } = await store.loadRelational(c.req.param('name'));
+    const name = c.req.param('name');
+    const { db: raw } = await store.loadRelational(name);
     const { db } = loadWorkbook(raw);
-    const results = run(db, sql, options);
-    let version;
-    if (results.some((r) => r.changed)) version = await store.saveRelational(db);
-    return c.json({ results, version });
+    try {
+      const { results, save, transaction } = runSql(db, sessionOf(name), sql, options);
+      const version = save ? await store.saveRelational(save) : undefined;
+      return c.json({ results, version, transaction });
+    } catch (error) {
+      // A transaction committed earlier in the same run still counts.
+      if (error.save) error.version = await store.saveRelational(error.save);
+      throw error;
+    }
   });
 
   // The plan of each statement, without running anything (FR-REL-8). "SELECT …" and "EXPLAIN SELECT …" both work.
@@ -186,11 +207,15 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
   // Turn known errors into JSON the UI can show (message, position, hint, constraint…).
   api.onError((error, c) => {
     if (error instanceof SqlSyntaxError || error instanceof QuerySyntaxError) {
-      const { reason, line, col, offset, hint } = error;
-      return c.json({ error: { kind: 'syntax', message: reason, line, col, offset, hint } }, 400);
+      const { reason, line, col, offset, hint, transaction, version } = /** @type {any} */ (error);
+      return c.json(
+        { error: { kind: 'syntax', message: reason, line, col, offset, hint }, transaction, version },
+        400,
+      );
     }
     if (error instanceof SqlError) {
-      const { message, code, pos, table, column, row, constraint, hint } = /** @type {any} */ (error);
+      const { message, code, pos, table, column, row, constraint, hint, transaction, version } =
+        /** @type {any} */ (error);
       return c.json(
         {
           error: {
@@ -206,6 +231,8 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
             constraint,
             hint,
           },
+          transaction,
+          version,
         },
         400,
       );
