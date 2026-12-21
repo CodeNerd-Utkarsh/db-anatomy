@@ -12,6 +12,7 @@ import { loadWorkbook } from '../engine/relational/loader.js';
 import { indexTree, listIndexes } from '../engine/index-view.js';
 import { parse } from '../engine/relational/parser.js';
 import { openapi } from './openapi.js';
+import { browse } from './storage/browse.js';
 import { createStore } from './storage/files.js';
 import { StorageError } from './storage/paths.js';
 
@@ -27,6 +28,24 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
 
   // Every API route lives under /api, so the Vite dev server can proxy just that prefix.
   const api = new Hono();
+
+  // The API can list folders and open files on this computer, so only this computer's pages
+  // may use it: a request must name a loopback host (this stops DNS-rebinding pages), and a
+  // POST, PUT or DELETE must send JSON (a plain cross-site form can't, and a script on another
+  // site has to ask first, which fails: there are no CORS headers).
+  api.use('*', async (c, next) => {
+    const host = (c.req.header('host') ?? new URL(c.req.url).host).replace(/:\d+$/, '').toLowerCase();
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(host))
+      return c.json(
+        { error: { kind: 'request', message: `Requests must come to localhost, not ${host}` } },
+        403,
+      );
+    const writes = !['GET', 'HEAD', 'OPTIONS'].includes(c.req.method);
+    const json = (c.req.header('content-type') ?? '').toLowerCase().startsWith('application/json');
+    if (writes && c.req.method !== 'DELETE' && !json)
+      return c.json({ error: { kind: 'request', message: 'Send the body as application/json' } }, 415);
+    return next();
+  });
 
   api.get('/health', (c) => c.json({ ok: true, name: 'db-anatomy', engines: ENGINES }));
 
@@ -135,6 +154,23 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     const known = Number(c.req.query('version'));
     const model = /** @type {'relational' | 'document'} */ (c.req.param('model'));
     return c.json(await store.status(model, c.req.param('name'), Number.isFinite(known) ? known : undefined));
+  });
+
+  // FR-STO-7: the Open file dialog browses folders here (names only), then opens a path.
+  api.get('/files', async (c) => c.json(await browse(c.req.query('path') || undefined)));
+
+  api.post('/opened', async (c) => {
+    const body = await c.req.json().catch(() => {
+      throw new BadRequest('The request body must be JSON, like {"path": "/Users/me/sales.xlsx"}');
+    });
+    const opened = await store.open(/** @type {any} */ (body)?.path);
+    return c.json({ opened, databases: await store.list() });
+  });
+
+  api.delete('/opened/:model{relational|document}/:name', async (c) => {
+    const model = /** @type {'relational' | 'document'} */ (c.req.param('model'));
+    const closed = await store.close(model, c.req.param('name'));
+    return c.json({ closed, databases: await store.list() });
   });
 
   // FR-STO-5: put a bundled sample back the way it shipped (both its workbook and its JSON folder).

@@ -82,13 +82,15 @@ function checkTable(sheet, report) {
   /** @type {Column[]} */
   let columns = sheet.columns.map((c) => ({ ...c }));
   if (columns.length === 0) {
-    // No _schema rows: still usable, every column becomes TEXT.
+    // No _schema rows (a workbook made in Excel, FR-STO-7): infer each column's type from its values.
+    columns = headerNames
+      .filter(Boolean)
+      .map((name) => ({ name, type: inferType(sheet.rows.map((r) => r[name])) }));
     report({
       severity: 'warning',
       table,
-      message: `No _schema rows for ${table}; every column is treated as TEXT`,
+      message: `No _schema rows for ${table}; types inferred from the data: ${columns.map((c) => `${c.name} ${c.type}`).join(', ')}`,
     });
-    columns = headerNames.filter(Boolean).map((name) => ({ name, type: 'TEXT' }));
   }
 
   for (const column of columns) {
@@ -222,4 +224,23 @@ function checkForeignKeys(tables, report) {
       });
     }
   }
+}
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The narrowest type that fits every value of a column (NULLs ignored): BOOLEAN, INTEGER,
+ * REAL or DATE when all values are that, otherwise TEXT. Text that only looks like a number
+ * ("007") stays TEXT: Excel stored it as text on purpose.
+ * @param {unknown[]} values
+ * @returns {Column['type']}
+ */
+export function inferType(values) {
+  const present = values.filter((v) => v !== null && v !== undefined && v !== '');
+  if (present.length === 0) return 'TEXT';
+  if (present.every((v) => typeof v === 'boolean')) return 'BOOLEAN';
+  if (present.every((v) => typeof v === 'number' && Number.isInteger(v))) return 'INTEGER';
+  if (present.every((v) => typeof v === 'number' && Number.isFinite(v))) return 'REAL';
+  if (present.every((v) => typeof v === 'string' && ISO_DAY.test(v))) return 'DATE';
+  return 'TEXT';
 }

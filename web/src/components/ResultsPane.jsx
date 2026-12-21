@@ -21,6 +21,8 @@ import Panel, { EmptyState } from './Panel.jsx';
  *   | { kind: 'collection', name: string, documents: Record<string, any>[], marks: Map<unknown, string>, focus: unknown } | null} [props.source]
  *   the table or collection the step player is reading, with each row's state so far
  * @param {string | null} props.database
+ * @param {boolean} [props.changedOnDisk]  its files were saved outside DB Anatomy since they were loaded
+ * @param {() => void} [props.onReload]
  */
 export default function ResultsPane({
   results,
@@ -29,6 +31,8 @@ export default function ResultsPane({
   source = null,
   database,
   onOpenItem = () => {},
+  changedOnDisk = false,
+  onReload = () => {},
 }) {
   // Choices that belong to one run; a new run starts from the defaults.
   const [choice, setChoice] = useState({ results: null, showResult: false, tab: 'changes' });
@@ -55,6 +59,17 @@ export default function ResultsPane({
 
   return (
     <Panel title={title} className="results">
+      {changedOnDisk && (
+        <div className="notice notice-warning disk-changed" role="status">
+          <p>
+            <strong>{database}</strong> was changed on disk outside DB Anatomy (saved in Excel or an editor,
+            perhaps). What you see is the older version.
+          </p>
+          <button type="button" className="button" onClick={onReload}>
+            Reload from disk
+          </button>
+        </div>
+      )}
       {error && (
         <div className="notice notice-error" role="alert">
           <p className="notice-title">

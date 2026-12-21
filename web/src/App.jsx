@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { listDatabases, loadDocument, loadRelational, runDocumentQuery, runQuery } from './api.js';
+import {
+  closeFile,
+  fileStatus,
+  listDatabases,
+  loadDocument,
+  loadRelational,
+  runDocumentQuery,
+  runQuery,
+} from './api.js';
 import EditorPane from './components/EditorPane.jsx';
+import OpenFileDialog from './components/OpenFileDialog.jsx';
 import ResultsPane from './components/ResultsPane.jsx';
 import RightPanel from './components/RightPanel.jsx';
 import Shell from './components/Shell.jsx';
@@ -12,6 +21,7 @@ import { refsOf, rowStates, sourceAt } from './trace/steps.js';
 import { shapeOf } from '../../engine/document/shape.js';
 
 const HISTORY_SIZE = 30; // queries kept per database
+const WATCH_MS = 2000; // how often to ask whether the open database changed on disk
 
 /** @typedef {'relational' | 'document'} Model */
 
@@ -41,6 +51,11 @@ export default function App() {
     'editor.history',
     /** @type {Record<string, string[]>} */ ({}),
   );
+
+  const [openingFile, setOpeningFile] = useState(false); // the Open file dialog
+  // The open database changed on disk (saved in Excel or an editor): which one, and the
+  // version we had. Shown only while that is still the version loaded.
+  const [outside, setOutside] = useState(/** @type {{ key: string, known: number } | null} */ (null));
 
   const model = selected?.model ?? null;
   const text = model === 'document' ? docQuery : sql;
@@ -73,6 +88,46 @@ export default function App() {
   }, []);
 
   const historyKey = selected ? `${selected.model}:${selected.name}` : null;
+
+  // FR-STO-5: while a database is open, ask now and then whether its files changed on disk.
+  const knownVersion = db?.version ?? null;
+  useEffect(() => {
+    if (!selected || knownVersion === null || running) return;
+    const key = `${selected.model}:${selected.name}`;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      fileStatus(selected.model, selected.name, knownVersion)
+        .then((status) => status.changed && setOutside({ key, known: knownVersion }))
+        .catch(() => {}); // gone or unreadable: the next load says why
+    }, WATCH_MS);
+    return () => clearInterval(timer);
+  }, [selected, knownVersion, running]);
+  const changedOnDisk = outside !== null && outside.key === historyKey && outside.known === knownVersion;
+
+  async function reload() {
+    setResults(null);
+    setError(null);
+    setChanges([]);
+    setDb(await load(selected.model, selected.name));
+  }
+
+  async function opened({ opened: file, databases: list }) {
+    setOpeningFile(false);
+    setDatabases(list);
+    await openDatabase(file.model, file.name);
+  }
+
+  async function closeOwnFile(m, name) {
+    const { databases: list } = await closeFile(m, name);
+    setDatabases(list);
+    if (selected?.model === m && selected.name === name) {
+      setSelected(null);
+      setDb(null);
+      setResults(null);
+      setError(null);
+      setChanges([]);
+    }
+  }
 
   async function run() {
     const query = text.trim();
@@ -203,63 +258,70 @@ export default function App() {
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
   return (
-    <Shell
-      topBar={<TopBar apiStatus={apiStatus} theme={theme} onToggleTheme={toggleTheme} />}
-      sidebar={
-        <Sidebar
-          databases={databases}
-          selected={selected}
-          items={items}
-          selectedItem={selectedItem}
-          onSelectDb={openDatabase}
-          onSelectItem={(name) => {
-            setSelectedItem(name);
-            setResults(null); // show the table or collection itself
-            setChanges([]);
-          }}
-        />
-      }
-      editor={
-        <EditorPane
-          sql={text}
-          onChange={setText}
-          onRun={run}
-          canRun={Boolean(selected) && !running && text.trim() !== ''}
-          running={running}
-          database={selected?.name ?? null}
-          model={model}
-          schema={schema}
-          history={(historyKey && history[historyKey]) || []}
-        />
-      }
-      results={
-        <ResultsPane
-          onOpenItem={(name) => {
-            setSelectedItem(name);
-            setResults(null);
-            setChanges([]);
-          }}
-          results={results}
-          error={error}
-          view={view}
-          source={source}
-          database={selected?.name ?? null}
-        />
-      }
-      panel={
-        <RightPanel
-          key={withPlan ? 'plan' : 'none'}
-          plan={withPlan?.plan ?? null}
-          nodeStats={withPlan?.stats?.nodes}
-          activeNode={step?.node ?? null}
-          trace={trace}
-          player={player}
-          reducedMotion={reducedMotion}
-          model={model}
-          database={selected?.name ?? null}
-          result={withPlan}
-        />
-      }
-    />
+    <>
+      {openingFile && <OpenFileDialog onOpen={opened} onClose={() => setOpeningFile(false)} />}
+      <Shell
+        topBar={<TopBar apiStatus={apiStatus} theme={theme} onToggleTheme={toggleTheme} />}
+        sidebar={
+          <Sidebar
+            databases={databases}
+            selected={selected}
+            items={items}
+            selectedItem={selectedItem}
+            onSelectDb={openDatabase}
+            onOpenFile={() => setOpeningFile(true)}
+            onCloseFile={closeOwnFile}
+            onSelectItem={(name) => {
+              setSelectedItem(name);
+              setResults(null); // show the table or collection itself
+              setChanges([]);
+            }}
+          />
+        }
+        editor={
+          <EditorPane
+            sql={text}
+            onChange={setText}
+            onRun={run}
+            canRun={Boolean(selected) && !running && text.trim() !== ''}
+            running={running}
+            database={selected?.name ?? null}
+            model={model}
+            schema={schema}
+            history={(historyKey && history[historyKey]) || []}
+          />
+        }
+        results={
+          <ResultsPane
+            onOpenItem={(name) => {
+              setSelectedItem(name);
+              setResults(null);
+              setChanges([]);
+            }}
+            results={results}
+            error={error}
+            view={view}
+            source={source}
+            database={selected?.name ?? null}
+            changedOnDisk={changedOnDisk}
+            onReload={reload}
+          />
+        }
+        panel={
+          <RightPanel
+            key={withPlan ? 'plan' : 'none'}
+            plan={withPlan?.plan ?? null}
+            nodeStats={withPlan?.stats?.nodes}
+            activeNode={step?.node ?? null}
+            trace={trace}
+            player={player}
+            reducedMotion={reducedMotion}
+            model={model}
+            database={selected?.name ?? null}
+            result={withPlan}
+          />
+        }
+      />
+    </>
   );
 }

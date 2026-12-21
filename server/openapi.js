@@ -108,6 +108,90 @@ export const openapi = {
         responses: { 200: ok('Databases, relational first', { type: 'array', items: ref('DatabaseInfo') }) },
       },
     },
+    '/api/files': {
+      get: {
+        summary:
+          'List a folder on this computer: sub-folders and .xlsx workbooks (names only), for the Open file dialog',
+        parameters: [
+          {
+            name: 'path',
+            in: 'query',
+            required: false,
+            schema: { type: 'string' },
+            description: 'Absolute path; the home folder when left out',
+          },
+        ],
+        responses: {
+          200: ok('The folder', {
+            type: 'object',
+            properties: {
+              path: { type: 'string' },
+              parent: { type: ['string', 'null'] },
+              home: { type: 'string' },
+              jsonFiles: { type: 'integer', description: 'How many .json files the folder holds' },
+              entries: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    name: { type: 'string' },
+                    path: { type: 'string' },
+                    kind: { enum: ['folder', 'workbook'] },
+                  },
+                },
+              },
+            },
+          }),
+          ...errors,
+        },
+      },
+    },
+    '/api/opened': {
+      post: {
+        summary: 'Open your own file where it is: an .xlsx workbook or a folder of .json files',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['path'],
+                properties: { path: { type: 'string', description: 'Absolute path' } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: ok('Opened (or already open); the new list of databases', {
+            type: 'object',
+            properties: {
+              opened: {
+                type: 'object',
+                properties: {
+                  model: { enum: ['relational', 'document'] },
+                  name: { type: 'string' },
+                  path: { type: 'string' },
+                },
+              },
+              databases: { type: 'array', items: ref('DatabaseInfo') },
+            },
+          }),
+          ...errors,
+        },
+      },
+    },
+    ...Object.fromEntries(
+      ['relational', 'document'].map((model) => [
+        `/api/opened/${model}/{name}`,
+        {
+          delete: {
+            summary: `Close an opened ${model === 'relational' ? 'workbook' : 'JSON folder'}: forget it. The file itself is not touched.`,
+            parameters: [nameParam],
+            responses: { 200: ok('Closed; the new list of databases', { type: 'object' }), ...errors },
+          },
+        },
+      ]),
+    ),
     '/api/databases/{name}/reset': {
       post: {
         summary: 'Reset a bundled sample (both its workbook and JSON folder) to how it shipped',
@@ -306,7 +390,14 @@ export const openapi = {
         properties: {
           name: { type: 'string' },
           model: { enum: ['relational', 'document'] },
-          version: { type: 'number', description: 'Last-modified time; changes when the file does' },
+          version: {
+            type: ['number', 'null'],
+            description:
+              'Last-modified time; changes when the file does (null: an opened file that is missing)',
+          },
+          opened: { type: 'boolean', description: 'One of your own files, opened where it is (FR-STO-7)' },
+          path: { type: 'string', description: 'Where an opened file is' },
+          missing: { type: 'boolean', description: 'An opened file that was moved or deleted' },
         },
       },
       FileStatus: {

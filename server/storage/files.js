@@ -3,6 +3,10 @@
 //   <dataDir>/relational/<name>.xlsx                one workbook  = one relational database
 //   <dataDir>/document/<name>/<collection>.json     one folder    = one document database
 //
+// Files the user opened from elsewhere on the computer (FR-STO-7) are kept in a registry,
+// <dataDir>/opened.json, and read and written where they are. Only data/ and registered
+// paths are ever touched.
+//
 // Every write is atomic (write a temp file, then rename it over the old one), so a crash or a
 // failed write never leaves a half-written file. Each load returns a `version` (the newest
 // modified-time of the files); comparing versions later tells us someone edited the files
@@ -11,14 +15,27 @@
 /** @import { DocumentDatabase, RelationalDatabase } from '../../engine/types.js' */
 import { randomBytes } from 'node:crypto';
 import { mkdir, open, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { loadFolder, META_FILE } from '../../engine/document/loader.js';
 import { SAMPLES } from '../../samples/index.js';
 import { assertSafeName, resolveInside, StorageError } from './paths.js';
 import { readWorkbook, workbookToBuffer } from './xlsx.js';
 
 /** @typedef {'relational' | 'document'} Model */
-/** @typedef {{ name: string, model: Model, version: number }} DatabaseInfo */
+/**
+ * @typedef {{ name: string, model: Model, version: number | null, opened?: true, path?: string, missing?: true }} DatabaseInfo
+ *   opened: one of the user's own files (path is where it is); missing: it was moved or deleted
+ * @typedef {{ model: Model, name: string, path: string }} OpenedFile
+ */
+
+/** A database name made from a file name: "Sales 2024 (v2).xlsx" → "Sales_2024__v2_". */
+function nameFromFile(path) {
+  const stem = basename(path, extname(path))
+    .replace(/[^a-z0-9_-]/gi, '_')
+    .replace(/^[^a-z0-9]+/i, '')
+    .slice(0, 56);
+  return stem || 'file';
+}
 
 /**
  * Write a file atomically: write + flush a temp file in the same folder, then rename it.
@@ -59,28 +76,65 @@ export function createStore(dataDir) {
   const relationalDir = join(dataDir, 'relational');
   const documentDir = join(dataDir, 'document');
 
-  /** @param {string} name */
-  function workbookPath(name) {
-    assertSafeName(name, 'database name');
-    return resolveInside(relationalDir, `${name}.xlsx`);
+  // The registry of opened files, read once and kept in memory.
+  const registryFile = join(dataDir, 'opened.json');
+  /** @type {OpenedFile[] | null} */
+  let opened = null;
+  /** @returns {Promise<OpenedFile[]>} */
+  async function registry() {
+    if (opened) return opened;
+    try {
+      const parsed = JSON.parse(await readFile(registryFile, 'utf8'));
+      opened = (Array.isArray(parsed) ? parsed : []).filter(
+        (o) =>
+          (o?.model === 'relational' || o?.model === 'document') &&
+          typeof o.name === 'string' &&
+          /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(o.name) &&
+          typeof o.path === 'string' &&
+          isAbsolute(o.path),
+      );
+    } catch {
+      opened = []; // no registry yet (or an unreadable one: start over rather than fail)
+    }
+    return opened;
   }
-
-  /** @param {string} name */
-  function folderPath(name) {
-    assertSafeName(name, 'database name');
-    return resolveInside(documentDir, name);
+  async function saveRegistry() {
+    await mkdir(dataDir, { recursive: true });
+    await writeFileAtomic(registryFile, JSON.stringify(opened, null, 2) + '\n');
   }
-
   /** @param {Model} model @param {string} name */
-  function pathOf(model, name) {
-    if (model === 'relational') return workbookPath(name);
-    if (model === 'document') return folderPath(name);
-    throw new StorageError(`Unknown model: ${model}`, 'invalid-name');
+  async function openedFile(model, name) {
+    return (await registry()).find((o) => o.model === model && o.name.toLowerCase() === name.toLowerCase());
   }
+  /** @param {Model} model @param {string} name */
+  async function refuseOpened(model, name, action) {
+    if (await openedFile(model, name))
+      throw new StorageError(
+        `${name} is one of your own files: close it instead (DB Anatomy never ${action} files you opened)`,
+        'invalid-name',
+      );
+  }
+
+  /**
+   * Where a database lives: its registered path if the user opened it, else inside data/.
+   * @param {Model} model @param {string} name
+   */
+  async function pathOf(model, name) {
+    assertSafeName(name, 'database name');
+    if (model !== 'relational' && model !== 'document')
+      throw new StorageError(`Unknown model: ${model}`, 'invalid-name');
+    const own = await openedFile(model, name);
+    if (own) return own.path;
+    return model === 'relational'
+      ? resolveInside(relationalDir, `${name}.xlsx`)
+      : resolveInside(documentDir, name);
+  }
+  const workbookPath = (/** @type {string} */ name) => pathOf('relational', name);
+  const folderPath = (/** @type {string} */ name) => pathOf('document', name);
 
   /** Newest modified time (ms) of a workbook, or of every file in a document folder. */
   async function versionOf(/** @type {Model} */ model, /** @type {string} */ name) {
-    const path = pathOf(model, name);
+    const path = await pathOf(model, name);
     if (!(await exists(path))) throw new StorageError(`No ${model} database named ${name}`, 'not-found');
     if (model === 'relational') return (await stat(path)).mtimeMs;
     const files = (await readdir(path)).filter((f) => f.endsWith('.json'));
@@ -124,6 +178,22 @@ export function createStore(dataDir) {
           });
         }
       }
+      for (const o of await registry()) {
+        // An opened file takes the name over (open() never picks a name already in use).
+        const at = found.findIndex(
+          (d) => d.model === o.model && d.name.toLowerCase() === o.name.toLowerCase(),
+        );
+        if (at >= 0) found.splice(at, 1);
+        const version = await versionOf(o.model, o.name).catch(() => null);
+        found.push({
+          name: o.name,
+          model: o.model,
+          version,
+          opened: true,
+          path: o.path,
+          ...(version === null && { missing: /** @type {const} */ (true) }),
+        });
+      }
       return found.sort((a, b) => a.model.localeCompare(b.model) || a.name.localeCompare(b.name));
     },
 
@@ -131,7 +201,7 @@ export function createStore(dataDir) {
     async loadRelational(name) {
       const version = await versionOf('relational', name);
       try {
-        return { db: await readWorkbook(workbookPath(name), name), version };
+        return { db: await readWorkbook(await workbookPath(name), name), version };
       } catch (error) {
         throw new StorageError(`Could not read ${name}.xlsx: ${error.message}`, 'bad-file');
       }
@@ -140,7 +210,7 @@ export function createStore(dataDir) {
     /** The text of every .json file in a folder, unparsed (engine/document/loader.js reads it). @param {string} name */
     async readDocument(name) {
       const version = await versionOf('document', name);
-      const folder = folderPath(name);
+      const folder = await folderPath(name);
       const files = [];
       for (const file of (await readdir(folder)).filter((f) => f.endsWith('.json')).sort()) {
         files.push({ file, text: await readFile(join(folder, file), 'utf8') });
@@ -160,9 +230,9 @@ export function createStore(dataDir) {
 
     /** FR-STO-4: save a workbook atomically. @param {RelationalDatabase} db */
     async saveRelational(db) {
-      const file = workbookPath(db.name);
+      const file = await workbookPath(db.name);
       return serialized(file, async () => {
-        await mkdir(relationalDir, { recursive: true });
+        await mkdir(dirname(file), { recursive: true });
         await writeFileAtomic(file, await workbookToBuffer(db));
         return versionOf('relational', db.name);
       });
@@ -174,7 +244,7 @@ export function createStore(dataDir) {
      * @param {DocumentDatabase} db
      */
     async saveDocument(db) {
-      const folder = folderPath(db.name);
+      const folder = await folderPath(db.name);
       return serialized(folder, async () => {
         await mkdir(folder, { recursive: true });
         const unreadable = new Set(db.unreadable ?? []); // broken files the user still has to fix: hands off
@@ -214,7 +284,7 @@ export function createStore(dataDir) {
 
     /** FR-STO-2: create an empty database. @param {Model} model @param {string} name */
     async create(model, name) {
-      const path = pathOf(model, name);
+      const path = await pathOf(model, name);
       if (await exists(path))
         throw new StorageError(`A ${model} database named ${name} already exists`, 'exists');
       if (model === 'relational') await this.saveRelational({ name, tables: [], indexes: [] });
@@ -223,8 +293,9 @@ export function createStore(dataDir) {
 
     /** FR-STO-2 @param {Model} model @param {string} from @param {string} to */
     async rename(model, from, to) {
-      const source = pathOf(model, from);
-      const target = pathOf(model, to);
+      await refuseOpened(model, from, 'renames');
+      const source = await pathOf(model, from);
+      const target = await pathOf(model, to);
       if (!(await exists(source))) throw new StorageError(`No ${model} database named ${from}`, 'not-found');
       if (await exists(target))
         throw new StorageError(`A ${model} database named ${to} already exists`, 'exists');
@@ -233,7 +304,8 @@ export function createStore(dataDir) {
 
     /** FR-STO-2: the UI asks for confirmation first. @param {Model} model @param {string} name */
     async remove(model, name) {
-      const path = pathOf(model, name);
+      await refuseOpened(model, name, 'deletes');
+      const path = await pathOf(model, name);
       if (!(await exists(path))) throw new StorageError(`No ${model} database named ${name}`, 'not-found');
       await rm(path, { recursive: true });
     },
@@ -253,9 +325,66 @@ export function createStore(dataDir) {
       assertSafeName(name, 'database name');
       const build = SAMPLES[name];
       if (!build) throw new StorageError(`${name} is not a bundled sample`, 'not-found');
+      await refuseOpened('relational', name, 'overwrites');
+      await refuseOpened('document', name, 'overwrites');
       const { relational, document } = build();
       await this.saveRelational(relational);
       await this.saveDocument(document);
+    },
+
+    /**
+     * FR-STO-7: open the user's own file where it is: an .xlsx workbook (a relational database,
+     * one sheet per table) or a folder of .json files (a document database, one file per
+     * collection). It is added to the registry under a name made from the file name.
+     * Opening the same path again gives the same entry.
+     * @param {string} path  absolute
+     * @returns {Promise<OpenedFile>}
+     */
+    async open(path) {
+      if (typeof path !== 'string' || !isAbsolute(path))
+        throw new StorageError(
+          'Give the full path of an .xlsx workbook or a folder of .json files',
+          'invalid-name',
+        );
+      const full = resolve(path);
+      const info = await stat(full).catch(() => null);
+      if (!info) throw new StorageError(`Nothing at ${full}`, 'not-found');
+      /** @type {Model} */
+      let model;
+      if (info.isFile() && full.toLowerCase().endsWith('.xlsx')) model = 'relational';
+      else if (info.isDirectory()) model = 'document';
+      else throw new StorageError('Pick an .xlsx workbook or a folder of .json files', 'bad-file');
+      const inData = relative(resolve(dataDir), full);
+      if (!inData.startsWith('..') && !isAbsolute(inData))
+        throw new StorageError('That is inside data/ already, so it is in the Explorer', 'exists');
+
+      const list = await registry();
+      const known = list.find((o) => o.path === full);
+      if (known) return known;
+      const taken = new Set([
+        ...(await this.list()).filter((d) => d.model === model).map((d) => d.name.toLowerCase()),
+        ...Object.keys(SAMPLES), // so resetting a sample can never reach an opened file
+      ]);
+      const base = nameFromFile(full);
+      let name = base;
+      for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${base}-${n}`;
+      /** @type {OpenedFile} */
+      const entry = { model, name, path: full };
+      list.push(entry);
+      await saveRegistry();
+      return entry;
+    },
+
+    /** FR-STO-7: forget an opened file. The file itself is left alone. @param {Model} model @param {string} name */
+    async close(model, name) {
+      const list = await registry();
+      const at = list.findIndex(
+        (o) => o.model === model && o.name.toLowerCase() === String(name).toLowerCase(),
+      );
+      if (at < 0) throw new StorageError(`${name} is not an opened file`, 'not-found');
+      const [entry] = list.splice(at, 1);
+      await saveRegistry();
+      return entry;
     },
   };
 }

@@ -16,7 +16,7 @@ Stack: plain JavaScript, Vite + React and Hono ([ADR 0001](adr/0001-stack.md)).
 | **M0 · Foundations** | Stack chosen; repo skeleton runs (`dev` starts server + UI); CI green; sample datasets committed as `.xlsx` and `.json` | #1–#6 | Done |
 | **M1 · Relational engine** | SQL subset parses, plans and runs against a workbook; constraints enforced; writes persist; trace emitted | #7–#15 | Done |
 | **M2 · Document engine** | Mongo-style subset runs against JSON collections; indexes + explain; inferred shape; trace emitted | #16–#22 | Done |
-| **M3 · Visualization** | Grid, document tree, plan tree, step-through player, index view, ER diagram, diff view; open your own files | #23–#29, #47 | Not started |
+| **M3 · Visualization** | Grid, document tree, plan tree, step-through player, index view, ER diagram, diff view; open your own files | #23–#29, #47 | Done |
 | **M4 · Transactions + compare mode** | BEGIN/COMMIT/ROLLBACK with undo log; six paired compare scenarios | #30–#33 | Not started |
 | **M5 · Lessons + polish** | Seven starter lessons; presentation mode; accessibility pass; README with screenshots; v1.0 tag | #34–#38 | Not started |
 
