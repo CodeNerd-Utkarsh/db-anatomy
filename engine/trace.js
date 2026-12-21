@@ -37,7 +37,7 @@ export const TRACE_LIMIT = 5000;
  *
  * @typedef {{ id: string, op: string, detail: string, children: PlanTree[] }} PlanTree
  * @typedef {{ rowsIn: number, rowsOut: number, comparisons?: number,
- *             seek?: { path: string[], leaves: string[], height: number } }} NodeStats
+ *             seek?: { path: string[], leaves: string[], height: number, index?: string, source?: string } }} NodeStats
  * @typedef {{ examined: number, returned: number, indexUsed: string | null, ms: number,
  *             nodes: Record<string, NodeStats> }} Stats
  *

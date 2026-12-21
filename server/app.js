@@ -9,6 +9,7 @@ import { ENGINES } from '../engine/index.js';
 import { SqlError, SqlSyntaxError } from '../engine/relational/errors.js';
 import { execute, run } from '../engine/relational/execute.js';
 import { loadWorkbook } from '../engine/relational/loader.js';
+import { indexTree, listIndexes } from '../engine/index-view.js';
 import { parse } from '../engine/relational/parser.js';
 import { openapi } from './openapi.js';
 import { createStore } from './storage/files.js';
@@ -108,6 +109,25 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
         Object.entries(db.collections).map(([name, docs]) => [name, shapeOf(docs)]),
       ),
     });
+  });
+
+  // FR-VIS-5: a database's indexes, and one index's B+ tree (node ids match a seek's path).
+  const loadAny = async (model, name) =>
+    model === 'relational'
+      ? loadWorkbook((await store.loadRelational(name)).db).db
+      : (await store.loadDocument(name)).db;
+
+  api.get('/:model{relational|document}/:name/indexes', async (c) => {
+    const model = /** @type {'relational' | 'document'} */ (c.req.param('model'));
+    return c.json({ indexes: listIndexes(model, await loadAny(model, c.req.param('name'))) });
+  });
+
+  api.get('/:model{relational|document}/:name/indexes/:source/:index', async (c) => {
+    const model = /** @type {'relational' | 'document'} */ (c.req.param('model'));
+    const { source, index } = c.req.param();
+    const found = indexTree(model, await loadAny(model, c.req.param('name')), source, index);
+    if (!found) return c.json({ error: { kind: 'request', message: `No index ${index} on ${source}` } }, 404);
+    return c.json(found);
   });
 
   // FR-STO-6: has the file changed since the version the client last saw? (e.g. edited in Excel)

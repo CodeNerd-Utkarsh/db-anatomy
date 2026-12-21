@@ -23,6 +23,72 @@ const nameParam = {
   schema: { type: 'string', pattern: '^[A-Za-z0-9][A-Za-z0-9_-]*$' },
 };
 
+/** The index routes, the same for both models. */
+const indexPaths = (model) => ({
+  [`/api/${model}/{name}/indexes`]: {
+    get: {
+      summary:
+        "The database's indexes: name, table or collection, columns, unique; implicit marks the primary key's or _id's own",
+      parameters: [nameParam],
+      responses: {
+        200: ok('Indexes', {
+          type: 'object',
+          properties: {
+            indexes: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  name: { type: 'string' },
+                  source: { type: 'string' },
+                  columns: { type: 'array', items: { type: 'string' } },
+                  unique: { type: 'boolean' },
+                  implicit: { type: 'boolean' },
+                },
+              },
+            },
+          },
+        }),
+        ...errors,
+      },
+    },
+  },
+  [`/api/${model}/{name}/indexes/{source}/{index}`]: {
+    get: {
+      summary:
+        "One index's B+ tree, built as a query's seek builds it, so a seek's path names the same nodes",
+      parameters: [
+        nameParam,
+        {
+          name: 'source',
+          in: 'path',
+          required: true,
+          schema: { type: 'string' },
+          description: 'Table or collection',
+        },
+        { name: 'index', in: 'path', required: true, schema: { type: 'string' } },
+      ],
+      responses: {
+        200: ok(
+          'The tree: internal nodes have keys and children; leaves have keys, the rows (or document positions) per key, and next',
+          {
+            type: 'object',
+            properties: {
+              name: { type: 'string' },
+              source: { type: 'string' },
+              columns: { type: 'array', items: { type: 'string' } },
+              rows: { type: 'integer', description: 'Rows or documents in the source' },
+              ids: { type: 'array', description: 'Documents: _id at each position' },
+              tree: { type: 'object' },
+            },
+          },
+        ),
+        ...errors,
+      },
+    },
+  },
+});
+
 export const openapi = {
   openapi: '3.1.0',
   info: {
@@ -163,6 +229,8 @@ export const openapi = {
         },
       },
     },
+    ...indexPaths('relational'),
+    ...indexPaths('document'),
     '/api/document/{name}/shape': {
       get: {
         summary:

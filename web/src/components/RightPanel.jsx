@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Panel, { EmptyState } from './Panel.jsx';
 import PlanTree from './PlanTree.jsx';
+import IndexView from './IndexView.jsx';
 import TracePlayer from './TracePlayer.jsx';
 
 const TABS = [
@@ -17,7 +18,8 @@ const TABS = [
  * Right column: how the query ran. Tabs follow the WAI-ARIA tabs pattern.
  * @param {{ plan?: import('../plan/layout.js').PlanNode | null,
  *           nodeStats?: Record<string, import('./PlanTree.jsx').NodeStats>,
- *           activeNode?: string | null, trace?: any, player?: any, reducedMotion?: boolean }} props
+ *           activeNode?: string | null, trace?: any, player?: any, reducedMotion?: boolean,
+ *           model?: 'relational' | 'document' | null, database?: string | null, result?: any }} props
  */
 export default function RightPanel({
   plan = null,
@@ -26,6 +28,9 @@ export default function RightPanel({
   trace = null,
   player = null,
   reducedMotion = false,
+  model = null,
+  database = null,
+  result = null,
 }) {
   const [active, setActive] = useState(plan ? 'plan' : 'trace');
   // The selected node belongs to the plan it was picked in; a new query starts with none.
@@ -52,7 +57,9 @@ export default function RightPanel({
         ))}
       </div>
       <div role="tabpanel" id={`tabpanel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} className="tabpanel">
-        {tab.id === 'trace' && trace && player ? (
+        {tab.id === 'index' ? (
+          <IndexView model={model} database={database} result={result} reducedMotion={reducedMotion} />
+        ) : tab.id === 'trace' && trace && player ? (
           <>
             <TracePlayer trace={trace} player={player} reducedMotion={reducedMotion} />
             {/* The plan follows along under the controls, so both can be watched at once. */}

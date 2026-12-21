@@ -157,7 +157,13 @@ const operators = {
       lowInclusive: range.low?.inclusive ?? true,
       highInclusive: range.high?.inclusive ?? true,
     });
-    ctx.seeks[node.id] = { path: found.path, leaves: found.leaves, height: tree.height() };
+    ctx.seeks[node.id] = {
+      path: found.path,
+      leaves: found.leaves,
+      height: tree.height(),
+      index: index.name,
+      source: binding.table.name,
+    };
     ctx.step({ node: node.id, kind: 'seek', path: found.path, leaves: found.leaves });
     return found.rows.map((i) => {
       ctx.examined++;

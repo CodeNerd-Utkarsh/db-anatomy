@@ -42,7 +42,9 @@
             "b6",
             "b4"
           ],
-          "height": 3
+          "height": 3,
+          "index": "idx_books_year",
+          "source": "books"
         }
       },
       "n2": {

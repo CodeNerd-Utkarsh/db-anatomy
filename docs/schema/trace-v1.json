@@ -133,7 +133,12 @@
                 "properties": {
                   "path": { "type": "array", "items": { "type": "string" } },
                   "leaves": { "type": "array", "items": { "type": "string" } },
-                  "height": { "type": "integer", "minimum": 1 }
+                  "height": { "type": "integer", "minimum": 1 },
+                  "index": {
+                    "type": "string",
+                    "description": "The index walked (e.g. idx_books_year, year_1)."
+                  },
+                  "source": { "type": "string", "description": "Its table or collection." }
                 }
               }
             }

@@ -43,7 +43,9 @@
             "b19",
             "b20"
           ],
-          "height": 4
+          "height": 4,
+          "index": "books_pkey",
+          "source": "books"
         }
       },
       "n2": {

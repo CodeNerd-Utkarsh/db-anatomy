@@ -68,7 +68,9 @@
             "b1",
             "b2"
           ],
-          "height": 3
+          "height": 3,
+          "index": "authors_pkey",
+          "source": "authors"
         }
       },
       "n6": {

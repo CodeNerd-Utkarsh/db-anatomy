@@ -185,11 +185,22 @@ function pick(a, b, sign) {
  * @param {Record<string, any>[]} docs
  * @param {Seek} seek
  */
-export function runSeek(docs, seek) {
+/**
+ * The B+ tree of an index over these documents: keys in MongoDB's order, each pointing at
+ * document positions. Built the same way every time, so node ids match a seek's path.
+ * @param {Record<string, any>[]} docs
+ * @param {string[]} fields
+ */
+export function buildTree(docs, fields) {
   const tree = new BTree(undefined, compareValues);
   docs.forEach((doc, i) => {
-    for (const key of keysOf(doc, seek.index.fields)) tree.insert(key, i);
+    for (const key of keysOf(doc, fields)) tree.insert(key, i);
   });
+  return tree;
+}
+
+export function runSeek(docs, seek) {
+  const tree = buildTree(docs, seek.index.fields);
   const found = tree.range({
     low: seek.low && [seek.low.value],
     high: seek.high && [seek.high.value],
