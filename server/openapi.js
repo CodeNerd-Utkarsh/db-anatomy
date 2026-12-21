@@ -107,7 +107,61 @@ export const openapi = {
         summary: 'List every database on disk',
         responses: { 200: ok('Databases, relational first', { type: 'array', items: ref('DatabaseInfo') }) },
       },
+      post: {
+        summary: 'Create an empty database: a workbook with no sheets, or an empty folder',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['model', 'name'],
+                properties: {
+                  model: { type: 'string', enum: ['relational', 'document'] },
+                  name: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+        responses: { 201: ok('{ created, databases }', { type: 'object' }), ...errors },
+      },
     },
+    ...Object.fromEntries(
+      ['relational', 'document'].flatMap((model) => {
+        const kind = model === 'relational' ? 'workbook' : 'JSON folder';
+        return [
+          [
+            `/api/databases/${model}/{name}/rename`,
+            {
+              post: {
+                summary: `Rename a ${kind} database (not one of your opened files)`,
+                parameters: [nameParam],
+                requestBody: {
+                  required: true,
+                  content: {
+                    'application/json': {
+                      schema: { type: 'object', required: ['to'], properties: { to: { type: 'string' } } },
+                    },
+                  },
+                },
+                responses: { 200: ok('{ renamed, databases }', { type: 'object' }), ...errors },
+              },
+            },
+          ],
+          [
+            `/api/databases/${model}/{name}`,
+            {
+              delete: {
+                summary: `Delete a ${kind} database and everything in it (not one of your opened files)`,
+                parameters: [nameParam],
+                responses: { 200: ok('{ deleted, databases }', { type: 'object' }), ...errors },
+              },
+            },
+          ],
+        ];
+      }),
+    ),
     '/api/lessons': {
       get: {
         summary: 'Lessons in the lessons/ folder: id, title, summary, model, database, number of steps',
@@ -473,6 +527,7 @@ export const openapi = {
           },
           opened: { type: 'boolean', description: 'One of your own files, opened where it is (FR-STO-7)' },
           path: { type: 'string', description: 'Where an opened file is' },
+          sample: { type: 'boolean', description: 'A bundled sample, so it can be reset (FR-STO-6)' },
           missing: { type: 'boolean', description: 'An opened file that was moved or deleted' },
         },
       },

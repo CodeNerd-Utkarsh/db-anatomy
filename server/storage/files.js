@@ -23,8 +23,9 @@ import { readWorkbook, workbookToBuffer } from './xlsx.js';
 
 /** @typedef {'relational' | 'document'} Model */
 /**
- * @typedef {{ name: string, model: Model, version: number | null, opened?: true, path?: string, missing?: true }} DatabaseInfo
- *   opened: one of the user's own files (path is where it is); missing: it was moved or deleted
+ * @typedef {{ name: string, model: Model, version: number | null, opened?: true, path?: string, missing?: true, sample?: true }} DatabaseInfo
+ *   opened: one of the user's own files (path is where it is); missing: it was moved or deleted;
+ *   sample: a bundled sample's name, so it can be reset (FR-STO-6)
  * @typedef {{ model: Model, name: string, path: string }} OpenedFile
  */
 
@@ -194,6 +195,7 @@ export function createStore(dataDir) {
           ...(version === null && { missing: /** @type {const} */ (true) }),
         });
       }
+      for (const d of found) if (!d.opened && Object.hasOwn(SAMPLES, d.name)) d.sample = true;
       return found.sort((a, b) => a.model.localeCompare(b.model) || a.name.localeCompare(b.name));
     },
 

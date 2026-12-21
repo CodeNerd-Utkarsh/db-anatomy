@@ -13,6 +13,8 @@ import Panel, { EmptyState } from './Panel.jsx';
  * @param {(name: string | null) => void} props.onSelectItem  null: the database's diagram
  * @param {() => void} [props.onOpenFile]  show the Open file dialog
  * @param {(model: 'relational' | 'document', name: string) => void} [props.onCloseFile]
+ * @param {(action: 'create' | 'rename' | 'delete' | 'reset', database?: { model: 'relational' | 'document', name: string }) => void} [props.onManage]
+ *   FR-STO-2, FR-STO-6: new, rename, delete, reset to sample
  * @param {boolean} [props.offline]  the server could not be reached: say so, with Retry (FR-UI-6)
  * @param {() => void} [props.onRetry]
  */
@@ -27,6 +29,7 @@ export default function Sidebar({
   onCloseFile = () => {},
   offline = false,
   onRetry = () => {},
+  onManage = () => {},
 }) {
   const groups = /** @type {const} */ ([
     ['relational', 'Relational (Excel)', 'No workbooks yet'],
@@ -69,6 +72,25 @@ export default function Sidebar({
           )}
         </div>
         {d.opened && <p className="tree-path">{d.path}</p>}
+        {open && !d.opened && (
+          <div className="tree-actions" role="group" aria-label={`Manage ${d.name}${suffix(d.model)}`}>
+            <button type="button" className="tree-action" onClick={() => onManage('rename', d)}>
+              Rename
+            </button>
+            {d.sample && (
+              <button type="button" className="tree-action" onClick={() => onManage('reset', d)}>
+                Reset to sample
+              </button>
+            )}
+            <button
+              type="button"
+              className="tree-action tree-action-danger"
+              onClick={() => onManage('delete', d)}
+            >
+              Delete
+            </button>
+          </div>
+        )}
         {open && items && (
           <ul className="tree">
             <li>
@@ -103,9 +125,14 @@ export default function Sidebar({
   return (
     <Panel title="Explorer" className="sidebar">
       <div className="sidebar-section">
-        <button type="button" className="button sidebar-open" onClick={onOpenFile}>
-          Open file…
-        </button>
+        <div className="sidebar-buttons">
+          <button type="button" className="button sidebar-open" onClick={onOpenFile}>
+            Open file…
+          </button>
+          <button type="button" className="button sidebar-open" onClick={() => onManage('create')}>
+            New…
+          </button>
+        </div>
         {own.length > 0 && (
           <>
             <h3 className="section-label">Your files</h3>

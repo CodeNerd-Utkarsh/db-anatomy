@@ -1,6 +1,6 @@
 {
   "name": "db-anatomy",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Dissect a database, one query at a time.",
   "license": "MIT",
@@ -20,7 +20,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm test",
-    "samples": "node scripts/make-samples.js"
+    "samples": "node scripts/make-samples.js",
+    "capture": "node scripts/capture.js"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
@@ -40,8 +41,10 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "gifenc": "^1.0.3",
     "globals": "^17.15.0",
     "jsdom": "^29.1.1",
+    "pngjs": "^7.0.0",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",

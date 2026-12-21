@@ -9,6 +9,7 @@ import {
   runQuery,
 } from './api.js';
 import CompareView from './components/CompareView.jsx';
+import DatabaseDialog from './components/DatabaseDialog.jsx';
 import LessonMode from './components/LessonMode.jsx';
 import EditorPane from './components/EditorPane.jsx';
 import OpenFileDialog from './components/OpenFileDialog.jsx';
@@ -139,16 +140,30 @@ export default function App() {
     await openDatabase(file.model, file.name);
   }
 
+  function clearSelection() {
+    setSelected(null);
+    setDb(null);
+    setResults(null);
+    setError(null);
+    setChanges([]);
+    setTransaction(null);
+  }
+
   async function closeOwnFile(m, name) {
     const { databases: list } = await closeFile(m, name);
     setDatabases(list);
-    if (selected?.model === m && selected.name === name) {
-      setSelected(null);
-      setDb(null);
-      setResults(null);
-      setError(null);
-      setChanges([]);
-    }
+    if (selected?.model === m && selected.name === name) clearSelection();
+  }
+
+  // FR-STO-2, FR-STO-6: the New, Rename, Delete and Reset dialog, and what follows it.
+  const [managing, setManaging] = useState(
+    /** @type {{ action: 'create' | 'rename' | 'delete' | 'reset', database: any } | null} */ (null),
+  );
+  async function managed({ databases: list, select }) {
+    setManaging(null);
+    setDatabases(list);
+    if (select) await openDatabase(select.model, select.name);
+    else clearSelection();
   }
 
   const run = () => runText(text);
@@ -327,6 +342,14 @@ export default function App() {
   return (
     <>
       {openingFile && <OpenFileDialog onOpen={opened} onClose={() => setOpeningFile(false)} />}
+      {managing && (
+        <DatabaseDialog
+          action={managing.action}
+          database={managing.database}
+          onDone={managed}
+          onClose={() => setManaging(null)}
+        />
+      )}
       <Shell
         topBar={topBar}
         sidebar={
@@ -343,6 +366,7 @@ export default function App() {
             onSelectDb={openDatabase}
             onOpenFile={() => setOpeningFile(true)}
             onCloseFile={closeOwnFile}
+            onManage={(action, database = null) => setManaging({ action, database })}
             onSelectItem={(name) => {
               setSelectedItem(name);
               setResults(null); // show the table or collection itself

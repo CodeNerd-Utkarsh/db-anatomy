@@ -8,7 +8,18 @@ a **relational** engine whose tables live in **Excel workbooks**, and a **docume
 whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
 were filtered out, whether an index was used, and what a foreign key or a transaction rollback prevented.
 
-> **Status: building.** M0–M2 are done: a SQL engine over Excel workbooks (joins, aggregates, B+ tree indexes, EXPLAIN) and a MongoDB-style engine over JSON folders (find, updates, aggregation pipelines, indexes, inferred shape), both producing step-by-step traces. M3 is done too: a data grid and document tree, plan trees, a step-through player, a seek vs scan index race, ER and relationship diagrams, before/after diffs with a cost counter, and **Open file…** to work on your own Excel workbooks and JSON folders in place. M4 too: `BEGIN`/`COMMIT`/`ROLLBACK` with an undo log and timeline, document atomicity with a simulated session, and **Compare** mode, six scenarios run both ways side by side. M5 has begun: **Learn** mode with seven guided lessons, keyboard shortcuts, a presentation mode, and an accessibility pass. Next: v1.0.
+> **v1.0.0.** Everything in the [spec](docs/spec.md) is built except one stretch goal (isolation anomalies); the [release notes](docs/releases/v1.0.0.md) list each requirement and the issues that delivered it.
+
+![Stepping through a scan: each row read, then kept or dropped by the filter](docs/images/trace.gif)
+
+| | |
+| --- | --- |
+| ![A three-table join and its plan tree, with row counts on every edge](docs/images/explore-plan.png) | ![An index seek raced against a full scan of the same rows](docs/images/index-race.png) |
+| **Explore**: a join and its plan, with the cost of every step | **Index**: a B+ tree seek against a full scan |
+| ![A lesson step, checked: rows, index used and rows examined](docs/images/learn.png) | ![The same question asked of tables and of documents, side by side](docs/images/compare.png) |
+| **Learn**: seven lessons, each step checked | **Compare**: one question, both ways |
+| ![The library workbook's ER diagram in the light theme](docs/images/er-diagram-light.png) | |
+| **Diagrams**: tables and foreign keys, drawn from `_schema` | |
 
 ## Why
 
@@ -112,6 +123,8 @@ curl -s localhost:3001/api/document/library/query \
 
 - [Spec (`docs/spec.md`)](docs/spec.md): goals, storage model, functional requirements, trace format
 - [Delivery plan (`docs/delivery-plan.md`)](docs/delivery-plan.md): milestones M0–M5 and the task list
+- [Release notes for v1.0.0 (`docs/releases/v1.0.0.md`)](docs/releases/v1.0.0.md): every requirement, and the issues that delivered it
+- Screenshots: `npm run capture` (with `npm run dev` running) retakes the images in `docs/images/` with a headless Chrome
 
 ## Track progress
 

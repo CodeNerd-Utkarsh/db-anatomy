@@ -119,6 +119,15 @@ describe('axe finds no violations', () => {
     await act(() => /** @type {HTMLDialogElement} */ (document.querySelector('dialog[open]')).close());
   });
 
+  it('the New database dialog', async () => {
+    await click(button('Explore'));
+    await click(button('New…'));
+    expect(document.querySelector('dialog[open] h2')?.textContent).toBe('New database');
+    expect(await audit()).toEqual([]);
+    await act(() => /** @type {HTMLDialogElement} */ (document.querySelector('dialog[open]')).close());
+    await settle();
+  });
+
   it('the Open file dialog', async () => {
     await click(button('Explore'));
     await click(button('Open file'));
