@@ -497,3 +497,8 @@
   font-size: var(--text-xs);
   color: var(--color-warning);
 }
+
+/* Keep leading spaces, so EXPLAIN's tree lines stay indented. */
+.cell {
+  white-space: pre;
+}

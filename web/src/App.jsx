@@ -131,7 +131,7 @@ export default function App() {
         <RightPanel
           key={lastSelect ? 'plan' : 'none'}
           plan={lastSelect?.plan ?? null}
-          nodeStats={lastSelect?.stats.nodes}
+          nodeStats={lastSelect?.stats?.nodes}
         />
       }
     />

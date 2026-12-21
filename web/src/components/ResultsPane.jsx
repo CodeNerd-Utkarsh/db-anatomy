@@ -6,7 +6,7 @@ import Panel, { EmptyState } from './Panel.jsx';
  *
  * @param {object} props
  * @param {{ message?: string, columns?: { name: string, type?: string }[], rows?: unknown[][],
- *           stats?: { examined: number, returned: number, ms: number } }[] | null} props.results
+ *           stats?: { examined: number, returned: number, ms: number }, explain?: boolean }[] | null} props.results
  * @param {{ message: string, line?: number, col?: number, hint?: string, constraint?: string } | null} props.error
  * @param {import('../../../engine/types.js').Table | null} props.table
  * @param {Set<number>} props.highlight
@@ -17,7 +17,8 @@ export default function ResultsPane({ results, error, table, highlight, database
   const messages = results?.filter((r) => r.message) ?? [];
 
   let title = 'Results';
-  if (selected) title = 'Query result';
+  if (selected?.explain) title = 'Explain';
+  else if (selected) title = 'Query result';
   else if (table) title = `Table · ${table.name}`;
 
   return (
@@ -44,7 +45,12 @@ export default function ResultsPane({ results, error, table, highlight, database
           ))}
         </div>
       )}
-      {!error && selected && (
+      {!error && selected?.explain && (
+        <p className="stats" role="status">
+          Plan only: nothing ran. Remove EXPLAIN to run it.
+        </p>
+      )}
+      {!error && selected?.stats && (
         <p className="stats" role="status">
           <strong>{selected.stats.returned}</strong> row{selected.stats.returned === 1 ? '' : 's'} returned ·{' '}
           <strong>{selected.stats.examined}</strong> examined · {selected.stats.ms} ms

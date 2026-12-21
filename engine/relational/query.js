@@ -9,6 +9,7 @@
 /** @import { RelationalDatabase, Row, Value } from '../types.js' */
 /** @import { Binding, PlanNode } from './planner.js' */
 import { SqlError } from './errors.js';
+import { BTree } from './btree.js';
 import { compare, evaluate } from './expressions.js';
 import { formatExpr } from './format.js';
 import { planSelect, resolveColumn } from './planner.js';
@@ -18,10 +19,12 @@ export const TRACE_LIMIT = 5000; // NFR-PERF: keep step-through watchable
 /**
  * @typedef {{ rows: Record<string, Row>, refs: Record<string, { table: string, row: number }> }} Tuple
  * @typedef {{ table: string, row: number }} RowRef
- * @typedef {{ node: string, kind: 'read' | 'emit' | 'discard', ref?: RowRef, refs?: (RowRef | null)[], reason?: string }} TraceStep
+ * @typedef {{ node: string, kind: 'read' | 'emit' | 'discard' | 'seek', ref?: RowRef, path?: string[], leaves?: string[], refs?: (RowRef | null)[], reason?: string }} TraceStep
  *   refs: for joins and groups, every row involved (null = the missing side of a LEFT JOIN)
+ *   path, leaves: for an index seek, the B+ tree nodes walked down, then along
  * @typedef {{ id: string, op: string, detail: string, children: PlanTree[] }} PlanTree  the plan as plain data
- * @typedef {{ rowsIn: number, rowsOut: number, comparisons?: number }} NodeStats  comparisons: work done by a join
+ * @typedef {{ rowsIn: number, rowsOut: number, comparisons?: number, seek?: { path: string[], leaves: string[], height: number } }} NodeStats
+ *   comparisons: work done by a join; seek: B+ tree nodes an index seek visited
  * @typedef {{ examined: number, returned: number, ms: number, nodes: Record<string, NodeStats> }} Stats
  * @typedef {object} SelectResult
  * @property {{ name: string, type?: string }[]} columns
@@ -36,7 +39,7 @@ export const TRACE_LIMIT = 5000; // NFR-PERF: keep step-through watchable
  * Plan and run a SELECT.
  * @param {RelationalDatabase} db
  * @param {AST.Select} stmt
- * @param {{ trace?: boolean, join?: 'auto' | 'nested' | 'hash' }} [options]
+ * @param {import('./planner.js').PlanOptions & { trace?: boolean }} [options]
  * @returns {SelectResult}
  */
 export function select(db, stmt, options = {}) {
@@ -72,6 +75,8 @@ function createContext(bindings, trace) {
     /** @type {Record<string, NodeStats>} */
     nodes: {},
     comparisons: 0,
+    /** @type {Record<string, NodeStats['seek']>} */
+    seeks: {},
     /** @type {TraceStep[] | null} */
     trace: trace ? [] : null,
     truncated: false,
@@ -131,6 +136,7 @@ function run(node, ctx) {
     rowsOut: output.length,
   };
   if (ctx.comparisons > before) stats.comparisons = ctx.comparisons - before;
+  if (ctx.seeks[node.id]) stats.seek = ctx.seeks[node.id];
   ctx.nodes[node.id] = stats;
   return output;
 }
@@ -145,6 +151,29 @@ const operators = {
       const ref = { table: binding.table.name, row: i };
       ctx.step({ node: node.id, kind: 'read', ref });
       return { rows: { [binding.key]: row }, refs: { [binding.key]: ref } };
+    });
+  },
+
+  /**
+   * Walk the index's B+ tree down to the first matching key, then along the leaves; read only
+   * the rows it points to. Rows come out in index order.
+   */
+  IndexSeek(node, _rows, ctx) {
+    const { binding, index, range } = node;
+    const tree = treeFor(binding.table, index.columns);
+    const found = tree.range({
+      low: range.low && [range.low.value],
+      high: range.high && [range.high.value],
+      lowInclusive: range.low?.inclusive ?? true,
+      highInclusive: range.high?.inclusive ?? true,
+    });
+    ctx.seeks[node.id] = { path: found.path, leaves: found.leaves, height: tree.height() };
+    ctx.step({ node: node.id, kind: 'seek', path: found.path, leaves: found.leaves });
+    return found.rows.map((i) => {
+      ctx.examined++;
+      const ref = { table: binding.table.name, row: i };
+      ctx.step({ node: node.id, kind: 'read', ref });
+      return { rows: { [binding.key]: binding.table.rows[i] }, refs: { [binding.key]: ref } };
     });
   },
 
@@ -369,6 +398,20 @@ function compareNullsFirst(a, b) {
  */
 export function stripPlan(node) {
   return { id: node.id, op: node.op, detail: node.detail, children: node.children.map(stripPlan) };
+}
+
+/**
+ * Index trees are built from the rows when first needed and kept while those rows are unchanged.
+ * (A real database keeps them on disk and updates them on every write; here the sheet is the
+ * source of truth and the tree is rebuilt after it changes.)
+ */
+const trees = new WeakMap();
+function treeFor(table, columns) {
+  const key = columns.join('\u0000');
+  let perTable = trees.get(table.rows);
+  if (!perTable) trees.set(table.rows, (perTable = new Map()));
+  if (!perTable.has(key)) perTable.set(key, BTree.build(table.rows, columns));
+  return perTable.get(key);
 }
 
 const round = (ms) => Math.round(ms * 100) / 100;
