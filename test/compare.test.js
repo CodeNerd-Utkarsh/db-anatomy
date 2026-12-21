@@ -90,6 +90,45 @@ describe('compare scenarios', () => {
     expect(last(document).documents.map((d) => 'phone' in d)).toEqual([true, false, false]);
   });
 
+  it('4 · many-to-many: a junction join vs $lookup through an array', () => {
+    const { relational, document } = runScenario('many-to-many');
+    const titles = last(relational).rows.map((r) => r[1]);
+    expect(titles).toHaveLength(5);
+    expect(
+      last(document)
+        .documents[0].books.map((b) => b.title)
+        .sort(),
+    ).toEqual([...titles].sort());
+  });
+
+  it('5 · integrity: the FK refuses the loan; the document store keeps an orphan', () => {
+    const { relational, document } = runScenario('integrity');
+    expect(relational.steps[0].error).toMatchObject({ constraint: 'FOREIGN KEY' });
+    expect(relational.steps[0].error.message).toMatch(/999 has no matching members.id/);
+    expect(last(document, 0).message).toMatch(/Inserted 1 document/);
+    expect(last(document).count).toBe(0);
+  });
+
+  it('6 · aggregate report: GROUP BY and $group agree', () => {
+    const { relational, document } = runScenario('aggregate-report');
+    const sql = last(relational).rows.map(([genre, books, avg]) => [genre, books, avg]);
+    const docs = last(document).documents.map((d) => [d._id, d.books, Math.round(d.avg_pages)]);
+    expect(docs).toEqual(sql);
+    expect(relational.examined).toBe(60);
+    expect(document.examined).toBe(60);
+  });
+
+  it('the menu lists all six, in order', () => {
+    expect(scenarioList().map((s) => s.id)).toEqual([
+      'read-with-children',
+      'update-anomaly',
+      'optional-attribute',
+      'many-to-many',
+      'integrity',
+      'aggregate-report',
+    ]);
+  });
+
   it('runs on fresh copies: running twice gives the same result', () => {
     const a = runScenario('update-anomaly');
     const b = runScenario('update-anomaly');
