@@ -108,14 +108,25 @@ export function tokenize(text) {
 }
 
 // ── What each method accepts ──────────────────────────────────────────────────
+// Exported for the editor's autocomplete, so it offers exactly what the parser accepts.
 
-const FILTER_OPS = ['$eq', '$ne', '$gt', '$gte', '$lt', '$lte', '$in', '$nin', '$exists', '$not'];
-const LOGICAL_OPS = ['$and', '$or'];
-const UPDATE_OPS = ['$set', '$unset', '$inc', '$push', '$pull'];
-const STAGES = ['$match', '$project', '$group', '$sort', '$limit', '$skip', '$unwind', '$lookup', '$count'];
+export const FILTER_OPS = ['$eq', '$ne', '$gt', '$gte', '$lt', '$lte', '$in', '$nin', '$exists', '$not'];
+export const LOGICAL_OPS = ['$and', '$or'];
+export const UPDATE_OPS = ['$set', '$unset', '$inc', '$push', '$pull'];
+export const STAGES = [
+  '$match',
+  '$project',
+  '$group',
+  '$sort',
+  '$limit',
+  '$skip',
+  '$unwind',
+  '$lookup',
+  '$count',
+];
 
 /** Methods on a collection, and the calls that may follow them (cursor methods). */
-const METHODS = {
+export const METHODS = {
   find: ['sort', 'limit', 'skip', 'explain'],
   findOne: [],
   countDocuments: [],
