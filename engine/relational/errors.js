@@ -16,3 +16,28 @@ export class SqlSyntaxError extends Error {
     this.hint = hint;
   }
 }
+
+/**
+ * An error while running a statement: a constraint was violated, a table doesn't exist, …
+ * It names what went wrong (constraint, table, row) so the UI can highlight it (FR-REL-7).
+ */
+export class SqlError extends Error {
+  /**
+   * `row` is the index into table.rows (0-based) of the offending row.
+   * @param {string} message
+   * @param {{
+   *   code: 'no-table' | 'no-column' | 'exists' | 'constraint' | 'type' | 'invalid' | 'unsupported',
+   *   pos?: { line: number, col: number, offset: number },
+   *   table?: string,
+   *   column?: string,
+   *   row?: number,
+   *   constraint?: 'PRIMARY KEY' | 'UNIQUE' | 'NOT NULL' | 'FOREIGN KEY' | 'TYPE',
+   *   hint?: string,
+   * }} details
+   */
+  constructor(message, details) {
+    super(message);
+    this.name = 'SqlError';
+    Object.assign(this, details);
+  }
+}

@@ -13,7 +13,7 @@
  * @property {boolean} [unique]
  * @property {boolean} [notNull]
  * @property {Value} [default]
- * @property {{ table: string, column: string }} [fk]  foreign key target
+ * @property {{ table: string, column: string, onDelete?: 'RESTRICT' | 'CASCADE' }} [fk]  foreign key target (RESTRICT by default)
  *
  * @typedef {Record<string, Value>} Row
  *
