@@ -22,3 +22,12 @@ export const runQuery = (name, sql) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ sql }),
   });
+
+export const loadDocument = (name) => request(`/document/${encodeURIComponent(name)}`);
+
+export const runDocumentQuery = (name, query) =>
+  request(`/document/${encodeURIComponent(name)}/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query }),
+  });

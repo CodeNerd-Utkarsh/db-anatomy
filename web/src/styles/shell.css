@@ -502,3 +502,180 @@
 .cell {
   white-space: pre;
 }
+
+/* ── Document views (tree, JSON, shape) ────────────────────────── */
+
+.docs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.docs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.docs-count,
+.doc-meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.segment {
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.segment + .segment {
+  border-left: 1px solid var(--color-border);
+}
+
+.segment[aria-selected='true'] {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.docs-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-2) var(--space-3);
+}
+
+.doc-list,
+.doc-fields {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.doc {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.doc-changed {
+  background: color-mix(in srgb, var(--color-success) 14%, transparent);
+}
+
+.doc-fields {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--color-border);
+  margin-left: var(--space-1);
+}
+
+.doc-node > summary {
+  cursor: pointer;
+}
+
+.doc-key {
+  font-family: var(--font-mono);
+  color: var(--color-text);
+}
+
+.doc-colon {
+  color: var(--color-text-muted);
+}
+
+.doc-value {
+  font-family: var(--font-mono);
+}
+
+.doc-string {
+  color: var(--color-success);
+}
+
+.doc-number {
+  color: var(--color-accent);
+}
+
+.doc-boolean {
+  color: var(--color-warning);
+}
+
+.doc-json {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre;
+}
+
+.docs-more {
+  margin: var(--space-3) 0;
+}
+
+/* Shape differences: a field only some documents have, or one holding several types. */
+.shape-mark {
+  margin-left: var(--space-1);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  border: 1px solid currentColor;
+}
+
+.shape-optional {
+  color: var(--color-text-muted);
+  border-style: dashed;
+}
+
+.shape-mixed {
+  color: var(--color-warning);
+}
+
+.shape-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.shape-table th,
+.shape-table td {
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.shape-bar {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  margin-right: var(--space-2);
+  border-radius: 3px;
+  background: var(--color-surface-raised);
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.shape-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-document);
+}
+
+/* Virtualized grid: keep every row one line high so the spacer maths holds. */
+.grid-spacer {
+  border: 0;
+}
+
+.cell {
+  max-width: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

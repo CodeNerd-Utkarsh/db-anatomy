@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { listDatabases, loadRelational, runQuery } from './api.js';
+import { listDatabases, loadDocument, loadRelational, runDocumentQuery, runQuery } from './api.js';
 import EditorPane from './components/EditorPane.jsx';
 import ResultsPane from './components/ResultsPane.jsx';
 import RightPanel from './components/RightPanel.jsx';
@@ -8,7 +8,7 @@ import Sidebar from './components/Sidebar.jsx';
 import TopBar from './components/TopBar.jsx';
 import { usePersistentState } from './hooks/usePersistentState.js';
 
-/** @typedef {import('../../engine/types.js').RelationalDatabase} RelationalDatabase */
+/** @typedef {'relational' | 'document'} Model */
 
 export default function App() {
   // 'checking' → 'ok' | 'down': can the browser reach the Hono server?
@@ -20,15 +20,21 @@ export default function App() {
   );
 
   const [databases, setDatabases] = useState(null); // list from the server; null while loading
-  const [selectedDb, setSelectedDb] = useState(/** @type {string | null} */ (null));
-  const [db, setDb] = useState(/** @type {RelationalDatabase | null} */ (null)); // the open workbook
-  const [selectedTable, setSelectedTable] = useState(/** @type {string | null} */ (null));
+  const [selected, setSelected] = useState(/** @type {{ model: Model, name: string } | null} */ (null));
+  const [db, setDb] = useState(/** @type {any} */ (null)); // the open workbook or document folder
+  const [selectedItem, setSelectedItem] = useState(/** @type {string | null} */ (null)); // table or collection
 
+  // One editor text per model, so switching between SQL and document queries keeps both.
   const [sql, setSql] = usePersistentState('editor.sql', '');
+  const [docQuery, setDocQuery] = usePersistentState('editor.document', '');
   const [running, setRunning] = useState(false);
-  const [results, setResults] = useState(null); // messages from the last run
+  const [results, setResults] = useState(null); // results of the last run
   const [error, setError] = useState(null); // error from the last run
-  const [changes, setChanges] = useState([]); // rows the last run wrote, to highlight
+  const [changes, setChanges] = useState([]); // rows or documents the last run wrote, to highlight
+
+  const model = selected?.model ?? null;
+  const text = model === 'document' ? docQuery : sql;
+  const setText = model === 'document' ? setDocQuery : setSql;
 
   useEffect(() => {
     listDatabases()
@@ -44,52 +50,81 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  const openDatabase = useCallback(async (name) => {
-    setSelectedDb(name);
-    setSelectedTable(null);
+  const load = (m, name) => (m === 'document' ? loadDocument(name) : loadRelational(name));
+
+  const openDatabase = useCallback(async (m, name) => {
+    setSelected({ model: m, name });
+    setSelectedItem(null);
     setResults(null);
     setError(null);
     setChanges([]);
-    setDb(await loadRelational(name));
+    setDb(null);
+    setDb(await load(m, name));
   }, []);
 
   async function run() {
     setRunning(true);
     setError(null);
     try {
-      const response = await runQuery(selectedDb, sql);
+      const response =
+        model === 'document'
+          ? await runDocumentQuery(selected.name, docQuery)
+          : await runQuery(selected.name, sql);
       setResults(response.results);
       const written = response.results.flatMap((r) => r.changes ?? []);
       setChanges(written);
-      const fresh = await loadRelational(selectedDb); // re-read the saved workbook
+      const fresh = await load(model, selected.name); // re-read the saved files
       setDb(fresh);
-      // Show the table that was just written to, if any.
-      const touched = written.find((c) => c.kind !== 'delete')?.table ?? written[0]?.table;
-      if (touched) setSelectedTable(touched);
-      else if (selectedTable && !fresh.tables.some((t) => t.name === selectedTable)) setSelectedTable(null);
+      // Show the table or collection just written to, if any.
+      const touched = written.find((c) => c.kind !== 'delete') ?? written[0];
+      const where = touched?.table ?? touched?.collection;
+      if (where) setSelectedItem(where);
     } catch (e) {
       setResults(null);
-      setChanges([]);
       setError(e.details?.message ? e.details : { message: e.message });
+      setChanges(e.details?.completed ?? []);
+      // A failed multi-document write may still have saved its first documents: reload to show them.
+      if (e.details?.completed?.length) setDb(await load(model, selected.name));
     } finally {
       setRunning(false);
     }
   }
 
-  const table = db?.tables.find((t) => t.name === selectedTable) ?? null;
-  const lastSelect = results?.findLast((r) => r.plan) ?? null;
+  // Tables or collections of the open database, with their sizes, for the Explorer.
+  const items = useMemo(() => {
+    if (!db) return null;
+    if (model === 'document')
+      return Object.entries(db.collections).map(([name, docs]) => ({
+        name,
+        count: /** @type {any[]} */ (docs).length,
+      }));
+    return db.tables.map((t) => ({ name: t.name, count: t.rows.length }));
+  }, [db, model]);
 
-  // Rows written by the last run, found again in the reloaded table by their primary key.
-  const highlight = useMemo(() => {
-    if (!table) return new Set();
+  // What the results pane shows when no query result is on screen.
+  const view = useMemo(() => {
+    if (!db || !selectedItem) return null;
+    if (model === 'document') {
+      const documents = db.collections[selectedItem];
+      if (!documents) return null;
+      const ids = new Set(
+        changes.filter((c) => c.collection === selectedItem && c.after).map((c) => c.after._id),
+      );
+      return { kind: /** @type {const} */ ('collection'), name: selectedItem, documents, highlight: ids };
+    }
+    const table = db.tables.find((t) => t.name === selectedItem);
+    if (!table) return null;
+    // Rows written by the last run, found again in the reloaded table by their primary key.
     const pk = table.columns.filter((c) => c.pk).map((c) => c.name);
     const keyOf = (row) => JSON.stringify(pk.length ? pk.map((k) => row[k]) : row);
     const written = new Set(
       changes.filter((c) => c.table === table.name && c.after).map((c) => keyOf(c.after)),
     );
-    return new Set(table.rows.flatMap((row, i) => (written.has(keyOf(row)) ? [i] : [])));
-  }, [table, changes]);
+    const highlight = new Set(table.rows.flatMap((row, i) => (written.has(keyOf(row)) ? [i] : [])));
+    return { kind: /** @type {const} */ ('table'), table, highlight };
+  }, [db, model, selectedItem, changes]);
 
+  const withPlan = results?.findLast((r) => r.plan) ?? null;
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
   return (
@@ -98,40 +133,34 @@ export default function App() {
       sidebar={
         <Sidebar
           databases={databases}
-          selectedDb={selectedDb}
-          db={db}
-          selectedTable={selectedTable}
+          selected={selected}
+          items={items}
+          selectedItem={selectedItem}
           onSelectDb={openDatabase}
-          onSelectTable={(name) => {
-            setSelectedTable(name);
+          onSelectItem={(name) => {
+            setSelectedItem(name);
+            setResults(null); // show the table or collection itself
             setChanges([]);
           }}
         />
       }
       editor={
         <EditorPane
-          sql={sql}
-          onChange={setSql}
+          sql={text}
+          onChange={setText}
           onRun={run}
-          canRun={Boolean(selectedDb) && !running && sql.trim() !== ''}
+          canRun={Boolean(selected) && !running && text.trim() !== ''}
           running={running}
-          database={selectedDb}
+          database={selected?.name ?? null}
+          model={model}
         />
       }
-      results={
-        <ResultsPane
-          results={results}
-          error={error}
-          table={table}
-          highlight={highlight}
-          database={selectedDb}
-        />
-      }
+      results={<ResultsPane results={results} error={error} view={view} database={selected?.name ?? null} />}
       panel={
         <RightPanel
-          key={lastSelect ? 'plan' : 'none'}
-          plan={lastSelect?.plan ?? null}
-          nodeStats={lastSelect?.stats?.nodes}
+          key={withPlan ? 'plan' : 'none'}
+          plan={withPlan?.plan ?? null}
+          nodeStats={withPlan?.stats?.nodes}
         />
       }
     />

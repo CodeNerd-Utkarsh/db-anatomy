@@ -1,76 +1,73 @@
 import Panel, { EmptyState } from './Panel.jsx';
 
 /**
- * Left column: databases and their tables.
+ * Left column: databases, and the tables or collections of the open one.
  *
  * @param {object} props
- * @param {{ name: string, model: string }[] | null} props.databases  null while loading
- * @param {string | null} props.selectedDb
- * @param {{ tables: { name: string, rows: unknown[] }[] } | null} props.db  the open database
- * @param {string | null} props.selectedTable
- * @param {(name: string) => void} props.onSelectDb
- * @param {(name: string) => void} props.onSelectTable
+ * @param {{ name: string, model: 'relational' | 'document' }[] | null} props.databases  null while loading
+ * @param {{ model: string, name: string } | null} props.selected  the open database
+ * @param {{ name: string, count: number }[] | null} props.items  its tables or collections
+ * @param {string | null} props.selectedItem
+ * @param {(model: 'relational' | 'document', name: string) => void} props.onSelectDb
+ * @param {(name: string) => void} props.onSelectItem
  */
-export default function Sidebar({ databases, selectedDb, db, selectedTable, onSelectDb, onSelectTable }) {
-  const relational = databases?.filter((d) => d.model === 'relational') ?? [];
-  const documents = databases?.filter((d) => d.model === 'document') ?? [];
+export default function Sidebar({ databases, selected, items, selectedItem, onSelectDb, onSelectItem }) {
+  const groups = /** @type {const} */ ([
+    ['relational', 'Relational (Excel)', '.xlsx', 'No workbooks yet'],
+    ['document', 'Document (JSON)', '/', 'No document folders yet'],
+  ]);
 
   return (
     <Panel title="Explorer" className="sidebar">
-      <div className="sidebar-section">
-        <h3 className="section-label">Relational (Excel)</h3>
-        {databases === null && <EmptyState title="Loading…" />}
-        {databases && relational.length === 0 && <EmptyState title="No workbooks yet" />}
-        <ul className="tree">
-          {relational.map((d) => (
-            <li key={d.name}>
-              <button
-                type="button"
-                className="tree-item"
-                aria-expanded={selectedDb === d.name}
-                aria-current={selectedDb === d.name && !selectedTable ? 'true' : undefined}
-                onClick={() => onSelectDb(d.name)}
-              >
-                <span className="tree-icon" aria-hidden="true">
-                  {selectedDb === d.name ? '▾' : '▸'}
-                </span>
-                {d.name}.xlsx
-              </button>
-              {selectedDb === d.name && db && (
-                <ul className="tree">
-                  {db.tables.map((t) => (
-                    <li key={t.name}>
-                      <button
-                        type="button"
-                        className="tree-item tree-leaf"
-                        aria-current={selectedTable === t.name ? 'true' : undefined}
-                        onClick={() => onSelectTable(t.name)}
-                      >
-                        {t.name}
-                        <span className="tree-count">{t.rows.length}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="sidebar-section">
-        <h3 className="section-label">Document (JSON)</h3>
-        {documents.length === 0 ? (
-          <EmptyState title="No collections yet" />
-        ) : (
-          <ul className="tree">
-            {documents.map((d) => (
-              <li key={d.name} className="tree-item tree-disabled" title="The document engine arrives in M2">
-                {d.name}/
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      {groups.map(([model, heading, suffix, empty]) => {
+        const list = databases?.filter((d) => d.model === model) ?? [];
+        return (
+          <div className="sidebar-section" key={model}>
+            <h3 className="section-label">{heading}</h3>
+            {databases === null && <EmptyState title="Loading…" />}
+            {databases && list.length === 0 && <EmptyState title={empty} />}
+            <ul className="tree">
+              {list.map((d) => {
+                const open = selected?.model === model && selected.name === d.name;
+                return (
+                  <li key={d.name}>
+                    <button
+                      type="button"
+                      className={`tree-item tree-${model}`}
+                      aria-expanded={open}
+                      aria-current={open && !selectedItem ? 'true' : undefined}
+                      onClick={() => onSelectDb(model, d.name)}
+                    >
+                      <span className="tree-icon" aria-hidden="true">
+                        {open ? '▾' : '▸'}
+                      </span>
+                      {d.name}
+                      {suffix}
+                    </button>
+                    {open && items && (
+                      <ul className="tree">
+                        {items.map((t) => (
+                          <li key={t.name}>
+                            <button
+                              type="button"
+                              className="tree-item tree-leaf"
+                              aria-current={selectedItem === t.name ? 'true' : undefined}
+                              onClick={() => onSelectItem(t.name)}
+                            >
+                              {t.name}
+                              <span className="tree-count">{t.count}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
     </Panel>
   );
 }
