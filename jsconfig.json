@@ -1,0 +1,18 @@
+{
+  // Type-checks plain JavaScript using JSDoc comments (npm run typecheck).
+  // Nothing is compiled: this only reports mistakes.
+  "compilerOptions": {
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "jsx": "react-jsx",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": ["node", "vite/client"],
+    "maxNodeModuleJsDepth": 0,
+    "strict": false,
+    "skipLibCheck": true
+  },
+  "include": ["engine", "server", "scripts", "test", "web/src", "*.js"]
+}

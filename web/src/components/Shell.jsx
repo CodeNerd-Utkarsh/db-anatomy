@@ -24,11 +24,13 @@ export default function Shell({ topBar }) {
   const [panelWidth, setPanelWidth] = usePersistentState('layout.rightPanel', 360);
   const [editorHeight, setEditorHeight] = usePersistentState('layout.editor', 240);
 
-  const sizes = {
+  // CSS custom properties read by shell.css. React's types don't list custom
+  // properties, so we tell the type checker this object is fine as a style.
+  const sizes = /** @type {React.CSSProperties} */ ({
     '--sidebar-width': `${sidebarWidth}px`,
     '--panel-width': `${panelWidth}px`,
     '--editor-height': `${editorHeight}px`,
-  };
+  });
 
   return (
     <div className="shell" style={sizes}>

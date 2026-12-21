@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config'; // Vite's config, plus the `test` section
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
