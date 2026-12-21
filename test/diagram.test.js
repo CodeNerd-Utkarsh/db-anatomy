@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { relationsOf, targetFor, valuesAt } from '../engine/document/relations.js';
 import { SAMPLES } from '../samples/index.js';
-import { layoutDiagram, rowY } from '../web/src/diagram/layout.js';
+import { layoutDiagram } from '../web/src/diagram/layout.js';
 import { documentModel, relationalModel } from '../web/src/diagram/model.js';
 
 describe('relationsOf (documents)', () => {
