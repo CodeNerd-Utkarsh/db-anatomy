@@ -9,6 +9,7 @@ import {
   runQuery,
 } from './api.js';
 import CompareView from './components/CompareView.jsx';
+import LessonMode from './components/LessonMode.jsx';
 import EditorPane from './components/EditorPane.jsx';
 import OpenFileDialog from './components/OpenFileDialog.jsx';
 import ResultsPane from './components/ResultsPane.jsx';
@@ -54,7 +55,10 @@ export default function App() {
   );
 
   const [openingFile, setOpeningFile] = useState(false); // the Open file dialog
-  const [mode, setMode] = usePersistentState('mode', /** @type {'explore' | 'compare'} */ ('explore'));
+  const [mode, setMode] = usePersistentState(
+    'mode',
+    /** @type {'explore' | 'learn' | 'compare'} */ ('explore'),
+  );
   // The relational transaction (FR-TXN-1): open, or the one the last run ended.
   const [transaction, setTransaction] = useState(/** @type {any} */ (null));
   // The open database changed on disk (saved in Excel or an editor): which one, and the
@@ -272,6 +276,8 @@ export default function App() {
   const topBar = (
     <TopBar apiStatus={apiStatus} theme={theme} onToggleTheme={toggleTheme} mode={mode} onMode={setMode} />
   );
+
+  if (mode === 'learn') return <LessonMode topBar={topBar} />;
 
   // Compare mode (FR-CMP-2) takes the whole window below the top bar.
   if (mode === 'compare')

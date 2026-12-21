@@ -29,12 +29,7 @@ const STATUS = {
  * @param {boolean} [props.busy]
  * @param {'relational' | 'document' | null} [props.model]
  */
-export default function TransactionView({
-  transaction,
-  onRun = () => {},
-  busy = false,
-  model = 'relational',
-}) {
+export default function TransactionView({ transaction, onRun = null, busy = false, model = 'relational' }) {
   const commands = TXN_COMMANDS[model ?? 'relational'];
   if (!transaction && model === 'document')
     return (
@@ -57,7 +52,7 @@ export default function TransactionView({
       <p className={`txn-status txn-status-${transaction.status.replace(' ', '-')}`} role="status">
         {STATUS[transaction.status]}
       </p>
-      {open && (
+      {open && onRun && (
         <div className="txn-actions">
           <button
             type="button"

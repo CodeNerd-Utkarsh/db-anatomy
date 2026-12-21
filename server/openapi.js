@@ -108,6 +108,64 @@ export const openapi = {
         responses: { 200: ok('Databases, relational first', { type: 'array', items: ref('DatabaseInfo') }) },
       },
     },
+    '/api/lessons': {
+      get: {
+        summary: 'Lessons in the lessons/ folder: id, title, summary, model, database, number of steps',
+        responses: { 200: ok('Lessons', { type: 'array', items: { type: 'object' } }) },
+      },
+    },
+    '/api/lessons/{id}': {
+      get: {
+        summary: 'One lesson with its steps: Markdown text, prefilled query, expected outcome',
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: { 200: ok('The lesson', { type: 'object' }), ...errors },
+      },
+    },
+    '/api/lessons/{id}/steps/{n}/run': {
+      post: {
+        summary: 'Run step n (from 1) in a sandbox and check its expected outcome (nothing is saved)',
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'n', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } },
+        ],
+        requestBody: {
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: { query: { type: 'string', description: "Defaults to the step's own query" } },
+              },
+            },
+          },
+        },
+        responses: {
+          200: ok('results or error, transaction, and check: { pass, lines }', { type: 'object' }),
+          ...errors,
+        },
+      },
+    },
+    '/api/lessons/{id}/steps/{n}/indexes': {
+      get: {
+        summary: 'Indexes in the lesson sandbox after step n',
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'n', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } },
+        ],
+        responses: { 200: ok('{ indexes }', { type: 'object' }), ...errors },
+      },
+    },
+    '/api/lessons/{id}/steps/{n}/indexes/{source}/{index}': {
+      get: {
+        summary: 'One index of the lesson sandbox after step n, with its B+ tree',
+        parameters: [
+          { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'n', in: 'path', required: true, schema: { type: 'integer', minimum: 1 } },
+          { name: 'source', in: 'path', required: true, schema: { type: 'string' } },
+          { name: 'index', in: 'path', required: true, schema: { type: 'string' } },
+        ],
+        responses: { 200: ok('The index and its tree', { type: 'object' }), ...errors },
+      },
+    },
     '/api/compare': {
       get: {
         summary: 'Compare mode: the scenarios (id, title, task)',

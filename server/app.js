@@ -13,6 +13,8 @@ import { indexTree, listIndexes } from '../engine/index-view.js';
 import { parse } from '../engine/relational/parser.js';
 import { createSession, runSql, transactionOf } from '../engine/relational/transaction.js';
 import { runScenario, scenarioList } from '../engine/compare.js';
+import { runLessonStep, stateAfter } from '../engine/lessons.js';
+import { DEFAULT_LESSONS_DIR, listLessons, readLesson } from './lessons.js';
 import { openapi } from './openapi.js';
 import { browse } from './storage/browse.js';
 import { createStore } from './storage/files.js';
@@ -22,9 +24,9 @@ export const DEFAULT_DATA_DIR = join(import.meta.dirname, '..', 'data');
 
 /**
  * Build the app over one data folder.
- * @param {{ dataDir?: string }} [options]
+ * @param {{ dataDir?: string, lessonsDir?: string }} [options]
  */
-export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
+export function createApp({ dataDir = DEFAULT_DATA_DIR, lessonsDir = DEFAULT_LESSONS_DIR } = {}) {
   const store = createStore(dataDir);
   const app = new Hono();
   // FR-TXN-1: one session per workbook, holding its open transaction (if any) between requests.
@@ -186,6 +188,40 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR } = {}) {
     const known = Number(c.req.query('version'));
     const model = /** @type {'relational' | 'document'} */ (c.req.param('model'));
     return c.json(await store.status(model, c.req.param('name'), Number.isFinite(known) ? known : undefined));
+  });
+
+  // FR-LRN: lessons. Steps run in a sandbox (a fresh copy of the lesson's sample, with the
+  // steps before replayed), so nothing is saved and every check is reproducible.
+  api.get('/lessons', async (c) => c.json(await listLessons(lessonsDir)));
+  api.get('/lessons/:id', async (c) => c.json(await readLesson(lessonsDir, c.req.param('id'))));
+  api.post('/lessons/:id/steps/:n/run', async (c) => {
+    const lesson = await readLesson(lessonsDir, c.req.param('id'));
+    const n = Number(c.req.param('n')) - 1; // steps are numbered from 1 in the URL
+    if (!Number.isInteger(n) || n < 0 || n >= lesson.steps.length)
+      throw new StorageError(`Lesson ${lesson.id} has no step ${c.req.param('n')}`, 'not-found');
+    const body = /** @type {any} */ (await c.req.json().catch(() => ({})));
+    const query = typeof body?.query === 'string' && body.query.trim() ? body.query : undefined;
+    return c.json(runLessonStep(lesson, n, query));
+  });
+
+  // The Index tab inside a lesson: indexes as they are after step n, in the sandbox.
+  const lessonAt = async (c) => {
+    const lesson = await readLesson(lessonsDir, c.req.param('id'));
+    const n = Number(c.req.param('n')) - 1;
+    if (!Number.isInteger(n) || n < 0 || n >= lesson.steps.length)
+      throw new StorageError(`Lesson ${lesson.id} has no step ${c.req.param('n')}`, 'not-found');
+    return { lesson, db: stateAfter(lesson, n) };
+  };
+  api.get('/lessons/:id/steps/:n/indexes', async (c) => {
+    const { lesson, db } = await lessonAt(c);
+    return c.json({ indexes: listIndexes(lesson.model, db) });
+  });
+  api.get('/lessons/:id/steps/:n/indexes/:source/:index', async (c) => {
+    const { lesson, db } = await lessonAt(c);
+    const found = indexTree(lesson.model, db, c.req.param('source'), c.req.param('index'));
+    if (!found)
+      throw new StorageError(`No index ${c.req.param('index')} on ${c.req.param('source')}`, 'not-found');
+    return c.json(found);
   });
 
   // FR-CMP-2: compare mode. A scenario runs both ways on fresh copies of the library sample:

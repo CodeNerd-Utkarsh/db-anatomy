@@ -5,8 +5,8 @@
  * @param {'checking' | 'ok' | 'down'} props.apiStatus
  * @param {'light' | 'dark'} props.theme
  * @param {() => void} props.onToggleTheme
- * @param {'explore' | 'compare'} [props.mode]
- * @param {(mode: 'explore' | 'compare') => void} [props.onMode]
+ * @param {'explore' | 'learn' | 'compare'} [props.mode]
+ * @param {(mode: 'explore' | 'learn' | 'compare') => void} [props.onMode]
  */
 export default function TopBar({ apiStatus, theme, onToggleTheme, mode = 'explore', onMode = () => {} }) {
   const statusText = { checking: 'Connecting…', ok: 'Server connected', down: 'Server offline' };
@@ -19,6 +19,7 @@ export default function TopBar({ apiStatus, theme, onToggleTheme, mode = 'explor
       <div className="segmented topbar-mode" role="tablist" aria-label="Mode">
         {[
           ['explore', 'Explore'],
+          ['learn', 'Learn'],
           ['compare', 'Compare'],
         ].map(([id, text]) => (
           <button
@@ -27,7 +28,7 @@ export default function TopBar({ apiStatus, theme, onToggleTheme, mode = 'explor
             role="tab"
             className="segment"
             aria-selected={mode === id}
-            onClick={() => onMode(/** @type {'explore' | 'compare'} */ (id))}
+            onClick={() => onMode(/** @type {'explore' | 'learn' | 'compare'} */ (id))}
           >
             {text}
           </button>
