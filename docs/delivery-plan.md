@@ -16,7 +16,7 @@ Stack: plain JavaScript, Vite + React and Hono ([ADR 0001](adr/0001-stack.md)).
 | **M0 · Foundations** | Stack chosen; repo skeleton runs (`dev` starts server + UI); CI green; sample datasets committed as `.xlsx` and `.json` | #1–#6 | Done |
 | **M1 · Relational engine** | SQL subset parses, plans and runs against a workbook; constraints enforced; writes persist; trace emitted | #7–#15 | In progress |
 | **M2 · Document engine** | Mongo-style subset runs against JSON collections; indexes + explain; inferred shape; trace emitted | #16–#22 | Not started |
-| **M3 · Visualization** | Grid, document tree, plan tree, step-through player, index view, ER diagram, diff view | #23–#29 | Not started |
+| **M3 · Visualization** | Grid, document tree, plan tree, step-through player, index view, ER diagram, diff view; open your own files | #23–#29, #47 | Not started |
 | **M4 · Transactions + compare mode** | BEGIN/COMMIT/ROLLBACK with undo log; six paired compare scenarios | #30–#33 | Not started |
 | **M5 · Lessons + polish** | Seven starter lessons; presentation mode; accessibility pass; README with screenshots; v1.0 tag | #34–#38 | Not started |
 
@@ -58,6 +58,7 @@ Stack: plain JavaScript, Vite + React and Hono ([ADR 0001](adr/0001-stack.md)).
 27. Index visualizer (B-tree seek compared with a scan). *FR-VIS-5*
 28. ER diagram + document relationship diagram. *FR-VIS-6, 7*
 29. Diff view + cost counter. *FR-VIS-8, 9*
+47. Open your own Excel and JSON files, edited in place (added 2026-12-21; numbered by its issue). *FR-STO-7*
 
 ### M4 · Transactions + compare mode
 30. Relational transactions with undo log + timeline. *FR-TXN-1, 2, 4*
@@ -72,7 +73,7 @@ Stack: plain JavaScript, Vite + React and Hono ([ADR 0001](adr/0001-stack.md)).
 37. Accessibility + reduced-motion pass; empty, loading and error states. *NFR-A11Y, FR-UI-6*
 38. README screenshots and GIFs; v1.0 release. *NFR-DOCS*
 
-Stretch: FR-TXN-5 (isolation anomalies), FR-STO-7 (user uploads), §9 ideas.
+Stretch: FR-TXN-5 (isolation anomalies), §9 ideas.
 
 ## 3. Order
 
