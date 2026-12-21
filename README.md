@@ -8,7 +8,7 @@ a **relational** engine whose tables live in **Excel workbooks**, and a **docume
 whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
 were filtered out, whether an index was used, and what a foreign key or a transaction rollback prevented.
 
-> **Status: building.** M0 (foundations) and M1 (relational engine) are done: SQL with joins, aggregates, B+ tree indexes, EXPLAIN and traces, against Excel workbooks. Next: M2, the document engine.
+> **Status: building.** M0–M2 are done: a SQL engine over Excel workbooks (joins, aggregates, B+ tree indexes, EXPLAIN) and a MongoDB-style engine over JSON folders (find, updates, aggregation pipelines, indexes, inferred shape), both producing step-by-step traces. Next: M3, the visualizations.
 
 ## Why
 
@@ -60,6 +60,10 @@ The server listens on `127.0.0.1:3001` only. `GET /api/openapi.json` describes e
 curl -s localhost:3001/api/relational/library/query \
   -H 'Content-Type: application/json' \
   -d '{"sql": "SELECT title FROM books WHERE year = 1999", "trace": true}'
+
+curl -s localhost:3001/api/document/library/query \
+  -H 'Content-Type: application/json' \
+  -d '{"query": "db.books.find({ year: 1999 }, { title: 1 }).explain()"}'
 ```
 
 ## Docs

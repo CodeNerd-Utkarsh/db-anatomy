@@ -163,6 +163,50 @@ export const openapi = {
         },
       },
     },
+    '/api/document/{name}/shape': {
+      get: {
+        summary:
+          'Inferred shape of each collection: every field path, its types, and the share of documents that have it',
+        parameters: [nameParam],
+        responses: {
+          200: ok('Shapes by collection', {
+            type: 'object',
+            properties: {
+              collections: {
+                type: 'object',
+                additionalProperties: {
+                  type: 'object',
+                  properties: {
+                    documents: { type: 'integer' },
+                    fields: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          path: {
+                            type: 'string',
+                            description: 'a.b for nested objects, items[].qty inside arrays',
+                          },
+                          types: {
+                            type: 'object',
+                            additionalProperties: { type: 'integer' },
+                            description: 'Documents holding each type',
+                          },
+                          present: { type: 'integer' },
+                          percent: { type: 'number' },
+                          mixed: { type: 'boolean', description: 'More than one type besides null' },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          }),
+          ...errors,
+        },
+      },
+    },
     '/api/document/{name}/status': {
       get: {
         summary: 'Has any file in the folder changed since a version?',
