@@ -82,7 +82,7 @@ export default function PlanTree({
           })}
           {layout.nodes.map(({ node, x, y }) => {
             const s = stats[node.id];
-            const classes = ['plan-box'];
+            const classes = ['plan-box', `plan-kind-${kindOf(node.op)}`];
             if (node.id === activeNode) classes.push('plan-box-active');
             if (node.id === chosen?.id) classes.push('plan-box-selected');
             const work = workOf(s);
@@ -106,8 +106,9 @@ export default function PlanTree({
                 {/* The button's name is its drawn text (so speech users can say what they see, WCAG 2.5.3);
                     the title adds the full detail in words, as its description and tooltip. */}
                 <title>{`${node.op}: ${node.detail}${s ? `. ${s.rowsIn} rows in, ${s.rowsOut} out` : ''}`}</title>
-                <rect width={w} height={h} rx={6} />
-                <text className="plan-box-op" x={10} y={19}>
+                <rect width={w} height={h} rx={8} />
+                <rect className="plan-box-kind" x={4} y={8} width={3} height={h - 16} rx={1.5} />
+                <text className="plan-box-op" x={14} y={19}>
                   {node.op}{' '}
                 </text>
                 {s && (
@@ -115,11 +116,11 @@ export default function PlanTree({
                     {s.rowsIn} → {s.rowsOut}{' '}
                   </text>
                 )}
-                <text className="plan-box-detail" x={10} y={36}>
-                  {clip(node.detail, 30)}{' '}
+                <text className="plan-box-detail" x={14} y={36}>
+                  {clip(node.detail, 28)}{' '}
                 </text>
                 {work && (
-                  <text className="plan-box-work" x={10} y={51}>
+                  <text className="plan-box-work" x={14} y={51}>
                     {work}{' '}
                   </text>
                 )}
@@ -182,3 +183,16 @@ function workOf(s) {
 const MIN_SCALE = 0.55;
 
 const clip = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text);
+
+/**
+ * The family an operator belongs to, shown as a coloured bar on its box: reads that touch
+ * every row (scan), reads through an index (seek), joins, and the rest (shape).
+ *
+ * @param {string} op
+ */
+function kindOf(op) {
+  if (/seek|ixscan|lookup/i.test(op)) return 'seek';
+  if (/scan/i.test(op)) return 'scan';
+  if (/join|nested|hash|merge/i.test(op)) return 'join';
+  return 'shape';
+}
