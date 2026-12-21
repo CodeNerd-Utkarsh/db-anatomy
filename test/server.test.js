@@ -189,6 +189,44 @@ describe('API', () => {
     expect((await post('/api/databases/mine/reset', '')).status).toBe(404);
   });
 
+  it('POST, rename and DELETE manage databases (FR-STO-2); samples are marked (FR-STO-6)', async () => {
+    const listed = await (await app.request('/api/databases')).json();
+    expect(listed.find((d) => d.name === 'school' && d.model === 'relational').sample).toBe(true);
+
+    const made = await post('/api/databases', JSON.stringify({ model: 'relational', name: 'scratch' }));
+    expect(made.status).toBe(201);
+    const { databases } = await made.json();
+    expect(databases.find((d) => d.name === 'scratch')).toMatchObject({ model: 'relational' });
+    expect(databases.find((d) => d.name === 'scratch').sample).toBeUndefined();
+    expect((await (await app.request('/api/relational/scratch')).json()).tables).toEqual([]);
+    expect(
+      (await post('/api/databases', JSON.stringify({ model: 'relational', name: 'scratch' }))).status,
+    ).toBe(409);
+    expect((await post('/api/databases', JSON.stringify({ model: 'graph', name: 'x' }))).status).toBe(400);
+    expect((await post('/api/databases', JSON.stringify({ model: 'document', name: '../up' }))).status).toBe(
+      400,
+    );
+
+    // An open transaction goes with the database it was on.
+    await query('scratch', 'CREATE TABLE t (id INTEGER PRIMARY KEY)');
+    await query('scratch', 'BEGIN; INSERT INTO t (id) VALUES (1)');
+    const renamed = await post(
+      '/api/databases/relational/scratch/rename',
+      JSON.stringify({ to: 'scratch2' }),
+    );
+    expect(renamed.status).toBe(200);
+    expect((await renamed.json()).databases.map((d) => d.name)).toContain('scratch2');
+    expect((await app.request('/api/relational/scratch')).status).toBe(404);
+    const after = await (await app.request('/api/relational/scratch2')).json();
+    expect(after.tables[0].rows).toEqual([]); // the uncommitted insert didn't come along
+    expect(after.transaction ?? null).toBe(null);
+
+    const gone = await app.request('/api/databases/relational/scratch2', { method: 'DELETE' });
+    expect(gone.status).toBe(200);
+    expect((await gone.json()).databases.map((d) => d.name)).not.toContain('scratch2');
+    expect((await app.request('/api/databases/relational/scratch2', { method: 'DELETE' })).status).toBe(404);
+  });
+
   it('GET /api/openapi.json describes every route', async () => {
     const doc = await (await app.request('/api/openapi.json')).json();
     expect(doc.openapi).toBe('3.1.0');

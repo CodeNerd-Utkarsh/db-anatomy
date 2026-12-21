@@ -250,10 +250,44 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR, lessonsDir = DEFAULT_LES
     return c.json({ closed, databases: await store.list() });
   });
 
+  // FR-STO-2: create, rename and delete a database. An open transaction on it goes with it.
+  const forget = (/** @type {string} */ name) => {
+    sessions.delete(name.toLowerCase());
+    docSessions.delete(name.toLowerCase());
+  };
+  const MODELS = ['relational', 'document'];
+  const modelOf = (/** @type {unknown} */ m) => {
+    if (!MODELS.includes(/** @type {string} */ (m)))
+      throw new StorageError('"model" must be relational or document', 'invalid-name');
+    return /** @type {'relational' | 'document'} */ (m);
+  };
+  api.post('/databases', async (c) => {
+    const body = /** @type {any} */ (await c.req.json().catch(() => ({})));
+    const model = modelOf(body?.model);
+    await store.create(model, body?.name);
+    return c.json({ created: { model, name: body.name }, databases: await store.list() }, 201);
+  });
+  api.post('/databases/:model{relational|document}/:name/rename', async (c) => {
+    const body = /** @type {any} */ (await c.req.json().catch(() => ({})));
+    const model = modelOf(c.req.param('model'));
+    const from = c.req.param('name');
+    await store.rename(model, from, body?.to);
+    forget(from);
+    return c.json({ renamed: { model, from, to: body.to }, databases: await store.list() });
+  });
+  api.delete('/databases/:model{relational|document}/:name', async (c) => {
+    const model = modelOf(c.req.param('model'));
+    const name = c.req.param('name');
+    await store.remove(model, name);
+    forget(name);
+    return c.json({ deleted: { model, name }, databases: await store.list() });
+  });
+
   // FR-STO-5: put a bundled sample back the way it shipped (both its workbook and its JSON folder).
   api.post('/databases/:name/reset', async (c) => {
     const name = c.req.param('name');
     await store.resetSample(name);
+    forget(name);
     return c.json({ reset: name, databases: await store.list() });
   });
 
@@ -319,7 +353,7 @@ export function createApp({ dataDir = DEFAULT_DATA_DIR, lessonsDir = DEFAULT_LES
     if (error instanceof StorageError) {
       return c.json(
         { error: { kind: 'storage', message: error.message, code: error.code } },
-        error.code === 'not-found' ? 404 : 400,
+        error.code === 'not-found' ? 404 : error.code === 'exists' ? 409 : 400,
       );
     }
     if (error instanceof BadRequest)

@@ -80,3 +80,17 @@ export const lessonIndexApi = (id, step) => ({
       `/lessons/${encodeURIComponent(id)}/steps/${step}/indexes/${encodeURIComponent(source)}/${encodeURIComponent(index)}`,
     ),
 });
+
+// FR-STO-2, FR-STO-6: manage the databases in data/.
+const json = (method, body) => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+});
+export const createDatabase = (model, name) => request('/databases', json('POST', { model, name }));
+export const renameDatabase = (model, name, to) =>
+  request(`/databases/${model}/${encodeURIComponent(name)}/rename`, json('POST', { to }));
+export const deleteDatabase = (model, name) =>
+  request(`/databases/${model}/${encodeURIComponent(name)}`, { method: 'DELETE' });
+export const resetDatabase = (name) =>
+  request(`/databases/${encodeURIComponent(name)}/reset`, { method: 'POST' });
