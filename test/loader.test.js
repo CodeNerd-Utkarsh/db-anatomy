@@ -157,7 +157,7 @@ describe('broken workbooks give diagnostics', () => {
     raw.indexes.push({ name: 'idx_bad', table: 'authors', columns: ['nope'], unique: false });
     expect(messagesOf(raw)).toEqual([
       'error: authors: Unknown type VARCHAR (use INTEGER, REAL, TEXT, BOOLEAN, DATE); treated as TEXT',
-      'warning: books: No _schema rows for books; every column is treated as TEXT',
+      'warning: books: No _schema rows for books; types inferred from the data: id INTEGER, title TEXT, author_id INTEGER, year INTEGER',
       'warning: books: books has no primary key',
       'error: Index idx_ghost is on a table that does not exist: ghosts',
       'error: authors: Index idx_bad uses unknown column(s): nope',

@@ -38,3 +38,21 @@ export const loadIndexTree = (model, name, source, index) =>
   request(
     `/${model}/${encodeURIComponent(name)}/indexes/${encodeURIComponent(source)}/${encodeURIComponent(index)}`,
   );
+
+// Your own files (FR-STO-7): browse folders on this computer, open a workbook or a JSON folder
+// where it is, and close it again (the file stays).
+export const browseFiles = (path) => request(`/files${path ? `?path=${encodeURIComponent(path)}` : ''}`);
+
+export const openFile = (path) =>
+  request('/opened', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path }),
+  });
+
+export const closeFile = (model, name) =>
+  request(`/opened/${model}/${encodeURIComponent(name)}`, { method: 'DELETE' });
+
+// FR-STO-5: has the database changed on disk since `version` (saved in Excel or an editor)?
+export const fileStatus = (model, name, version) =>
+  request(`/${model}/${encodeURIComponent(name)}/status?version=${version}`);
