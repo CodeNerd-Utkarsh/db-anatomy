@@ -19,6 +19,8 @@ export const TRACE_LIMIT = 5000;
 
 /**
  * @typedef {{ table: string, row: number }} RowRef  row: 0-based position in the table
+ * @typedef {{ collection: string, id: string | number }} DocRef  id: the document's _id
+ * @typedef {RowRef | DocRef} Ref
  * @typedef {'read' | 'emit' | 'discard' | 'seek'} StepKind
  *   read:    an operator took a row from storage
  *   emit:    an operator passed a row (or joined pair, or group) up to its parent
@@ -27,8 +29,8 @@ export const TRACE_LIMIT = 5000;
  * @typedef {object} TraceStep
  * @property {string} node  the plan node doing it
  * @property {StepKind} kind
- * @property {RowRef} [ref]               one row
- * @property {(RowRef | null)[]} [refs]   several rows (joins, groups); null = the NULL side of a LEFT JOIN
+ * @property {Ref} [ref]                  one row or document
+ * @property {(Ref | null)[]} [refs]      several (joins, groups); null = the NULL side of a LEFT JOIN
  * @property {string} [reason]
  * @property {string[]} [path]
  * @property {string[]} [leaves]
