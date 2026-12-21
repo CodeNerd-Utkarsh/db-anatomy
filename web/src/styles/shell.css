@@ -603,54 +603,140 @@
   text-align: right;
 }
 
-.plan {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 var(--space-4);
-  border-left: 1px solid var(--color-border);
-}
-
-.tabpanel > .plan {
-  padding: var(--space-3);
-  border-left: 0;
-}
-
-.plan-node {
-  padding: var(--space-1) 0;
-}
-
-.plan-op {
+/* Plan tree (SVG): boxes for operators, curved edges labelled with the rows flowing up. */
+.plan-view {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-.plan-name {
-  font-weight: var(--weight-bold);
-  color: var(--color-accent);
+.plan-canvas {
+  overflow: auto;
 }
 
-.plan-rows {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
+.plan-canvas svg {
+  display: block;
+  margin: 0 auto;
+  font-family: var(--font-sans);
+}
+
+.plan-edge path {
+  fill: none;
+  stroke: var(--color-border);
+}
+
+.plan-edge rect {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-border);
+}
+
+.plan-edge text {
+  fill: var(--color-text-muted);
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
-.plan-detail {
+.plan-box {
+  cursor: pointer;
+}
+
+.plan-box rect {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-border);
+  stroke-width: 1;
+  transition:
+    fill var(--duration),
+    stroke var(--duration);
+}
+
+.plan-box:hover rect {
+  stroke: var(--color-text-muted);
+}
+
+.plan-box:focus {
+  outline: none;
+}
+
+.plan-box:focus-visible rect,
+.plan-box-selected rect {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+/* The step player's current operator */
+.plan-box-active rect {
+  fill: color-mix(in srgb, var(--color-accent) 22%, var(--color-surface-raised));
+  stroke: var(--color-accent);
+  stroke-width: 2;
+}
+
+.plan-box-op {
+  fill: var(--color-text);
+  font-size: 13px;
+  font-weight: var(--weight-bold);
+}
+
+.plan-box-rows {
+  fill: var(--color-text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-box-detail {
+  fill: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.plan-box-work {
+  fill: var(--color-accent);
+  font-size: 10px;
+}
+
+.plan-details {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
+
+.plan-details-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.plan-details-id {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-normal);
+  font-size: var(--text-xs);
+}
+
+.plan-details-text {
+  margin: 0 0 var(--space-2);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
 
-.plan-work {
-  font-size: var(--text-xs);
-  color: var(--color-warning);
+.plan-details-help {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
 }
 
-/* Keep leading spaces, so EXPLAIN's tree lines stay indented. */
-.cell {
-  white-space: pre;
+.plan-details-stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px var(--space-3);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-details-stats dt {
+  color: var(--color-text-muted);
+}
+
+.plan-details-stats dd {
+  margin: 0;
 }
 
 /* ── Document views (tree, JSON, shape) ────────────────────────── */
