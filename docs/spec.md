@@ -1,6 +1,6 @@
 # DB Anatomy: how relational and non-relational databases work
 
-> Started 2026-12-21. Spec version 0.1 (draft). The tech stack is still open (see §10).
+> Started 2026-12-21. Spec version 0.1 (draft). Stack: JavaScript, Vite + React, Hono ([ADR 0001](adr/0001-stack.md)).
 
 ## 1. Problem
 
@@ -76,7 +76,7 @@ Supported value types: string, number, boolean, null, ISO date string, object, a
 
 ## 5. Functional requirements
 
-IDs are referenced from `plan.md` and from GitHub issues.
+IDs are referenced from `delivery-plan.md` and from GitHub issues.
 
 ### FR-STO: Storage and files
 
@@ -214,7 +214,7 @@ Each dataset is about 20–500 rows per table, so the step-through stays watchab
 
 ## 10. Open questions
 
-1. **Tech stack:** to be decided in the next discussion (frontend framework, server runtime, xlsx library, parser approach).
+1. ~~**Tech stack:**~~ Decided 2026-12-21: plain JavaScript, **Vite + React** web app, **Hono** server. See [ADR 0001](adr/0001-stack.md).
 2. ~~**Name:**~~ Decided 2026-12-21: **DB Anatomy** (repo `db-anatomy`).
 3. ~~**License:**~~ Decided 2026-12-21: **MIT**, open to all.
 4. **User files (FR-STO-7):** v1 or later?

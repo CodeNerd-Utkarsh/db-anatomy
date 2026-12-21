@@ -7,7 +7,7 @@ a **relational** engine whose tables live in **Excel workbooks**, and a **docume
 whose collections live in **JSON files**. Run a query, then step through it: which rows were read, which
 were filtered out, whether an index was used, and what a foreign key or a transaction rollback prevented.
 
-> **Status: planning.** The spec and delivery plan are written; the tech stack is being decided. No code yet.
+> **Status: planning.** Spec, delivery plan and stack ([JavaScript, Vite + React, Hono](docs/adr/0001-stack.md)) are decided. No code yet.
 
 ## Why
 
@@ -32,8 +32,8 @@ Plain values only (text, numbers, booleans, dates, nested objects and arrays): n
 
 ## Docs
 
-- [Spec (`docs/project04.md`)](docs/project04.md): goals, storage model, functional requirements, trace format
-- [Delivery plan (`docs/plan.md`)](docs/plan.md): milestones M0–M5 and the task list
+- [Spec (`docs/spec.md`)](docs/spec.md): goals, storage model, functional requirements, trace format
+- [Delivery plan (`docs/delivery-plan.md`)](docs/delivery-plan.md): milestones M0–M5 and the task list
 
 ## Track progress
 

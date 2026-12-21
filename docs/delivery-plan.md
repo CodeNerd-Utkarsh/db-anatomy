@@ -3,11 +3,11 @@
 | | |
 | --- | --- |
 | **Version** | 0.1 · 2026-12-21 (draft) |
-| **Spec** | [`project04.md`](project04.md) (requirement IDs referenced below) |
+| **Spec** | [`spec.md`](spec.md) (requirement IDs referenced below) |
 | **Tracking** | [Milestones](https://github.com/CodeNerd-Utkarsh/db-anatomy/milestones) · [Issues](https://github.com/CodeNerd-Utkarsh/db-anatomy/issues) · [Project #6 (public)](https://github.com/users/CodeNerd-Utkarsh/projects/6) |
 
 This is a living document: update it in the same PR as any change to scope or order.
-The tech stack is not yet decided, so tasks below are written stack-neutral where they can be.
+Stack: plain JavaScript, Vite + React and Hono ([ADR 0001](adr/0001-stack.md)).
 
 ## 1. Milestones
 
