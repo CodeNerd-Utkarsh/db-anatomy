@@ -77,6 +77,7 @@ export default function App() {
   }
 
   const table = db?.tables.find((t) => t.name === selectedTable) ?? null;
+  const lastSelect = results?.findLast((r) => r.plan) ?? null;
 
   // Rows written by the last run, found again in the reloaded table by their primary key.
   const highlight = useMemo(() => {
@@ -126,7 +127,13 @@ export default function App() {
           database={selectedDb}
         />
       }
-      panel={<RightPanel />}
+      panel={
+        <RightPanel
+          key={lastSelect ? 'plan' : 'none'}
+          plan={lastSelect?.plan ?? null}
+          nodeStats={lastSelect?.stats.nodes}
+        />
+      }
     />
   );
 }

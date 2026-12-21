@@ -436,3 +436,59 @@
   flex: 1;
   min-height: 0;
 }
+
+/* ── Query stats and plan ──────────────────────────────────────── */
+
+.stats {
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.stats strong {
+  color: var(--color-text);
+}
+
+.cell-number {
+  text-align: right;
+}
+
+.plan {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--space-4);
+  border-left: 1px solid var(--color-border);
+}
+
+.tabpanel > .plan {
+  padding: var(--space-3);
+  border-left: 0;
+}
+
+.plan-node {
+  padding: var(--space-1) 0;
+}
+
+.plan-op {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.plan-name {
+  font-weight: var(--weight-bold);
+  color: var(--color-accent);
+}
+
+.plan-rows {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-detail {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
