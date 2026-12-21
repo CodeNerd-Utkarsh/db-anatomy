@@ -20,7 +20,7 @@ export const runQuery = (name, sql) =>
   request(`/relational/${encodeURIComponent(name)}/query`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sql }),
+    body: JSON.stringify({ sql, trace: true }), // the step player replays the trace
   });
 
 export const loadDocument = (name) => request(`/document/${encodeURIComponent(name)}`);
@@ -29,5 +29,5 @@ export const runDocumentQuery = (name, query) =>
   request(`/document/${encodeURIComponent(name)}/query`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query }),
+    body: JSON.stringify({ query, trace: true }),
   });

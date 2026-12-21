@@ -7,6 +7,8 @@ import Shell from './components/Shell.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import TopBar from './components/TopBar.jsx';
 import { usePersistentState } from './hooks/usePersistentState.js';
+import { usePlayer, usePrefersReducedMotion } from './hooks/usePlayer.js';
+import { refsOf, rowStates, sourceAt } from './trace/steps.js';
 import { shapeOf } from '../../engine/document/shape.js';
 
 const HISTORY_SIZE = 30; // queries kept per database
@@ -154,6 +156,47 @@ export default function App() {
   }, [db, model]);
 
   const withPlan = results?.findLast((r) => r.plan) ?? null;
+
+  // The step player: one position in the last query's trace, shown in the plan tree (active node)
+  // and in the source table or collection (each row's state so far, the current row in view).
+  const trace = withPlan?.trace ?? null;
+  const player = usePlayer(trace?.steps.length ?? 0, trace);
+  const reducedMotion = usePrefersReducedMotion();
+  const step = trace && player.index >= 0 ? trace.steps[player.index] : null;
+  const source = useMemo(() => {
+    if (!trace || !db || player.index < 0) return null;
+    const name = sourceAt(trace.steps, player.index);
+    const states = rowStates(trace.steps, player.index).get(name) ?? new Map();
+    const current = refsOf(trace.steps[player.index]).find(
+      (r) => ('table' in r ? r.table : r.collection) === name,
+    );
+    if (model === 'relational') {
+      const table = db.tables.find((t) => t.name === name);
+      if (!table) return null;
+      const marks = new Map(
+        [...states.values()].map(({ ref, state }) => [/** @type {any} */ (ref).row, `row-${state}`]),
+      );
+      return {
+        kind: /** @type {const} */ ('table'),
+        name,
+        table,
+        marks,
+        focus: current ? /** @type {any} */ (current).row : null,
+      };
+    }
+    const documents = db.collections[name];
+    if (!documents) return null;
+    const marks = new Map(
+      [...states.values()].map(({ ref, state }) => [/** @type {any} */ (ref).id, `row-${state}`]),
+    );
+    return {
+      kind: /** @type {const} */ ('collection'),
+      name,
+      documents,
+      marks,
+      focus: current ? /** @type {any} */ (current).id : undefined,
+    };
+  }, [trace, db, model, player.index]);
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
   return (
@@ -186,12 +229,24 @@ export default function App() {
           history={(historyKey && history[historyKey]) || []}
         />
       }
-      results={<ResultsPane results={results} error={error} view={view} database={selected?.name ?? null} />}
+      results={
+        <ResultsPane
+          results={results}
+          error={error}
+          view={view}
+          source={source}
+          database={selected?.name ?? null}
+        />
+      }
       panel={
         <RightPanel
           key={withPlan ? 'plan' : 'none'}
           plan={withPlan?.plan ?? null}
           nodeStats={withPlan?.stats?.nodes}
+          activeNode={step?.node ?? null}
+          trace={trace}
+          player={player}
+          reducedMotion={reducedMotion}
         />
       }
     />
