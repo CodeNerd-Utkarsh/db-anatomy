@@ -37,7 +37,7 @@ export function run(db, text, options = {}) {
 }
 
 /** @param {DocumentDatabase} db @param {import('./parser.js').Operation} operation @returns {any} */
-function runOne(db, operation, options) {
+export function runOne(db, operation, options) {
   switch (operation.op) {
     case 'find':
     case 'findOne':

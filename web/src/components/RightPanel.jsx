@@ -47,7 +47,7 @@ export default function RightPanel({
   return (
     <Panel title="Anatomy" className="right-panel">
       <div className="tabs" role="tablist" aria-label="Anatomy views">
-        {TABS.filter((t) => t.id !== 'txn' || model !== 'document').map((t) => (
+        {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -64,7 +64,7 @@ export default function RightPanel({
       </div>
       <div role="tabpanel" id={`tabpanel-${tab.id}`} aria-labelledby={`tab-${tab.id}`} className="tabpanel">
         {tab.id === 'txn' ? (
-          <TransactionView transaction={transaction} onRun={onRunSql} busy={running} />
+          <TransactionView transaction={transaction} onRun={onRunSql} busy={running} model={model} />
         ) : tab.id === 'index' ? (
           <IndexView model={model} database={database} result={result} reducedMotion={reducedMotion} />
         ) : tab.id === 'trace' && trace && player ? (
