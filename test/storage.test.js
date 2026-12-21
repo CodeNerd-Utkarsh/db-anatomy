@@ -7,15 +7,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SAMPLES } from '../samples/index.js';
 import { createStore, writeFileAtomic } from '../server/storage/files.js';
 import { assertSafeName, resolveInside } from '../server/storage/paths.js';
-
-const DATA = join(import.meta.dirname, '..', 'data');
+import { sampleDir } from './fixtures.js';
 
 let dir;
 let store;
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'db-anatomy-'));
-  await cp(DATA, dir, { recursive: true });
+  await cp(await sampleDir(), dir, { recursive: true });
   store = createStore(dir);
 });
 
@@ -182,6 +181,19 @@ describe('create, rename, delete, reset (FR-STO-2, FR-STO-6)', () => {
     expect(relational.tables[0].rows.length).toBe(25);
     const { db: document } = await store.loadDocument('library');
     expect(document.collections.books.length).toBe(60);
+  });
+
+  it('seedIfEmpty fills an empty folder once, and leaves existing data alone', async () => {
+    const empty = await mkdtemp(join(tmpdir(), 'db-anatomy-'));
+    try {
+      const fresh = createStore(empty);
+      expect(await fresh.seedIfEmpty()).toEqual(Object.keys(SAMPLES));
+      expect((await fresh.list()).length).toBe(Object.keys(SAMPLES).length * 2);
+      await fresh.remove('relational', 'shop');
+      expect(await fresh.seedIfEmpty()).toEqual([]); // not empty: the deletion stays
+    } finally {
+      await rm(empty, { recursive: true, force: true });
+    }
   });
 
   it('only resets bundled samples', async () => {

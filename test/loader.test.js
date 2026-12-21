@@ -8,8 +8,9 @@ import { loadWorkbook } from '../engine/relational/loader.js';
 import { coerce } from '../engine/relational/types.js';
 import { SAMPLES } from '../samples/index.js';
 import { createStore } from '../server/storage/files.js';
+import { sampleDir } from './fixtures.js';
 
-const store = createStore(join(import.meta.dirname, '..', 'data'));
+const store = createStore(await sampleDir());
 
 describe('coerce (cell value → column type)', () => {
   it.each([

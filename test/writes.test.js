@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { run } from '../engine/relational/execute.js';
 import { loadWorkbook } from '../engine/relational/loader.js';
 import { createStore } from '../server/storage/files.js';
+import { sampleDir } from './fixtures.js';
 import { sampleDb, sqlError } from './helpers.js';
 
 let db;
@@ -202,7 +203,7 @@ describe('writes persist to the workbook', () => {
   it('insert, update and delete survive save and reload', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'db-anatomy-'));
     try {
-      await cp(join(import.meta.dirname, '..', 'data'), dir, { recursive: true });
+      await cp(await sampleDir(), dir, { recursive: true });
       const store = createStore(dir);
       run(
         db,
