@@ -1,8 +1,4 @@
 import { usePersistentState } from '../hooks/usePersistentState.js';
-import EditorPane from './EditorPane.jsx';
-import ResultsPane from './ResultsPane.jsx';
-import RightPanel from './RightPanel.jsx';
-import Sidebar from './Sidebar.jsx';
 import Splitter from './Splitter.jsx';
 
 /**
@@ -17,9 +13,12 @@ import Splitter from './Splitter.jsx';
  * ┃ and ━ are Splitters. Sizes are kept in state (and localStorage) and passed
  * to CSS as custom properties; shell.css does the actual layout with CSS grid.
  *
- * @param {{ topBar: React.ReactNode }} props
+ * The areas are passed in as props ("slots"), so App decides what goes in each.
+ *
+ * @param {{ topBar: React.ReactNode, sidebar: React.ReactNode, editor: React.ReactNode,
+ *           results: React.ReactNode, panel: React.ReactNode }} props
  */
-export default function Shell({ topBar }) {
+export default function Shell({ topBar, sidebar, editor, results, panel }) {
   const [sidebarWidth, setSidebarWidth] = usePersistentState('layout.sidebar', 260);
   const [panelWidth, setPanelWidth] = usePersistentState('layout.rightPanel', 360);
   const [editorHeight, setEditorHeight] = usePersistentState('layout.editor', 240);
@@ -36,7 +35,7 @@ export default function Shell({ topBar }) {
     <div className="shell" style={sizes}>
       {topBar}
       <div className="workspace">
-        <Sidebar />
+        {sidebar}
         <Splitter
           orientation="vertical"
           label="Resize sidebar"
@@ -46,7 +45,7 @@ export default function Shell({ topBar }) {
           onChange={setSidebarWidth}
         />
         <div className="center">
-          <EditorPane />
+          {editor}
           <Splitter
             orientation="horizontal"
             label="Resize editor"
@@ -55,7 +54,7 @@ export default function Shell({ topBar }) {
             max={600}
             onChange={setEditorHeight}
           />
-          <ResultsPane />
+          {results}
         </div>
         <Splitter
           orientation="vertical"
@@ -66,7 +65,7 @@ export default function Shell({ topBar }) {
           reverse
           onChange={setPanelWidth}
         />
-        <RightPanel />
+        {panel}
       </div>
     </div>
   );
