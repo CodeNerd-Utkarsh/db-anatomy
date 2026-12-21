@@ -1,0 +1,72 @@
+/*
+ * Design tokens: the ONE place colours, type and spacing are defined.
+ * Components use var(--token) and never hard-code values.
+ *
+ * Themes: <html data-theme="light|dark">. index.html sets it before first paint
+ * (from the saved choice, else the OS setting), so there is no flash.
+ * Contrast of text/background pairs is checked by test/tokens.test.js (WCAG AA).
+ */
+
+:root {
+  /* Type */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-xs: 0.75rem; /* 12px: badges, captions */
+  --text-sm: 0.875rem; /* 14px: UI default */
+  --text-md: 1rem; /* 16px: reading text */
+  --text-lg: 1.25rem; /* 20px: panel titles */
+  --text-xl: 1.5rem; /* 24px: page titles */
+  --leading: 1.5;
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-bold: 600;
+
+  /* Spacing: a 4px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Shape and motion */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --splitter-size: 6px;
+  --duration: 150ms;
+}
+
+/* Light theme (default) */
+:root,
+[data-theme='light'] {
+  --color-bg: #ffffff; /* app background */
+  --color-surface: #f6f7f9; /* panels */
+  --color-surface-raised: #eceef2; /* panel headers, hover */
+  --color-border: #d5d9e0;
+  --color-text: #1a1d23;
+  --color-text-muted: #545b68;
+  --color-accent: #2f5bd3; /* links, focus, active tab */
+  --color-accent-text: #ffffff; /* text on an accent background */
+  --color-success: #1d7044;
+  --color-warning: #8a5300;
+  --color-danger: #b3261e;
+  --color-relational: #2f5bd3; /* the two models, used in compare mode */
+  --color-document: #1d7044;
+}
+
+/* Dark theme */
+[data-theme='dark'] {
+  --color-bg: #0f1115;
+  --color-surface: #161920;
+  --color-surface-raised: #1f232c;
+  --color-border: #2e3440;
+  --color-text: #e6e8ec;
+  --color-text-muted: #a0a8b6;
+  --color-accent: #7ea6ff;
+  --color-accent-text: #0f1115;
+  --color-success: #4cc38a;
+  --color-warning: #f0b429;
+  --color-danger: #ff7b72;
+  --color-relational: #7ea6ff;
+  --color-document: #4cc38a;
+}
